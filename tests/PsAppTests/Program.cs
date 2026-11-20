@@ -838,6 +838,50 @@ if (kindText.Text?.Contains("Steam") != true)
     gameField.SetValue(window, (PsCore.GameLocation?)null);
 }
 
+// ---------------------------------------------------------------------------
+// 特效页整页滚动 + 日志清理按钮
+// ---------------------------------------------------------------------------
+{
+    // The category list used to scroll inside the * row, so every pixel the compression panel
+    // claimed was a pixel taken from the checkboxes. The page scrolls as one now: a single
+    // DragScrollViewer must own both the panel and the list — that surface is also what the
+    // left-button drag pans. Walking the logical tree (not the visual one) is deliberate:
+    // this window has never been shown, so no template has run to build visual parents.
+    static ILogical? PageScrollOf(Control c)
+    {
+        for (var l = c.GetLogicalParent(); l is not null; l = l.GetLogicalParent())
+            if (l is DragScrollViewer)
+                return l;
+        return null;
+    }
+
+    var listScroll = PageScrollOf(window.FindControl<ItemsControl>("CategoryGroupList")
+                                  ?? throw new Exception("CategoryGroupList missing"));
+    var panelScroll = PageScrollOf(window.FindControl<Border>("CompressionPanel")
+                                   ?? throw new Exception("CompressionPanel missing"));
+    if (listScroll is null || !ReferenceEquals(listScroll, panelScroll))
+        throw new Exception("the category list and the compression panel must scroll inside one page-level DragScrollViewer");
+
+    // Clearing the log is display-only by design: the box empties, the file keeps every line
+    // (including the tidy-up record itself), and lines still arrive afterwards.
+    var logBox = window.FindControl<TextBox>("LogBox") ?? throw new Exception("LogBox missing");
+    var clearButton = window.FindControl<Button>("ClearLogButton") ?? throw new Exception("ClearLogButton missing");
+    var appendLog = typeof(MainWindow).GetMethod("AppendLog", BindingFlags.NonPublic | BindingFlags.Instance)
+                    ?? throw new Exception("AppendLog missing");
+    appendLog.Invoke(window, new object[] { "清理按钮自测行 / clear-button probe" });
+    if (logBox.Text?.Contains("clear-button probe") != true)
+        throw new Exception("the probe line should be visible before clearing");
+    clearButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    if (!string.IsNullOrEmpty(logBox.Text))
+        throw new Exception($"clearing must leave the box empty: {logBox.Text}");
+    var fileLog = File.ReadAllText(Path.Combine(home, "logs", "app.log"));
+    if (!fileLog.Contains("clear-button probe") || !fileLog.Contains("日志显示已清空"))
+        throw new Exception("the file log must keep both the probe line and the tidy-up record");
+    appendLog.Invoke(window, new object[] { "清空后仍可追加 / append after clear" });
+    if (logBox.Text?.Contains("append after clear") != true)
+        throw new Exception("the box must keep receiving lines after a clear");
+}
+
 window.Show();
 Dispatcher.UIThread.RunJobs();
 Console.WriteLine("GUI headless smoke test passed.");

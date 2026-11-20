@@ -1129,6 +1129,15 @@ public partial class MainWindow : Window
         LogBox.CaretIndex = LogBox.Text?.Length ?? 0;
     }
 
+    /// <summary>Clears the on-screen log only. Every line was written to logs/app.log the moment
+    /// it appeared, so the file keeps the evidence — the button tidies the view, never the record.
+    /// The tidy-up itself goes to the file, which is why the box stays empty.</summary>
+    private void OnClearLog(object? sender, RoutedEventArgs e)
+    {
+        LogBox.Clear();
+        AppLog.Info(_paths, "日志显示已清空,文件日志保留 / log display cleared; the file log is kept");
+    }
+
     /// <summary>The tier the user is currently armed with. Never null-safe-by-accident: an
     /// uninitialised ComboBox (no selection yet) means the safest tier, not "include everything".</summary>
     /// <summary>

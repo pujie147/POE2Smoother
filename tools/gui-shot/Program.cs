@@ -52,6 +52,20 @@ var loadPack = typeof(MainWindow).GetMethod("LoadPack", BindingFlags.Instance | 
 tabs.SelectedIndex = 1;                       // 特效 / Effects
 Dispatcher.UIThread.RunJobs();
 loadPack.Invoke(window, new object[] { pack });
+
+// A big pack finishes building on a background task, and that completion re-runs RefreshCategories
+// — clearing _groups out from under a screenshot mid-loop and silently re-collapsing every expander
+// (seen as rows=1 on the last shot). Wait for the build to land before shooting anything.
+var status = window.FindControl<TextBlock>("StatusText")!;
+for (var i = 0; i < 3000; i++)
+{
+    Dispatcher.UIThread.RunJobs();
+    Thread.Sleep(20);
+    var t = status.Text ?? "";
+    if (t.Contains("Rule pack built") || t.Contains("规则包已生成") ||
+        t.Contains("failed") || t.Contains("失败")) break;
+}
+
 Dispatcher.UIThread.RunJobs();
 window.UpdateLayout();
 
@@ -76,8 +90,15 @@ void Shoot(string name, Action setup)
 static object ItemOf(object? source, string id) =>
     ((System.Collections.IEnumerable)source!).Cast<object>().First(i => ((dynamic)i).Id == id);
 
+var styleBox = window.FindControl<ComboBox>("BlankStyleBox")!;
+
 void SelectLanguage(string id) => languageBox.SelectedItem = ItemOf(languageBox.ItemsSource, id);
 void SelectGroup(string id) => groupFilter.SelectedItem = ItemOf(groupFilter.ItemsSource, id);
+// The panel is named by its enum member, not an Id — and only a compression-containing strategy shows it.
+void SelectStrategy(string name) =>
+    styleBox.SelectedItem = ((System.Collections.IEnumerable)styleBox.Items!)
+        .Cast<object>()
+        .First(i => i.GetType().Name == "WriteStrategyItem" && ((object)((dynamic)i).Strategy).ToString() == name);
 
 Shoot("skills-zh", () =>
 {
@@ -111,3 +132,10 @@ Shoot("home-orphan-zh", () =>
 // 忽略列表页:回退成单栏以后,版式只能看图核对 —— 提示语会不会被截、三个按钮还在不在一行、
 // 文本框有没有把窗口撑出一个空档。断言管不了这些。
 Shoot("ignore-zh", () => tabs.SelectedIndex = 2);
+// 特效页 + 可见的渲染压缩面板:旧版式里这块一出现就把类别勾选挤扁,现在改成了整页滚动。
+// 必须带着 CompressionPanel 出图核对:列表不再被压、整页有滚动条、长段双语提示仍在窗口宽换行。
+Shoot("effects-compress-zh", () =>
+{
+    tabs.SelectedIndex = 1; SelectLanguage("zh"); searchBox.Text = ""; SelectGroup("skills");
+    SelectStrategy("CompressionOnly");
+});

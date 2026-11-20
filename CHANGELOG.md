@@ -8,6 +8,21 @@ and publish the matching section below as the release body — keep the heading 
 
 ## v1.5 – 2026-11-20
 
+### 新增 / Added
+
+- **特效页改成整页滚动** —— 渲染压缩勾选一出现,旧版式就把类别勾选区(那个自带小滚动条的深色盒子)挤得只剩
+  几行:上面一排控件长高了,下面 `*` 行只能缩水。现在整页是一张大纸,装不下就翻这页,类别列表按全长展开,
+  不再为谁让高度。 *The Effects tab scrolls as one page now: the compression toggles no longer steal
+  vertical space from the category checklist — the list lays out at full height and the page scrolls.*
+- **滚动的页面可以用左键拖着翻** —— 主页、特效、设置三页,在空白处(底色、标题文字、边框)按住左键拖动即平移,
+  触屏板/大屏上手快。在勾选框、滑块、文本框、下拉框、展开头、滚动条上按下**不会**触发拖拽,那些控件的点击、
+  拖动、选字一律照旧。 *Left-button drag-to-pan on all three scrollable pages; presses that land on an
+  interactive control (check box, slider, text box, combo, expander header, scrollbars) never start a pan.*
+- **日志框右上角加了「清理 / Clear」** —— 它只清空屏幕上的日志:每条日志本来就是先落盘再上屏的,
+  `logs/app.log`(路径见设置页)一行不少,连这次清理本身也在文件里留了一笔;想删的是满屏旧行,不是证据。
+  *A 清理 / Clear button above the log box clears the view only — every line already lives in
+  `logs/app.log`, which keeps the full trail including the clear itself.*
+
 ### 移除 / Removed
 
 - **忽略列表页左栏那棵「地面特效」逐项勾选树删掉了** —— 它和特效页的类别勾选是同一件事的两套界面。
