@@ -129,6 +129,15 @@ If auto-detection fails, append `--index <.../Bundles2/_.index.bin>`, `--game <g
   client log against the files this run wrote. Details, plus the alternatives that are *not* implemented yet,
   are in [`docs/experimental-risk-tiers.md`](docs/experimental-risk-tiers.md).
 - The default ignore list protects monsters, bosses and dangerous-mechanic assets, so the picture actually becomes *easier* to read once suppressed: you can see which ground effects you are standing in.
+- **Ground effects are the exception to that sentence.** They live under `skill.*`, so the default preset does
+  blank them, even though 「冰緩地面」/「點燃地面」/「奉獻地面」 (chilled, ignited, consecrated ground) is exactly
+  the kind of thing you read off the floor. To keep them: untick `skill.ground_effects`, `skill.ground_effects_v2`
+  and `skill.ground_effects_v3` on the Effects tab — unticking means the whole category is left alone. Note that
+  category ticks are re-derived from the preset on every refresh, so a preset switch, a language switch or a
+  restart ticks them back; long-term protection is a path prefix in the ignore list —
+  `metadata/effects/spells/ground_effects` for that folder (`_v2` and `_v3` are separate lines: a prefix never
+  covers a sibling), or down to a single folder such as `metadata/effects/spells/ground_effects/holy` if you only
+  want to keep consecrated ground. Saving the selection as a profile carries it to the next session too.
 
 ## Render compression (experimental, off by default)
 

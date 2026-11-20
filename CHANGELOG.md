@@ -6,6 +6,36 @@
 This file is the source of truth for release notes. Pushing a `vX.Y.Z` tag makes CI build the AppImage
 and publish the matching section below as the release body — keep the heading exactly equal to the tag.
 
+## v1.5 – 2026-11-20
+
+### 移除 / Removed
+
+- **忽略列表页左栏那棵「地面特效」逐项勾选树删掉了** —— 它和特效页的类别勾选是同一件事的两套界面。
+  `skill.ground_effects` / `_v2` / `_v3` 本来就是特效页上三行普通的中英双语勾选,而「应用」时两条通道同时生效:
+  勾选决定哪些类别进入处理(`ApplyRequest.CategoryFilter`),忽略列表再从被选中的类别里挑出不许动的路径。
+  所以想让脚下那层异常地面留着,取消这三行即可,不必再有一棵树替我写前缀。
+  *The ground-effect checkbox tree on the Ignore tab is gone: the Effects tab already shows those three
+  categories as ordinary rows, and Apply honours both channels — the tick set decides which categories
+  are processed, the ignore list then exempts paths inside them.*
+  - **代价要说清:类别勾选不跨重启。** 每行的勾选状态每次刷新都从预设重新派生(换预设、换语言、重开程序
+    都会把 `safe` 的 `skill.*` 重新打上勾)。要让地面特效长期不动,算数的是**忽略列表里那一行路径前缀**
+    (如 `metadata/effects/spells/ground_effects/holy`),或把这套选择存成档案再载入。
+    *Category ticks are re-derived from the preset on every refresh, so they are a per-session choice;
+    a path prefix in the ignore list — or a saved profile — is what survives a restart.*
+  - 旧版树已经写进 `ignore.txt` 的那些前缀**继续生效**:它们本来就是普通的忽略行,只是再也没有界面会显示它们。
+    要放开就在忽略列表里删掉那一行。「恢复默认」会把列表换回内置默认,自定义行与注释一并去掉(按「保存」才落盘)。
+    *Lines the tree already wrote stay in force — delete them in the list if you no longer want them.*
+  - 随包词表 `src/PsRules/Labels/ground-effects-zh.json`(25 条目录级官方繁體名)与它的读取代码一并退场,
+    `docs/zh-labels.md` 回到两张表。
+  - **同批进来、故意留下的三处存储修复**:窗口启动时读 `ignore.txt`;GUI「生成规则包」与
+    `pscli build-rules` 把内置默认**合并**进列表而不是覆盖(`IgnoreList.AppendMissing`);构造期的控件赋值
+    一律挡在 `_loading` 窗口内。它们守的是玩家手写的行,和那棵树没有关系。
+    *The three storage fixes that shipped with the tree stay — they protect hand-written ignore.txt lines.*
+  - 测试:单元删 26 条(树的文本编辑语义 16 + 建树过滤 6 + 目录词表守卫 4),补 4 条盯合并语义
+    (自定义行继续屏蔽 / 注释与空行不许动 / 去重 / 幂等),核心 495 → 473;headless GUI 删掉整段地面树回归,
+    换成一段「改文本不许写盘 → 保存落盘 → 新窗口读回 → 构造期不许动 settings.json」。
+    `tools/gui-shot` 留 `ignore-zh`(单栏版式照样得看图核),去掉 `ignore-ticked-zh`。
+
 ## v1.4 – 2026-11-17
 
 ### 新增 / Added

@@ -19,10 +19,10 @@ internal static class BuildRulesCommand
         RulePackStore.Save(pack, outPath);
 
         // Merged, never overwritten. pack.Ignore is always the built-in default list (AppService.BuildRules
-        // passes no IgnoreList), and this file is where the GUI's ground-effect tree keeps its state —
-        // rewriting it here would silently un-protect whatever the player had ticked.
+        // passes no IgnoreList), and this file may carry the player's own prefixes and notes — replacing it
+        // with the defaults would delete them without a word.
         var existing = File.Exists(paths.DefaultIgnorePath) ? File.ReadAllText(paths.DefaultIgnorePath) : "";
-        var merged = GroundEffectProtection.AppendMissing(existing, pack.Ignore);
+        var merged = IgnoreList.AppendMissing(existing, pack.Ignore);
         File.WriteAllText(paths.DefaultIgnorePath, merged.EndsWith('\n') ? merged : merged + "\n");
 
         if (args.HasFlag("json"))

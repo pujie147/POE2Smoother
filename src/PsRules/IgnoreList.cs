@@ -99,4 +99,41 @@ public sealed class IgnoreList
         line = line.TrimEnd('/');
         return line;
     }
+
+    /// <summary>
+    /// Add the prefixes a list text does not carry yet and touch nothing else: no reorder, no
+    /// collapse, and every <c>#</c> comment and blank line stays exactly where the player put it.
+    /// Needed because the list *text* is the storage, while <see cref="Normalize"/> returns "" for a
+    /// comment and <see cref="Add"/> dedupes — so one round-trip through an <see cref="IgnoreList"/>
+    /// silently deletes the player's own notes.
+    ///
+    /// The caller this exists for is a rule-pack rebuild (GUI 生成规则包 and <c>pscli build-rules</c>):
+    /// <c>AppService.BuildRules</c> never passes a custom list, so <c>pack.Ignore</c> is always the
+    /// built-in default, and merging it is the difference between "the defaults are back" and
+    /// "your hand-written lines are gone". Idempotent: appending twice returns the same text.
+    /// </summary>
+    public static string AppendMissing(string? listText, IEnumerable<string> prefixes)
+    {
+        var text = listText ?? "";
+        // The text is joined with Environment.NewLine but parsed with Split('\n') everywhere; keep
+        // whichever ending this text already uses.
+        var newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var lines = text.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
+        var known = new HashSet<string>(
+            lines.Select(Normalize).Where(l => l.Length > 0),
+            StringComparer.OrdinalIgnoreCase);
+
+        var added = false;
+        foreach (var raw in prefixes)
+        {
+            var prefix = Normalize(raw);
+            if (prefix.Length == 0 || !known.Add(prefix))
+                continue;
+
+            lines.Add(prefix);
+            added = true;
+        }
+
+        return added ? string.Join(newline, lines) : text;
+    }
 }

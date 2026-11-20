@@ -689,145 +689,40 @@ if (kindText.Text?.Contains("Steam") != true)
 }
 
 // ---------------------------------------------------------------------------
-// 地面特效树(Ignore 页左栏):勾 → 忽略列表文本 → 磁盘 → 重启
+// 忽略列表文本:保存 → 磁盘 → 重启读回
 // ---------------------------------------------------------------------------
-const string groundV3 = GroundEffectProtection.GroundEffectsV3;
-var groundPackPath = Path.Combine(home, "rulepacks", "ground.json");
-RulePackStore.Save(new RulePack
 {
-    Name = "Ground UI",
-    Categories =
-    [
-        new RuleCategory
-        {
-            Id = "skill.ground_effects",
-            Group = "skills",
-            Label = new() { ["zh"] = "地面效果特效", ["en"] = "Ground Effects" },
-            Rules =
-            [
-                new Rule { Path = "metadata/effects/spells/ground_effects/holy/ground_01.ao", Strategy = StrategyKind.StripAttachments },
-                new Rule { Path = "metadata/effects/spells/ground_effects/invisground/rig.ao", Strategy = StrategyKind.StripAttachments }
-            ]
-        },
-        new RuleCategory
-        {
-            Id = "skill.ground_effects_v3",
-            Group = "skills",
-            Label = new() { ["zh"] = "地面效果三版", ["en"] = "Ground Effects V3" },
-            Rules =
-            [
-                new Rule { Path = groundV3 + "/brittle/brittle_grd.ao", Strategy = StrategyKind.StripAttachments },
-                new Rule { Path = groundV3 + "/brittle/fx/brittle.pet", Strategy = StrategyKind.NullPet },
-                new Rule { Path = groundV3 + "/profane/profane_epk_pass0.mat", Strategy = StrategyKind.NullMaterial }
-            ]
-        },
-        // 名字里也带 ground,但它是一个技能的特效,不是"地面效果":不该出现在这棵树里。
-        new RuleCategory
-        {
-            Id = "skill.ground_slam_new",
-            Group = "skills",
-            Label = new() { ["zh"] = "裂地重擊(新版)", ["en"] = "Ground Slam" },
-            Rules = [new Rule { Path = "metadata/effects/spells/ground_slam_new/groundspine_01.ao", Strategy = StrategyKind.StripAttachments }]
-        }
-    ],
-    Presets = new()
-    {
-        ["safe"] = ["skill.*", "mtx.*"],
-        ["clean"] = ["skill.*", "mtx.*", "league.*"],
-        ["performance"] = ["league.*"],
-        ["full"] = ["*"]
-    }
-}, groundPackPath);
+    // The list text is the storage: a prefix the player typed reaches disk on 保存, and a window
+    // opened afterwards must show it again. Nothing else remembers it — the ticks on the effects tab
+    // are re-derived from the preset, so this file is the only thing that survives a restart.
+    var ownBox = window.FindControl<TextBox>("IgnoreBox") ?? throw new Exception("IgnoreBox missing");
+    const string ownLine = "metadata/effects/spells/ground_effects/holy";
+    var ignoreFile = Path.Combine(home, "ignore.txt");
+    var diskBefore = File.Exists(ignoreFile) ? File.ReadAllText(ignoreFile) : "";
+    ownBox.Text = string.Join(Environment.NewLine,
+        (ownBox.Text ?? "").Split('\n').Where(line => line.Trim().Length > 0).Append(ownLine));
+    Dispatcher.UIThread.RunJobs();
+    // Typing is not saving: a session that gets abandoned must not leave lines behind on disk.
+    if (File.Exists(ignoreFile) && File.ReadAllText(ignoreFile) != diskBefore)
+        throw new Exception("editing the list must not write ignore.txt by itself");
 
-// A window with no rule pack loaded cannot list folders it has never seen: the tree's empty state
-// has to say so instead of showing a box of checkboxes that protects nothing.
-var bareWindow = new MainWindow();
-if (bareWindow.FindControl<TextBlock>("GroundEmptyText") is not { IsVisible: true })
-    throw new Exception("a window without a rule pack must explain why the ground tree is empty");
+    var saveIgnore = typeof(MainWindow).GetMethod("OnSaveIgnore",
+        BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new Exception("OnSaveIgnore not found");
+    saveIgnore.Invoke(window, new object?[] { null, null });
+    if (!File.ReadAllText(ignoreFile).Contains(ownLine))
+        throw new Exception($"保存 must put the player's own prefix on disk: {File.ReadAllText(ignoreFile)}");
 
-loadPack.Invoke(window, new object[] { groundPackPath });
-Dispatcher.UIThread.RunJobs();
-
-var groundList = window.FindControl<ItemsControl>("GroundBranchList")
-                 ?? throw new Exception("GroundBranchList missing");
-var groundRows = groundList.ItemsSource as ObservableCollection<GroundRow>
-                 ?? throw new Exception("the ground tree is not bound to its rows");
-if (groundRows.Count != 2 || groundRows.Sum(r => r.Leaves.Count) != 4)
-    throw new Exception($"the tree must show the two ground categories and their four folders, got " +
-                        $"{groundRows.Count} branches / {groundRows.Sum(r => r.Leaves.Count)} leaves");
-if (groundRows.Any(r => r.Name.Contains("Slam") || r.Leaves.Any(l => l.Prefix.Contains("ground_slam"))))
-    throw new Exception("ground_slam is a skill, not a ground effect — it must not be in the tree");
-
-// Names: shipped official label with the folder name beside it (the folder name is what lands in
-// ignore.txt, so hiding it would make the two halves of the tab unreadable against each other), and
-// the folder name alone where the table deliberately has no entry.
-var holyLeaf = groundRows.SelectMany(r => r.Leaves).First(l => l.Prefix.EndsWith("/holy", StringComparison.Ordinal));
-if (holyLeaf.Name != "奉獻地面" || holyLeaf.NameSecondary != "holy")
-    throw new Exception($"the holy folder must read 奉獻地面 / holy, got {holyLeaf.Name} / {holyLeaf.NameSecondary}");
-var invisLeaf = groundRows.SelectMany(r => r.Leaves).First(l => l.Prefix.EndsWith("/invisground", StringComparison.Ordinal));
-if (invisLeaf.Name != "invisground" || invisLeaf.HasSecondary)
-    throw new Exception($"a folder with no official name must show its own name, got {invisLeaf.Name}");
-var brittleLeaf = groundRows.SelectMany(r => r.Leaves).First(l => l.Prefix.EndsWith("/brittle", StringComparison.Ordinal));
-if (!brittleLeaf.CountText.Contains("2"))
-    throw new Exception($"the brittle folder carries two files: {brittleLeaf.CountText}");
-
-// Ticking a branch writes ONE line and every folder under it reads as protected-but-not-separate:
-// un-ticking a child would mean deleting the parent's line, which is not what a click on the child
-// can honestly do. SetGroundProtection is the single entry point the tree's Click handler calls.
-var setProtection = typeof(MainWindow).GetMethod("SetGroundProtection",
-    BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new Exception("SetGroundProtection not found");
-var groundIgnoreBox = window.FindControl<TextBox>("IgnoreBox") ?? throw new Exception("IgnoreBox missing");
-var v3Branch = groundRows.First(r => r.Prefix == groundV3);
-// Earlier sections of this file really apply and really save the list, so the file may exist with
-// unrelated content; what a tick must not do is touch it.
-var ignoreFile = Path.Combine(home, "ignore.txt");
-string IgnoreOnDisk() => File.Exists(ignoreFile) ? File.ReadAllText(ignoreFile) : "";
-var diskBeforeTick = IgnoreOnDisk();
-setProtection.Invoke(window, new object[] { new List<string> { groundV3 }, true });
-Dispatcher.UIThread.RunJobs();
-if (!groundIgnoreBox.Text!.Contains(groundV3))
-    throw new Exception($"ticking a branch must write its line: {groundIgnoreBox.Text}");
-if (!v3Branch.IsEnabled || v3Branch.IsChecked != true)
-    throw new Exception("a branch with a line of its own stays ticked and enabled");
-if (brittleLeaf.IsChecked != true || brittleLeaf.IsEnabled)
-    throw new Exception($"a folder covered by its branch must read ticked+disabled, got {brittleLeaf.IsChecked}/{brittleLeaf.IsEnabled}");
-if (invisLeaf.IsEnabled != true || invisLeaf.IsChecked == true)
-    throw new Exception("the other category is untouched and must stay tickable");
-
-// The tick is only text until 保存 (or an apply) puts it on disk — same rule as editing the box.
-if (IgnoreOnDisk() != diskBeforeTick)
-    throw new Exception("ticking a tree row must not write ignore.txt by itself");
-var saveIgnore = typeof(MainWindow).GetMethod("OnSaveIgnore",
-    BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new Exception("OnSaveIgnore not found");
-saveIgnore.Invoke(window, new object?[] { null, null });
-if (!File.ReadAllText(ignoreFile).Contains(groundV3))
-    throw new Exception("saving the list must carry the ground line to disk");
-
-// The restart round-trip: the tree has no storage of its own, so a reopened window reads the file
-// back and shows the same tick — and opening it must still not rewrite settings.json.
-var settingsBefore = File.ReadAllText(Path.Combine(home, "settings.json"));
-var reopenedGround = new MainWindow();
-var reopenedBox = reopenedGround.FindControl<TextBox>("IgnoreBox")
-                  ?? throw new Exception("IgnoreBox missing on a reopened window");
-if (!reopenedBox.Text!.Contains(groundV3))
-    throw new Exception("a reopened window must load the ignore list from disk");
-loadPack.Invoke(reopenedGround, new object[] { groundPackPath });
-Dispatcher.UIThread.RunJobs();
-var reopenedRows = (reopenedGround.FindControl<ItemsControl>("GroundBranchList")!.ItemsSource as ObservableCollection<GroundRow>)!;
-var reopenedV3 = reopenedRows.First(r => r.Prefix == groundV3);
-if (reopenedV3.IsChecked != true)
-    throw new Exception("the ground tree must come back ticked after a restart");
-if (File.ReadAllText(Path.Combine(home, "settings.json")) != settingsBefore)
-    throw new Exception("restoring the ignore list at startup must not rewrite the settings file");
-
-// Un-tick the top node: it owns no single line (…/ground_effects does not reach …/_v2), so one
-// click has to remove all three category lines.
-setProtection.Invoke(window, new object[] { GroundEffectProtection.CategoryPrefixes.ToList(), false });
-Dispatcher.UIThread.RunJobs();
-if (groundIgnoreBox.Text!.Contains("ground_effects"))
-    throw new Exception($"un-ticking the top node must clear every ground line: {groundIgnoreBox.Text}");
-if (v3Branch.IsChecked == true)
-    throw new Exception("the branch must read un-ticked once its line is gone");
+    // Restart: the constructor reads that file (booting from the built-in defaults would show a list
+    // that is not the one 应用 uses), and constructing a window still must not rewrite the settings.
+    var settingsBefore = File.ReadAllText(Path.Combine(home, "settings.json"));
+    var reopened = new MainWindow();
+    var reopenedBox = reopened.FindControl<TextBox>("IgnoreBox")
+                      ?? throw new Exception("IgnoreBox missing on a reopened window");
+    if (!reopenedBox.Text!.Contains(ownLine))
+        throw new Exception($"a reopened window must load the ignore list from disk: {reopenedBox.Text}");
+    if (File.ReadAllText(Path.Combine(home, "settings.json")) != settingsBefore)
+        throw new Exception("restoring the ignore list at startup must not rewrite the settings file");
+}
 
 // ---------------------------------------------------------------------------
 // 遗留 bundle 面板:状态文件丢了以后,GUI 里那条死路的出口
