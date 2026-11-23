@@ -231,6 +231,9 @@ CRIT/WARN/ERROR 行,与 `state.json` 本次写入的文件求交集,列出可疑
 
 与「置空」并列但**相互独立**的另一条路:保留视觉、降渲染负载。四个独立开关 + 减面强度滑条 + 降分辨率激进取向,
 **默认全关**;双重门控(`MaxTier ≥ 策略档位` **且** 对应开关打开)才产生变更;启用某类压缩则该类不再置空(互斥)。
+2026-11-23 起这道门在 GUI 里**前置到勾选**:压缩勾选框按档位解锁(shader/网格需 fx,贴图两框——同分辨率与
+降分辨率皆然——需材质),降档自动解勾并记日志;确认面板与应用后状态行按类型列出文件数
+(`ImpactBreakdown`:shader/贴图(按生效模式,两模式互斥不重计)/网格/空资源/0字节/其它,Σ=总变更)。
 所有写入复用既有 `FileRecord.Write`→custom bundle→`VerifyApplied`→`state.json`→`RestorePerFile` 全链路,
 **还原零改动、不受档位影响**。代码:`src/PsRules/Compression/`、`src/PsCore/CompressionPlanner.cs`。
 

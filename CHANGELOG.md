@@ -10,6 +10,24 @@ and publish the matching section below as the release body — keep the heading 
 
 ### 新增 / Added
 
+- **压缩勾选框按档位解锁 + 应用影响按类型计数** —— 起因是一次「勾了 shader + 贴图同分辨率 + 降分辨率、应用后只有
+  367 个生效」的困惑:数没算错,是贴图属**材质档**、整批被风险档静默跳过,而提示只藏在 tooltip 里。现在
+  ①五个压缩勾选框按最低生效档解锁——fx 档开 shader/网格 LOD/减面三框,材质档开贴图两框(同分辨率与降分辨率
+  **皆然**;二者是同一 codec 的互斥分支:勾降分辨率即整体取代同分辨率,不存在两步叠加,一个文件也绝不会双模式重计);
+  档位调低时勾不上的项**自动解勾并在日志说明原因**,旧存档带着「勾了但档位不够」的状态首启也会被纠正
+  (顺带修掉一个真 bug:取消「同分辨率」后残留的「降分辨率」勾选会经 `TextureEnabled` 悄悄继续压贴图);
+  ②应用前确认面板与应用完成的状态行按类型列文件数——shader / 贴图(标注本次生效模式)/ 网格 LOD / 减面 /
+  置空·合法空资源 / 置空·0 字节 / 其它(.ao 脚本手术、透明贴图),总计恒等于实际变更数(新 `src/PsRules/ImpactBreakdown.cs`)。
+  规划与写盘行为零改动;CLI 的 `plan --json` 产物形状不变。核心 482 → 489(impact 分桶 7 项),
+  另加 GUI 无头门控用例(档位解锁、降档解勾、母框联动、impact 行格式)。
+  *The five render-compression check boxes now unlock by their minimum risk tier (fx for shader/mesh, material for
+  BOTH texture boxes — same-res and downscale are exclusive branches of one codec, never two passes, so no file is
+  ever counted twice), and lowering the tier unticks what it cannot honor, with a logged reason — this also fixes a
+  real bug where a stale downscale tick kept compressing textures after the same-res master box was unticked
+  (`TextureEnabled` OR-ed the two). Pre-apply confirmations and the post-apply status now break the change count
+  down by kind (shader / textures per effective mode / mesh LOD / decimation / blanks as valid-empty vs 0-byte /
+  other), summing exactly to the number of files written (new `PsRules/ImpactBreakdown.cs`). Planning and writing
+  behavior untouched; the CLI plan JSON shape is unchanged.*
 - **shader 精简从「2 个文件名白名单」扩为结构谓词** —— 旧判据按编译期写死的文件名挑图,每次应用实际只精简
   3 个文件。现在对三个 shader 根下每个 `.fxgraph` 现算结构谓词:输出寄存器必须全部落在直通安全集
   (取自实机已验证的 5 个样本),配对到粒子模拟/顶点几何/未知 temp 寄存器、留有孤儿寄存器、含 UV 滚动节点的

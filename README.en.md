@@ -80,9 +80,10 @@ offers "Run as admin" in the top-right corner.
    - The way back is **Home → Restore scope**: "Experimental only" or "Materials only" keeps the script surgery in place.
 
    > ⚠ **Neither combination gets you render compression.** While the write strategy is "valid empty resource" / "0-byte file", the "Render compression" panel does not appear
-   > on the Effects tab at all; while the risk tier is "Safe: script surgery only", every compression target is skipped by design even with the panel open and all switches on (it counts under `skippedExp` in `plan`).
+   > on the Effects tab at all; and the compression boxes are **unlocked by risk tier** — nothing ticks at "Safe", fx unlocks shader and mesh, both texture boxes
+   > (same-res as well as downscale) need the material tier. Lowering the tier unticks what it can no longer honor and logs why: a tick can never silently no-op.
    > To take the compression path instead, switch the write strategy to "Compress, else valid empty" or "Render-compress only" and raise the risk tier to match
-   > (texture compression is material-tier, mesh and shader compression is fx-tier); until you do, the two combinations above are the best available.
+   > (texture compression is material-tier, mesh and shader compression is fx-tier); the pre-apply confirmation panel lists the file count per kind. Until you do, the two combinations above are the best available.
 5. **(Optional tuning)**: search which group an effect belongs to, tick or untick whole groups, add paths you never want touched to the ignore list, and save the selection as a profile to load next time.
 6. **Home → Apply**: backs up first, then writes (the button requires a double-click to confirm). The matching effects disappear in game. If it reports "0 files changed", the tool tells you why (stale rule pack, everything ignored, current risk tier excludes those assets…) and what to do next.
 7. **Verify in game**. To get the full visuals back: **Home → Restore** (also double-click to confirm) — everything comes back from the backup, and you can re-apply at any time.
