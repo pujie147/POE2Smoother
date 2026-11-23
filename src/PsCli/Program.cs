@@ -175,7 +175,7 @@ Rendering-side compression (plan/apply; experimental, keeps visuals, needs in-ga
   --tex-downscale         aggressive add-on to --compress-tex: also halve resolution.
                           Soft particles keep soft edges via BC3 (-75%), opaque via BC1 (-87%);
                           changes atlas UV cropping — use only after in-game A/B
-  --compress-shader       whitelisted .fxgraph graphs -> known-good simple graphs (needs fx tier)
+  --compress-shader       structurally-safe .fxgraph graphs -> pass-through simplified graphs (needs fx tier)
   --mesh-lod              effect meshes -> official LOD1/LOD2 sibling when one exists (needs fx tier)
   --mesh-decimate         vertex-clustering decimation for meshes without a LOD sibling (fx tier)
   --decimate-strength <n> 0-100, higher = fewer triangles kept (default 50)

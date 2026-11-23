@@ -2503,7 +2503,7 @@ Check("tier: legacy settings migrate to material",
 }
 
 // ---------------------------------------------------------------------------
-// Shader simplification: pass-through contract, whitelist, full loop (M3)
+// Shader simplification: pass-through contract, structural predicate, full loop (M3)
 // ---------------------------------------------------------------------------
 {
     static byte[] U16Graph(string json)
@@ -2515,7 +2515,7 @@ Check("tier: legacy settings migrate to material",
         return b;
     }
 
-    static string ComplexGraphJson()
+    static string ComplexGraphJson(params string[] extraNodes)
     {
         var nodes = new List<string>
         {
@@ -2526,6 +2526,7 @@ Check("tier: legacy settings migrate to material",
             "{\"type\":\"ConstantUInt\",\"index\":0,\"custom_parameter\":\"Mode\"}",
             "{\"type\":\"ConstantUInt\",\"index\":1,\"custom_parameter\":\"Strength\"}"
         };
+        nodes.AddRange(extraNodes);
         for (var i = 0; i < 7; i++) nodes.Add($"{{\"type\":\"Multiply\",\"index\":{i}}}");
         for (var i = 0; i < 4; i++) nodes.Add($"{{\"type\":\"Lerp\",\"index\":{i}}}");
         for (var i = 0; i < 6; i++) nodes.Add($"{{\"type\":\"SelectFloat3\",\"index\":{i}}}");
@@ -2536,15 +2537,20 @@ Check("tier: legacy settings migrate to material",
             "{\"src\":{\"type\":\"Lerp\",\"index\":0,\"variable\":\"output\"},\"dst\":{\"type\":\"AlbedoColor\",\"index\":0,\"stage\":\"Texturing\",\"variable\":\"input\"}}",
             "{\"src\":{\"type\":\"InputEmissiveColor\",\"index\":0,\"stage\":\"Texturing\",\"variable\":\"output\"},\"dst\":{\"type\":\"EmissiveColor\",\"index\":0,\"stage\":\"Texturing\",\"variable\":\"input\"}}"
         };
-        return "{\"version\":6,\"shader_group\":[\"Material\",\"Temporary\"],\"nodes\":[" +
-               string.Join(",", nodes) + "],\"links\":[" + string.Join(",", links) +
-               "],\"unused_links\":[{\"src\":{\"type\":\"Multiply\",\"index\":3,\"variable\":\"output\"}}]}";
+        var compact = "{\"version\":6,\"shader_group\":[\"Material\",\"Temporary\"],\"nodes\":[" +
+            string.Join(",", nodes) + "],\"links\":[" + string.Join(",", links) +
+            "],\"unused_links\":[{\"src\":{\"type\":\"Multiply\",\"index\":3,\"variable\":\"output\"}}]}";
+        // Real client graphs are indented JSON; TrySimplify re-serializes with WriteIndented, so a
+        // single-line fixture would "grow" through whitespace alone and miss the shrink gate.
+        using var fixtureDoc = System.Text.Json.JsonDocument.Parse(compact);
+        return System.Text.Json.JsonSerializer.Serialize(fixtureDoc.RootElement,
+            new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
     }
 
     var graphPath = "metadata/effects/graphs/general/masks/mask_fresnelstatic.fxgraph";
     var complex = U16Graph(ComplexGraphJson());
     var simplified = FxGraphSimplify.TrySimplify(complex, graphPath);
-    Check("fxgraph: whitelisted complex graph simplifies",
+    Check("fxgraph: structurally safe graph simplifies (old whitelist name as regression)",
         simplified != null && simplified.Length < complex.Length &&
         simplified[0] == 0xFF && simplified[1] == 0xFE);
     if (simplified != null)
@@ -2582,10 +2588,60 @@ Check("tier: legacy settings migrate to material",
                                   (l.GetProperty("dst").TryGetProperty("index", out var di) ? di.GetInt32() : 0))));
     }
 
-    Check("fxgraph: non-whitelisted names refused",
-        FxGraphSimplify.TrySimplify(complex, "metadata/effects/graphs/general/masks/mask_animated_particle.fxgraph") == null &&
-        FxGraphSimplify.TrySimplify(complex, "metadata/effects/graphs/general/rotate_local.fxgraph") == null &&
-        FxGraphSimplify.TrySimplify(complex, "metadata/effects/spells/fire/custom.fxgraph") == null);
+    // The predicate is structural: the same safe graph is accepted under ANY effect path,
+    // and unsafe graphs are refused regardless of an old whitelist name.
+    Check("fxgraph: structural acceptance is path-agnostic",
+        FxGraphSimplify.TrySimplify(complex, "metadata/effects/graphs/general/masks/mask_animated_particle.fxgraph") != null &&
+        FxGraphSimplify.TrySimplify(complex, "metadata/effects/spells/fire/custom_glow.fxgraph") != null &&
+        FxGraphSimplify.TrySimplify(complex, "metadata/effects/microtransactions/misc/weapon/custom.fxgraph") != null);
+
+    // P0: paired registers outside the pass-through-safe set disqualify the whole graph —
+    // these are exactly the particle-simulation / vertex-geometry / unknown-temp sinks whose
+    // full-client census share made the shape-only rule unsafe (docs §7.2).
+    Check("fxgraph: paired particle register refused",
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson(
+            "{\"type\":\"InputParticlesUpdate::Position\",\"index\":0,\"stage\":\"ParticlesUpdate\"}",
+            "{\"type\":\"ParticlesUpdate::Position\",\"index\":0,\"stage\":\"ParticlesUpdate\"}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") == null);
+    Check("fxgraph: paired VertexPosition refused",
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson(
+            "{\"type\":\"InputVertexPosition\",\"index\":0,\"stage\":\"WorldTransform\"}",
+            "{\"type\":\"VertexPosition\",\"index\":0,\"stage\":\"WorldTransform\"}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") == null);
+    Check("fxgraph: paired out-of-set temp refused",
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson(
+            "{\"type\":\"InputPixelTmp1\",\"index\":0,\"stage\":\"Texturing\"}",
+            "{\"type\":\"PixelTmp1\",\"index\":0,\"stage\":\"Texturing\"}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") == null);
+    Check("fxgraph: in-set registers covered (TbnBasis, VertexNormal) accepted",
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson(
+            "{\"type\":\"InputTbnBasis\",\"index\":0,\"stage\":\"Texturing\"}",
+            "{\"type\":\"TbnBasis\",\"index\":0,\"stage\":\"Texturing\"}",
+            "{\"type\":\"InputVertexNormal\",\"index\":0,\"stage\":\"VertexInit\"}",
+            "{\"type\":\"VertexNormal\",\"index\":0,\"stage\":\"VertexInit\"}",
+            "{\"type\":\"Lerp3\",\"index\":0}", "{\"type\":\"Lerp3\",\"index\":1}",
+            "{\"type\":\"Lerp3\",\"index\":2}", "{\"type\":\"Add3\",\"index\":0}",
+            "{\"type\":\"Add3\",\"index\":1}", "{\"type\":\"Divide\",\"index\":0}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") != null);
+
+    // P1: an unpaired register-looking sink (stage-bearing or Input-twin'd) stays unwritten
+    // after rewiring = black patches (the B′/F1 class). Refused — unless it is a
+    // custom_parameter declaration, which stays inert exactly like the verified baseline.
+    Check("fxgraph: orphan register refused (stage mismatch, B-class)",
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson(
+            "{\"type\":\"AlbedoColor\",\"index\":0,\"stage\":\"Texturing_Init\"}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") == null);
+    Check("fxgraph: orphan custom_parameter declaration exempt",
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson(
+            "{\"type\":\"IndirectColor\",\"index\":7,\"stage\":\"Texturing\",\"custom_parameter\":\"Tint\"}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") != null);
+
+    // P2: UV-scroll nodes freeze directional sweeps.
+    Check("fxgraph: UV-scroll nodes refused",
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson("{\"type\":\"RotateUV\",\"index\":0}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") == null &&
+        FxGraphSimplify.TrySimplify(U16Graph(ComplexGraphJson("{\"type\":\"FieldUvScaleMove\",\"index\":0}")),
+            "metadata/effects/spells/fire/custom_glow.fxgraph") == null);
     Check("fxgraph: version 3 refused",
         FxGraphSimplify.TrySimplify(U16Graph("{\"version\":3,\"lighting_disabled\":true}"), graphPath) == null);
     Check("fxgraph: garbage refused",
@@ -2605,14 +2661,18 @@ Check("tier: legacy settings migrate to material",
     Check("fxgraph: already-minimal graph refused (no meaningful reduction)",
         FxGraphSimplify.TrySimplify(minimal, graphPath) == null);
 
-    // Integration: shader switch simplifies the whitelisted graph, monster copies stay ignored,
+    // Integration: shader switch simplifies the structurally safe graph, monster copies stay ignored,
     // and the whole apply/verify/restore loop carries the precomputed bytes.
     var root2 = TestIndexBuilder.NewRoot("fxgraph");
     var bundles = Path.Combine(root2, "Bundles2");
     var monsterGraph = "metadata/effects/spells/monsters_effects/boss/graph/mask_fresnelstatic.fxgraph";
+    // Same safe bytes under a non-whitelisted name: the structural predicate must accept it
+    // end-to-end, so the planned SimplifyGraph count is 2, not 1.
+    var customGlow = "metadata/effects/spells/fire/custom_glow.fxgraph";
     var indexPath = TestIndexBuilder.Build(bundles, new[]
     {
         (graphPath, complex),
+        (customGlow, complex),
         (monsterGraph, complex),
         ("metadata/effects/spells/fire/fireball.ao", Encoding.UTF8.GetBytes("AddAttached( 'x.pet', <root> );"))
     });
@@ -2642,6 +2702,8 @@ Check("tier: legacy settings migrate to material",
         graphChange.Tier == RiskTier.Fx && graphChange.Replacement != null);
     Check("fxgraph: monster copy gameplay-ignored",
         plan.Ignored.Contains(monsterGraph) && !plan.Changes.Any(c => c.Path == monsterGraph));
+    Check("fxgraph: structural acceptance doubles the end-to-end plan",
+        plan.Changes.Count(c => c.Strategy == StrategyKind.SimplifyGraph) == 2);
     Check("fxgraph: safe tier skips simplification",
         service.BuildPlan(new ApplyRequest
         {
@@ -2659,6 +2721,10 @@ Check("tier: legacy settings migrate to material",
         Check("fxgraph: live bytes equal the planned replacement",
             graphChange!.Replacement != null &&
             graphRecord!.Read().ToArray().SequenceEqual(graphChange.Replacement));
+        var glowChange = plan.Changes.First(c => c.Path == customGlow);
+        read.TryGetFile(customGlow, out var glowRecord);
+        Check("fxgraph: structurally accepted non-whitelisted name carries bytes through apply",
+            glowChange.Replacement != null && glowRecord!.Read().ToArray().SequenceEqual(glowChange.Replacement));
         read.TryGetFile(monsterGraph, out var monRecord);
         Check("fxgraph: monster graph untouched", monRecord!.Read().ToArray().SequenceEqual(complex));
     }

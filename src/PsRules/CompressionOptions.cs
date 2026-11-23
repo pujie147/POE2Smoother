@@ -15,7 +15,7 @@ public sealed class CompressionOptions
     /// so it is a separate, explicitly opted-in switch on top of <see cref="Texture"/>.</summary>
     public bool TextureDownscale { get; set; }
 
-    /// <summary>Replace whitelisted complex .fxgraph shader graphs with known-good simple ones.</summary>
+    /// <summary>Rewrite structurally-safe complex .fxgraph shader graphs into pass-through form.</summary>
     public bool Shader { get; set; }
 
     /// <summary>Swap a mesh for its official lower LOD sibling when one exists.</summary>

@@ -124,7 +124,7 @@ public static class CompressionPlanner
 
             if (replacement == null)
             {
-                // Not compressible (unknown layout, smooth alpha, no LOD sibling, not whitelisted).
+                // Not compressible (unknown layout, smooth alpha, no LOD sibling, structurally unsafe).
                 // CompressThen* falls back to blanking so the file is not silently dropped: .dds and
                 // .fxgraph have blanking strategies, .fmt does not (TryGetStrategy -> Keep) so it stays
                 // untouched. CompressionOnly never falls back. The blank tier is the strategy's real

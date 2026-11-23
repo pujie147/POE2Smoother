@@ -166,7 +166,7 @@
                               ToolTip.Tip="再降一半分辨率:软粒子转 BC3 保留柔和边缘(-75%)、opaque 用 BC1(-87%);会改变图集 UV 切取,先实机 A/B / halve resolution: soft particles keep soft edges via BC3 (-75%), opaque via BC1 (-87%); changes atlas UV cropping — in-game A/B first"/>
                     <CheckBox x:Name="CompressShaderCheck" Content="shader 精简 / Simplify shaders"
                               Checked="OnCompressionChanged" Unchecked="OnCompressionChanged"
-                              ToolTip.Tip="白名单 .fxgraph 换成已知良好的精简图;需 fx 档 / whitelisted .fxgraph → known-good simple graphs; needs fx tier"/>
+                              ToolTip.Tip="按图结构逐文件判定:仅重写输出寄存器安全的 .fxgraph,粒子模拟/顶点几何/UV 滚动图自动排除;需 fx 档 / per-graph structural predicate; particle-motion and UV-scroll graphs auto-refused; needs fx tier"/>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="16">
                     <CheckBox x:Name="MeshLodCheck" Content="网格 LOD 替换 / Mesh LOD swap"
@@ -181,7 +181,7 @@
                     <TextBlock x:Name="DecimateValueText" Text="50" Width="32" VerticalAlignment="Center" Foreground="#AAB2C0"/>
                   </StackPanel>
                   <TextBlock x:Name="CompressionHint" Foreground="#8E97A6" FontSize="13" TextWrapping="Wrap"
-                             Text="只处理特效网格/粒子贴图/白名单 shader;跳过怪物与 Gameplay 预告;.pet 配置永不改动。候选先压缩:『先压缩则置空』策略下无法压缩的回退置空,『只渲染压缩』下保持原样。/ Effect meshes, particle textures and whitelisted shaders only; monsters/gameplay telegraphs skipped; .pet configs never touched. Candidates compress first: compress-then-* blanks the uncompressible, compress-only leaves them."/>
+                             Text="只处理特效网格/粒子贴图/结构安全的 shader 图;跳过怪物与 Gameplay 预告;.pet 配置永不改动。候选先压缩:『先压缩则置空』策略下无法压缩的回退置空,『只渲染压缩』下保持原样。/ Effect meshes, particle textures and structurally-safe shader graphs only; monsters/gameplay telegraphs skipped; .pet configs never touched. Candidates compress first: compress-then-* blanks the uncompressible, compress-only leaves them."/>
                 </StackPanel>
               </Border>
             </StackPanel>
