@@ -2983,6 +2983,47 @@ Check("tier: legacy settings migrate to material",
         restore2.RestoredIndex && HashUtil.Sha256File(indexPath).Equals(originalHash, StringComparison.OrdinalIgnoreCase));
 }
 
+// ---------------------------------------------------------------------------
+// Impact breakdown: per-kind counts shown in the confirmation panels/status line
+// ---------------------------------------------------------------------------
+{
+    int Row(List<ImpactRow> rows, string key) => rows.First(r => r.Key == key).Count;
+
+    var impactPlan = new PatchPlan();
+    void Add(string path, StrategyKind kind, RiskTier tier) =>
+        impactPlan.Changes.Add(new PlannedChange(path, kind, 10, "compression", tier, true));
+    Add("a.fxgraph", StrategyKind.SimplifyGraph, RiskTier.Fx);
+    Add("b.dds", StrategyKind.CompressDds, RiskTier.Material);
+    Add("c.fmt", StrategyKind.SwapMeshLod, RiskTier.Fx);
+    Add("d.fmt", StrategyKind.DecimateMesh, RiskTier.Fx);
+    Add("e.pet", StrategyKind.NullPet, RiskTier.Fx);
+    Add("f.mat", StrategyKind.NullMaterial, RiskTier.Material);
+    Add("g.aoc", StrategyKind.Empty, RiskTier.Fx);
+    Add("h.ao", StrategyKind.StripAttachments, RiskTier.Safe);
+
+    var downRows = ImpactBreakdown.Of(impactPlan,
+        new CompressionOptions { Texture = true, TextureDownscale = true }, BlankStyle.Template);
+    Check("impact: downscale routes every texture to the downscale row, same-res row stays 0",
+        Row(downRows, ImpactBreakdown.TexDownscale) == 1 && Row(downRows, ImpactBreakdown.TexSameRes) == 0);
+    Check("impact: rows always sum to Changes.Count (nothing hidden)",
+        downRows.Sum(r => r.Count) == impactPlan.Changes.Count);
+    Check("impact: per-kind buckets",
+        Row(downRows, ImpactBreakdown.Shader) == 1 && Row(downRows, ImpactBreakdown.MeshLod) == 1 &&
+        Row(downRows, ImpactBreakdown.MeshDecimate) == 1 && Row(downRows, ImpactBreakdown.Other) == 1);
+    Check("impact: template style puts .pet/.mat blanks in the empty-resource row, .aoc always in 0-byte",
+        Row(downRows, ImpactBreakdown.BlankTemplate) == 2 && Row(downRows, ImpactBreakdown.BlankEmpty) == 1);
+
+    var sameRows = ImpactBreakdown.Of(impactPlan,
+        new CompressionOptions { Texture = true }, BlankStyle.EmptyBytes);
+    Check("impact: same-res mode mirrors the texture row",
+        Row(sameRows, ImpactBreakdown.TexSameRes) == 1 && Row(sameRows, ImpactBreakdown.TexDownscale) == 0);
+    Check("impact: 0-byte style moves all blanks to the 0-byte row",
+        Row(sameRows, ImpactBreakdown.BlankTemplate) == 0 && Row(sameRows, ImpactBreakdown.BlankEmpty) == 3);
+
+    var emptyRows = ImpactBreakdown.Of(new PatchPlan(), new CompressionOptions(), BlankStyle.Template);
+    Check("impact: an empty plan breaks down to zeros", emptyRows.All(r => r.Count == 0));
+}
+
 
 Console.WriteLine();
 Console.WriteLine($"{tests - failures}/{tests} tests passed.");

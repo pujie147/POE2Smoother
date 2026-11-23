@@ -161,10 +161,10 @@
                   <StackPanel Orientation="Horizontal" Spacing="16">
                     <CheckBox x:Name="CompressTexCheck" Content="贴图同分辨率 / Texture same-res"
                               Checked="OnCompressionChanged" Unchecked="OnCompressionChanged"
-                              ToolTip.Tip="BC7→BC1:分辨率与 UV 不变,约 -50%;需 material 档,只压 opaque/cutout、平滑 alpha 跳过 / needs material tier; opaque/cutout only, smooth alpha skipped"/>
+                              ToolTip.Tip="BC7→BC1:分辨率与 UV 不变,约 -50%;只压 opaque/cutout、平滑 alpha 跳过。勾选框在风险档=「材质」时才解锁,降档自动解勾 / opaque/cutout only, smooth alpha skipped. Unlocks only at the material risk tier; lowered tiers untick it"/>
                     <CheckBox x:Name="TexDownscaleCheck" Content="降分辨率(激进)/ Downscale 2×"
                               Checked="OnCompressionChanged" Unchecked="OnCompressionChanged"
-                              ToolTip.Tip="再降一半分辨率:软粒子转 BC3 保留柔和边缘(-75%)、opaque 用 BC1(-87%);会改变图集 UV 切取,先实机 A/B / halve resolution: soft particles keep soft edges via BC3 (-75%), opaque via BC1 (-87%); changes atlas UV cropping — in-game A/B first"/>
+                              ToolTip.Tip="再降一半分辨率:软粒子转 BC3 保留柔和边缘(-75%)、opaque 用 BC1(-87%);会改变图集 UV 切取,先实机 A/B。勾上后整体取代「同分辨率」,不是两步叠加 / halve resolution: soft particles keep soft edges via BC3 (-75%), opaque via BC1 (-87%); changes atlas UV cropping — in-game A/B first. Supersedes same-res when ticked, never both passes"/>
                     <CheckBox x:Name="CompressShaderCheck" Content="shader 精简 / Simplify shaders"
                               Checked="OnCompressionChanged" Unchecked="OnCompressionChanged"
                               ToolTip.Tip="按图结构逐文件判定:仅重写输出寄存器安全的 .fxgraph,粒子模拟/顶点几何/UV 滚动图自动排除;需 fx 档 / per-graph structural predicate; particle-motion and UV-scroll graphs auto-refused; needs fx tier"/>

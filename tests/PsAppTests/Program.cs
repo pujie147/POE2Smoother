@@ -689,6 +689,90 @@ if (kindText.Text?.Contains("Steam") != true)
 }
 
 // ---------------------------------------------------------------------------
+// 压缩框档位解锁:勾得上 = 生效得了;降档自动解勾并说明原因
+// ---------------------------------------------------------------------------
+{
+    var gateWindow = new MainWindow();
+    var gateTier = gateWindow.FindControl<ComboBox>("TierBox") ?? throw new Exception("TierBox missing");
+    CheckBox GateBox(string name) => gateWindow.FindControl<CheckBox>(name)
+                                     ?? throw new Exception($"{name} missing");
+    void GTier(RiskTier t)
+    {
+        gateTier.SelectedItem = TierItem.For(t);
+        Dispatcher.UIThread.RunJobs();
+    }
+    bool All(params string[] names) => names.All(n => GateBox(n).IsEnabled);
+    bool None(params string[] names) => names.All(n => !GateBox(n).IsEnabled);
+    string[] TexBoxes = ["CompressTexCheck", "TexDownscaleCheck"];
+    string[] FxBoxes = ["CompressShaderCheck", "MeshLodCheck", "MeshDecimateCheck"];
+
+    // The "367 active" trap: boxes must not be tickable where the tier would silently ignore them.
+    GTier(RiskTier.Safe);
+    if (!None(TexBoxes) || !None(FxBoxes))
+        throw new Exception("no compression box may be enabled below the fx tier");
+    GTier(RiskTier.Fx);
+    if (!All(FxBoxes) || !None(TexBoxes))
+        throw new Exception("fx must unlock shader/mesh but keep textures locked (material tier)");
+    GTier(RiskTier.Material);
+    if (!All(FxBoxes) || !GateBox("CompressTexCheck").IsEnabled)
+        throw new Exception("material unlocks every compression box");
+    if (GateBox("TexDownscaleCheck").IsEnabled)
+        throw new Exception("downscale waits for its master box even at material tier");
+    GateBox("CompressTexCheck").IsChecked = true;
+    Dispatcher.UIThread.RunJobs();
+    if (!GateBox("TexDownscaleCheck").IsEnabled)
+        throw new Exception("checking 同分辨率 must enable 降分辨率 at material tier");
+    foreach (var name in FxBoxes.Concat(TexBoxes))
+        GateBox(name).IsChecked = true;
+    Dispatcher.UIThread.RunJobs();
+
+    // Lowering the tier unticks what it can no longer honor, with a logged reason.
+    GTier(RiskTier.Fx);
+    if (GateBox("CompressTexCheck").IsChecked == true || GateBox("TexDownscaleCheck").IsChecked == true)
+        throw new Exception("dropping to fx must untick both texture boxes");
+    if (GateBox("CompressShaderCheck").IsChecked != true)
+        throw new Exception("dropping to fx must leave fx-tier ticks alone");
+    var gateLog = gateWindow.FindControl<TextBox>("LogBox")?.Text ?? "";
+    if (!gateLog.Contains("取消勾选") || !gateLog.Contains("材质"))
+        throw new Exception($"the uncheck must say which tier it needs: {gateLog}");
+
+    GTier(RiskTier.Safe);
+    if (FxBoxes.Any(n => GateBox(n).IsChecked == true))
+        throw new Exception("dropping to safe must untick shader/mesh too");
+
+    // Stale-tick honesty: unchecking the texture master box must clear the downscale mode,
+    // otherwise TextureEnabled => Texture || TextureDownscale keeps compressing silently.
+    GTier(RiskTier.Material);
+    GateBox("CompressTexCheck").IsChecked = true;
+    GateBox("TexDownscaleCheck").IsChecked = true;
+    Dispatcher.UIThread.RunJobs();
+    GateBox("CompressTexCheck").IsChecked = false;
+    Dispatcher.UIThread.RunJobs();
+    if (GateBox("TexDownscaleCheck").IsChecked == true)
+        throw new Exception("unchecking 同分辨率 must also uncheck 降分辨率 (stale-tick bug)");
+
+    // Impact lines: mode annotation for textures (downscale supersedes same-res — a file can only
+    // ever be in one of the two rows), per-kind counts, and the compact form for the status bar.
+    var fmtPlan = new PsRules.PatchPlan();
+    fmtPlan.Changes.Add(new PsRules.PlannedChange("a.fxgraph", PsRules.StrategyKind.SimplifyGraph, 10, "compression", PsRules.RiskTier.Fx, true));
+    fmtPlan.Changes.Add(new PsRules.PlannedChange("b.dds", PsRules.StrategyKind.CompressDds, 10, "compression", PsRules.RiskTier.Material, true));
+    fmtPlan.Changes.Add(new PsRules.PlannedChange("c.pet", PsRules.StrategyKind.NullPet, 10, "fx", PsRules.RiskTier.Fx, true));
+    var fmtOptions = new PsRules.CompressionOptions { Shader = true, Texture = true, TextureDownscale = true };
+    var detail = MainWindow.ImpactDetail(fmtPlan, fmtOptions, PsRules.BlankStyle.Template, shortForm: false);
+    if (!detail.Contains("shader 精简 / graphs simplified:1") || !detail.Contains("贴图·降分辨率") ||
+        detail.Contains("同分辨率") || !detail.Contains("置空·合法空资源 / blanks → valid empty resource:1"))
+        throw new Exception($"impact lines wrong: {detail}");
+    var compact = MainWindow.ImpactDetail(fmtPlan, fmtOptions, PsRules.BlankStyle.Template, shortForm: true);
+    if (compact != "shader 1 · 贴图降分 1 · 空资源 1")
+        throw new Exception($"compact impact line wrong: {compact}");
+
+    // Neutral exit state so later regions see the same defaults this suite always started with.
+    foreach (var name in FxBoxes.Concat(TexBoxes))
+        GateBox(name).IsChecked = false;
+    GTier(RiskTier.Safe);
+}
+
+// ---------------------------------------------------------------------------
 // 忽略列表文本:保存 → 磁盘 → 重启读回
 // ---------------------------------------------------------------------------
 {

@@ -165,3 +165,70 @@ Shoot("effects-compress-zh", () =>
         Console.WriteLine($"effects-compress-panned: off={page.Offset.Y:F0} ext={page.Extent.Height:F0}");
     }
 }
+
+// Tier-gated check boxes + the per-kind confirmation panel (2026-11-23). Two things to eyeball:
+// effects-safe-locked-zh must show all five boxes greyed at the default safe tier (the box you
+// can tick must be a box that would take effect), and confirm-compression-zh must show the new
+// multi-line per-kind breakdown without overflowing the 1280x800 window or squeezing the list.
+// Earlier scenes persist the tier through the real handler, so every scene must pin the tier it
+// wants — otherwise a re-run inherits "material" and the locked shot shows the unlocked state.
+void SelectTier(string name)
+{
+    var tierBox = window.FindControl<ComboBox>("TierBox")!;
+    tierBox.SelectedItem = ((System.Collections.IEnumerable)tierBox.Items!).Cast<object>()
+        .First(i => ((dynamic)i).Tier.ToString() == name);
+}
+
+// The pan scene above left Offset=600; without scrolling back the compression panel sits off-screen.
+void ScrollToTop()
+{
+    ILogical? chain = list;
+    while (chain is not null and not DragScrollViewer)
+        chain = chain.GetLogicalParent();
+    if (chain is DragScrollViewer p)
+    {
+        p.Offset = default;
+        Dispatcher.UIThread.RunJobs();
+    }
+}
+
+Shoot("effects-safe-locked-zh", () =>
+{
+    ScrollToTop();
+    tabs.SelectedIndex = 1; SelectLanguage("zh"); searchBox.Text = ""; SelectGroup("skills");
+    SelectTier("Material"); // tick everything first, then drop: the boxes must arrive locked AND blank
+    foreach (var n in new[] { "CompressTexCheck", "TexDownscaleCheck", "CompressShaderCheck", "MeshLodCheck", "MeshDecimateCheck" })
+        window.FindControl<CheckBox>(n)!.IsChecked = true;
+    SelectStrategy("CompressThenTemplate");
+    SelectTier("Safe");
+});
+Shoot("effects-material-unlocked-zh", () =>
+{
+    ScrollToTop();
+    tabs.SelectedIndex = 1; SelectLanguage("zh"); searchBox.Text = ""; SelectGroup("skills");
+    SelectStrategy("CompressThenTemplate");
+    SelectTier("Material");
+    window.FindControl<CheckBox>("CompressTexCheck")!.IsChecked = true;
+    window.FindControl<CheckBox>("TexDownscaleCheck")!.IsChecked = true;
+    window.FindControl<CheckBox>("CompressShaderCheck")!.IsChecked = true;
+});
+Shoot("confirm-compression-zh", () =>
+{
+    // The confirmation panel lives on the Home tab, above the fold if scenes scrolled it: reset
+    // every page, not just the Effects one the earlier scenes panned.
+    foreach (var p in window.GetLogicalDescendants().OfType<DragScrollViewer>())
+        p.Offset = default;
+    tabs.SelectedIndex = 0;
+    var panel = window.FindControl<Border>("MaterialConfirmPanel")!;
+    var text = window.FindControl<TextBlock>("MaterialConfirmText")!;
+    text.Text =
+        "本次应用将变更 15936 个文件(其中 367 个做渲染压缩:保留视觉、降低负载):\n" +
+        "· shader 精简 / graphs simplified: 367\n" +
+        "· 贴图·降分辨率 / textures downscaled: 812\n" +
+        "· 置空·合法空资源 / blanks → valid empty resource: 14756\n" +
+        "· 其它(脚本手术/透明贴图) / other (.ao surgery, transparent dds): 1\n" +
+        "其中 3 个无法压缩,回退置空。实验性,需实机验证。 / This apply changes 15936 files " +
+        "(367 render-compressed: visuals kept, cheaper to render): breakdown above. 3 of them " +
+        "cannot be compressed and fall back to blanking. Experimental — verify in game.";
+    panel.IsVisible = true;
+});

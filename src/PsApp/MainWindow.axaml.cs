@@ -127,6 +127,10 @@ public partial class MainWindow : Window
         // value silently vanished because it was written outside this window.
         IgnoreBox.Text = string.Join(Environment.NewLine, _ignore.Prefixes);
         _loading = false;
+        // Old saves (pre-gating) could hold ticks their tier never honored; a restored apply that
+        // shows "367 active" must not keep pretending textures were on. Unchecks them and logs why
+        // (once — the corrected state is persisted).
+        NormalizeCompressionTiers("启动恢复 / startup");
 
         LogBox.Text = string.Join(Environment.NewLine, AppLog.ReadTail(_paths, 120));
         RefreshProfiles();
@@ -634,19 +638,14 @@ public partial class MainWindow : Window
                     : "with a 0-byte file (old behaviour: whatever references it fails to load)";
                 var blankedBytes = blanked.Sum(c => c.Size);
                 var otherFiles = preview.Changes.Count - preview.MaterialFiles;
-                var compressionZh = preview.CompressionFiles > 0
-                    ? $"另有 {preview.CompressionFiles} 个文件做渲染压缩:保留视觉、降低负载,实验性,需实机验证。"
-                    : "";
-                var compressionEn = preview.CompressionFiles > 0
-                    ? $" Plus {preview.CompressionFiles} render-compressed files: visuals kept, cheaper to render — experimental, verify in game."
-                    : "";
+                var matImpact = ImpactDetail(preview, request.Compression, request.BlankStyle, shortForm: false);
                 MaterialConfirmText.Text =
                     $"这个档位会把 {blanked.Count} 个 .mat 材质{blankedAs}" +
                     $"(丢弃 {Sizes.FormatBytes(blankedBytes)} 原始内容)," +
-                    $"外加 {otherFiles} 个其它文件。{compressionZh} / " +
+                    $"外加 {otherFiles} 个其它文件。本次共变更 {preview.Changes.Count} 个文件:\n{matImpact} / " +
                     $"This tier blanks {blanked.Count} .mat materials {blankedAsEn} " +
                     $"({Sizes.FormatBytes(blankedBytes)} of original content discarded), " +
-                    $"plus {otherFiles} other files.{compressionEn}";
+                    $"plus {otherFiles} other files. {preview.Changes.Count} files change in total — breakdown in the lines above.";
                 MaterialConfirmWarning.Text =
                     "材质被置空后,普通渲染(地面/角色/物体)可能一起变黑或缺失;工具会先备份,之后可以只撤销材质。 / " +
                     "Blanking materials can also black out ordinary rendering (ground, characters, objects). A backup is always written first, and materials can be restored on their own afterwards.";
@@ -665,10 +664,15 @@ public partial class MainWindow : Window
                 var fallbackEn = preview.CompressionFallbackFiles > 0
                     ? $" {preview.CompressionFallbackFiles} of them cannot be compressed and fall back to blanking."
                     : "";
+                // Full per-kind accounting, not just the compression count: this apply also writes
+                // blanking/script changes, and "367 active" with no breakdown is what read as a bug.
+                var impact = ImpactDetail(preview, request.Compression, request.BlankStyle, shortForm: false);
                 MaterialConfirmText.Text =
-                    $"将对 {preview.CompressionFiles} 个文件做渲染压缩:保留视觉、降低负载。{fallbackZh}" +
-                    "实验性,需实机验证。 / " +
-                    $"Render-compressing {preview.CompressionFiles} files: visuals kept, cheaper to render.{fallbackEn} " +
+                    $"本次应用将变更 {preview.Changes.Count} 个文件" +
+                    $"(其中 {preview.CompressionFiles} 个做渲染压缩:保留视觉、降低负载):\n{impact}\n" +
+                    $"{fallbackZh}实验性,需实机验证。 / " +
+                    $"This apply changes {preview.Changes.Count} files ({preview.CompressionFiles} " +
+                    $"render-compressed: visuals kept, cheaper to render): breakdown above.{fallbackEn} " +
                     "Experimental — verify in game.";
                 MaterialConfirmWarning.Text =
                     "渲染压缩是实验性的:压缩后的特效需实机验证;工具会先备份,之后可以还原。 / " +
@@ -720,9 +724,10 @@ public partial class MainWindow : Window
 
             if (plan.Changes.Count > 0)
             {
-                AppendLog($"已写入 {plan.Changes.Count} 个文件(内容未变 {plan.Unchanged.Count}、被风险档跳过 {plan.SkippedExperimental.Count})。备份:{result.BackupPath} / " +
-                          $"applied {plan.Changes.Count} files (unchanged={plan.Unchanged.Count}, skipped at this tier={plan.SkippedExperimental.Count}); backup={result.BackupPath}");
-                SetStatus($"应用完成 / applied — {plan.Changes.Count}/{attempted} active · {buckets}. 重启 PoE2 / Restart PoE2.");
+                var impact = ImpactDetail(plan, request.Compression, request.BlankStyle, shortForm: true);
+                AppendLog($"已写入 {plan.Changes.Count} 个文件[{impact}](内容未变 {plan.Unchanged.Count}、被风险档跳过 {plan.SkippedExperimental.Count})。备份:{result.BackupPath} / " +
+                          $"applied {plan.Changes.Count} files [{impact}]; unchanged={plan.Unchanged.Count}, skipped at this tier={plan.SkippedExperimental.Count}; backup={result.BackupPath}");
+                SetStatus($"应用完成 / applied — {plan.Changes.Count}/{attempted} active({impact})· {buckets}. 重启 PoE2 / Restart PoE2.");
             }
             else
             {
@@ -949,6 +954,7 @@ public partial class MainWindow : Window
         MeshDecimateCheck.IsChecked = compression.MeshDecimate;
         DecimateSlider.Value = compression.ClampedStrength;
         UpdateCompressionUi();
+        NormalizeCompressionTiers("载入档案 / profile load");
         IgnoreBox.Text = string.Join(Environment.NewLine, profile.Ignore);
         RefreshCategories();
 
@@ -1187,6 +1193,36 @@ public partial class MainWindow : Window
     /// <summary>What a blanking strategy writes, derived from the current write strategy.</summary>
     private BlankStyle CurrentBlankStyle => WriteStrategies.ToBlankStyle(CurrentWriteStrategy);
 
+    private static readonly (string Key, string Zh, string ZhShort, string En)[] ImpactLabels =
+    [
+        (ImpactBreakdown.Shader, "shader 精简", "shader", "graphs simplified"),
+        (ImpactBreakdown.TexSameRes, "贴图·同分辨率", "贴图同分", "textures same-res"),
+        (ImpactBreakdown.TexDownscale, "贴图·降分辨率", "贴图降分", "textures downscaled"),
+        (ImpactBreakdown.MeshLod, "网格 LOD", "网格LOD", "mesh LOD swap"),
+        (ImpactBreakdown.MeshDecimate, "网格减面", "减面", "mesh decimation"),
+        (ImpactBreakdown.BlankTemplate, "置空·合法空资源", "空资源", "blanks → valid empty resource"),
+        (ImpactBreakdown.BlankEmpty, "置空·0 字节", "0字节", "blanks → 0 bytes"),
+        (ImpactBreakdown.Other, "其它(脚本手术/透明贴图)", "其它", "other (.ao surgery, transparent dds)")
+    ];
+
+    /// <summary>
+    /// One line per non-empty impact kind ("· shader 精简 / graphs simplified: 367"), or a compact
+    /// one-liner for the status bar ("shader 367 · 空资源 15567"). Texture modes are mutually
+    /// exclusive per apply (one DdsCodec branch), so a file can never land in both texture rows.
+    /// </summary>
+    internal static string ImpactDetail(PatchPlan plan, CompressionOptions options, BlankStyle style, bool shortForm)
+    {
+        var rows = ImpactBreakdown.Of(plan, options, style)
+            .Where(r => r.Count > 0)
+            .ToList();
+        var sep = shortForm ? " · " : "\n";
+        return string.Join(sep, rows.Select(r =>
+        {
+            var l = ImpactLabels.First(x => x.Key == r.Key);
+            return shortForm ? $"{l.ZhShort} {r.Count}" : $"· {l.Zh} / {l.En}:{r.Count}";
+        }));
+    }
+
     /// <summary>Compression is opt-in per class: an uninitialised check box means off, never on.</summary>
     private CompressionOptions CurrentCompression => new()
     {
@@ -1202,19 +1238,84 @@ public partial class MainWindow : Window
     {
         // The compression toggles only appear when the chosen write strategy actually compresses.
         CompressionPanel.IsVisible = WriteStrategies.IsCompressionContaining(CurrentWriteStrategy);
-        TexDownscaleCheck.IsEnabled = CompressTexCheck.IsChecked == true;
+        // A box the user can tick but the tier would silently ignore is exactly the "367 active"
+        // trap (textures are material-tier, shader/mesh are fx-tier): tick state must equal
+        // planned effect, so the tier gates Enable, not just the tooltip.
+        var tier = CurrentTier;
+        CompressShaderCheck.IsEnabled = tier >= RiskTier.Fx;
+        MeshLodCheck.IsEnabled = tier >= RiskTier.Fx;
+        MeshDecimateCheck.IsEnabled = tier >= RiskTier.Fx;
+        CompressTexCheck.IsEnabled = tier >= RiskTier.Material;
+        // Downscale is the mode switch under the texture master box, and the master box must
+        // stay checked: unchecking 同分辨率 while a stale 降分辨率 tick survives would keep
+        // textures compressing through TextureEnabled => Texture || TextureDownscale.
+        TexDownscaleCheck.IsEnabled = CompressTexCheck.IsChecked == true && tier >= RiskTier.Material;
         DecimateSlider.IsEnabled = MeshDecimateCheck.IsChecked == true;
         DecimateValueText.Text = ((int)DecimateSlider.Value).ToString();
     }
 
+    /// <summary>
+    /// Unchecks compression boxes the current tier cannot execute (tier lowered, profile loaded,
+    /// settings restored from an older build that allowed the stale tick). Raising the tier does
+    /// nothing — ticking is always the user's deliberate call. Log explains every drop.
+    /// </summary>
+    private void NormalizeCompressionTiers(string cause)
+    {
+        var tier = CurrentTier;
+        var dropped = new List<string>();
+        void Drop(CheckBox box, string what, string needs)
+        {
+            if (box.IsChecked != true)
+                return;
+            box.IsChecked = false; // fires OnCompressionChanged; the guard below stops recursion
+            dropped.Add($"{what}需{needs}档");
+        }
+        if (!_normalizingTiers)
+        {
+            _normalizingTiers = true;
+            try
+            {
+                if (tier < RiskTier.Material)
+                {
+                    Drop(TexDownscaleCheck, "贴图降分辨率", "「材质」");
+                    Drop(CompressTexCheck, "贴图压缩(同分辨率与降分辨率皆然)", "「材质」");
+                }
+                if (CompressTexCheck.IsChecked != true && TexDownscaleCheck.IsChecked == true)
+                {
+                    TexDownscaleCheck.IsChecked = false;
+                    dropped.Add("贴图降分辨率需先勾「贴图同分辨率」");
+                }
+                if (tier < RiskTier.Fx)
+                {
+                    Drop(CompressShaderCheck, "shader 精简", "「特效(fx)」");
+                    Drop(MeshLodCheck, "网格 LOD", "「特效(fx)」");
+                    Drop(MeshDecimateCheck, "网格减面", "「特效(fx)」");
+                }
+            }
+            finally
+            {
+                _normalizingTiers = false;
+            }
+        }
+        UpdateCompressionUi();
+        if (dropped.Count == 0)
+            return;
+        AppendLog($"{cause}:已取消勾选 {string.Join("、", dropped)}——当前档位下它们不会生效 / " +
+                  $"unchecked (they cannot take effect at the current risk tier): {string.Join(", ", dropped)}.");
+        if (!_loading)
+            SaveSettings();
+    }
+
+    private bool _normalizingTiers;
+
     private void OnCompressionChanged(object? sender, RoutedEventArgs e)
     {
-        if (_loading)
+        if (_loading || _normalizingTiers)
             return;
 
         _materialConfirmed = false;
         MaterialConfirmPanel.IsVisible = false;
-        UpdateCompressionUi();
+        NormalizeCompressionTiers("勾选变更 / option change");
         SaveSettings();
     }
 
@@ -1251,6 +1352,7 @@ public partial class MainWindow : Window
         MaterialConfirmPanel.IsVisible = false;
         SaveSettings();
         UpdateTierHint();
+        NormalizeCompressionTiers("风险档调整 / tier change");
     }
 
     private void OnConfirmMaterialApply(object? sender, RoutedEventArgs e)

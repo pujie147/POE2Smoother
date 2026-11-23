@@ -25,4 +25,9 @@
     <ProjectReference Include="../PsRules/PsRules.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the headless GUI harness pins the impact-line formatting and tier gating directly -->
+    <InternalsVisibleTo Include="psapptests" />
+  </ItemGroup>
+
 </Project>
