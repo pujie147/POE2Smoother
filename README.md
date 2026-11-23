@@ -137,11 +137,11 @@ Windows 上解压 ZIP 后直接运行 `poe2smoother.exe`（首次被 SmartScreen
 | 降分辨率（激进） | 在贴图压缩之上再降一半分辨率 | material | 软粒子转 BC3 保留柔和边缘（-75%）、opaque 用 BC1（-87%）；**会改变图集 UV 切取，先实机 A/B** |
 | 网格 LOD | `.fmt` 官方 LOD00→LOD1/2 | fx | 用同目录官方降模替换，最安全 |
 | 网格减面 | `.fmt` 顶点聚类 decimation | fx | 强度滑条 0–100；billboard/quad 跳过 |
-| shader 精简 | `.fxgraph` 白名单图换精简模板 | fx | 仍渲染可辨认效果，风险最高 |
+| shader 精简 | `.fxgraph` 按图结构现算谓词，纯接线精简（约 -85% 字节） | fx | 仍渲染可辨认效果，淡入/脉动变常量属预期，风险最高；逐文件名实测一览（每次应用约 367 个）见 [docs/shader-simplify.md](docs/shader-simplify.md) |
 
 CLI 等价：`--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mesh-lod` / `--mesh-decimate <0-100>`。
 
-只处理特效网格 / 粒子贴图 / 白名单 shader，**跳过怪物与 Gameplay 预告**（剪影与运动本身就是方向信息），
+只处理特效网格 / 粒子贴图 / 结构安全的 shader 图，**跳过怪物与 Gameplay 预告**（剪影与运动本身就是方向信息），
 **`.pet` 配置永不改动**（配置影响技能范围/判定）。所有写入复用既有备份/校验/还原链路，还原零改动。
 贴图 codec 已离线逐字节验证（BC7 解码对照独立 Python 移植在 26 个真实样本 / 246 mip 一致），
 但**「客户端接受 + 视觉可辨认 + 技能范围不变」仍需实机 A/B 才能转正**，步骤见

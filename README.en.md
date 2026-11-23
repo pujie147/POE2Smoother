@@ -152,11 +152,11 @@ Once a class is compressed it is no longer blanked (the two are mutually exclusi
 | Downscale (aggressive) | Halve resolution on top of texture compression | material | Soft particles go to BC3 keeping soft edges (-75%), opaque to BC1 (-87%); **changes atlas UV cropping — in-game A/B first** |
 | Mesh LOD | `.fmt` official LOD00→LOD1/2 | fx | Replaced with the official lower-detail sibling, safest |
 | Mesh decimate | `.fmt` vertex-clustering decimation | fx | Strength slider 0–100; billboards/quads skipped |
-| Shader simplify | `.fxgraph` whitelisted graphs → minimal template | fx | Still renders a recognizable effect, highest risk |
+| Shader simplify | `.fxgraph` pass-through rewiring decided by a per-graph structural predicate (~-85% bytes) | fx | Still renders a recognizable effect — fades/pulses becoming constant is expected; highest risk; measured per-file hit list (~367 files per apply): [docs/shader-simplify.md](docs/shader-simplify.md) |
 
 CLI equivalents: `--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mesh-lod` / `--mesh-decimate <0-100>`.
 
-Only effect meshes / particle textures / whitelisted shaders are processed; **monsters and gameplay telegraphs
+Only effect meshes / particle textures / structurally-safe shader graphs are processed; **monsters and gameplay telegraphs
 are skipped** (silhouette and motion are themselves direction information), and **`.pet` configs are never
 modified** (they affect skill range/hit detection). All writes reuse the existing backup/verify/restore chain
 with zero-change restore. The texture codecs are verified byte-for-byte offline (BC7 decode against an

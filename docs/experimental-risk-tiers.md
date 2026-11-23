@@ -167,7 +167,7 @@ C 当初排第一的理由是它**不依赖「谁在引用这个文件」这个�
 | `.pet` | 27,324 | 37,473 |
 | `.ao` | 20,710 | 74,241 |
 | `.epk` | 7,993 | 8,583 |
-| `.fxgraph` | 6,729 | 12,453 |
+| `.fxgraph` | 6,733 | 12,457(2026-11-23 逐文件普查校正,旧值出自 11-12 路径转储) |
 | `.ot` | 337 | 8,324 |
 | `.aoc` | 0 | 0 |
 
@@ -238,12 +238,13 @@ CRIT/WARN/ERROR 行,与 `state.json` 本次写入的文件求交集,列出可疑
 |---|---|---|---|---|---|
 | 网格 LOD | `SwapMeshLod` | `.fmt` | Fx | LOD00→LOD1/2 官方降模(同目录 sibling,无需懂顶点布局) | M1 已落地 |
 | 减面 | `DecimateMesh` | `.fmt` | Fx | 顶点聚类 + 去退化三角 + 头部回写,强度滑条 0–100 | M2 已落地 |
-| shader 简化 | `SimplifyGraph` | `.fxgraph` | Fx | 白名单图换精简模板(仍渲染可辨认效果) | M3 已落地 |
+| shader 简化 | `SimplifyGraph` | `.fxgraph` | Fx | 结构谓词圈定的 `.fxgraph` 纯 `InputX→X` 接线精简(输出寄存器安全集,§7.2),约 −85% 字节 | M3 已落地;2026-11-23 由 2 文件名白名单扩为结构谓词,实机 A/B 待做 |
 | 分辨率 | `CompressDds` | `.dds` | Material | 同分辨率 BC7→BC1(UV 安全);可选降分辨率激进档 | M4 已落地 |
 
 **候选根(只压缩,不动置空语义)**:网格 `art/models/effects/`、`art/particles/`、`art/microtransactions/`;
 贴图 `art/particles/`(法线 `_n/_normal/_norm` 跳过);shader `metadata/effects/`、`metadata/terrain/leagues/`、
 `metadata/materials/environment/`。`IsGameplayProtected`(路径含 `monster`)+ IgnoreList 一律跳过。
+shader 候选逐个过 §7.2 结构谓词(MT 外观**收录**,粒子模拟/顶点几何/UV 滚动图**拒绝**并回退置空)。
 **绝不改 `.pet`**(配置影响技能范围/判定,§5);压缩策略永不 targeting `.pet`(有测试断言)。
 
 ### 7.1 贴图 codec(M4,本会话补齐并验证)
@@ -263,15 +264,41 @@ CRIT/WARN/ERROR 行,与 `state.json` 本次写入的文件求交集,列出可疑
   对同分辨率参考 PSNR 21–55 dB;体积 -75%(BC3)/ -87%(BC1)。DX10 头 98→71/77,重算 pitch/linear size。
 - 只处理单 array 2D BC7(DXGI 98);legacy fourcc / 已是 BC1/BC3 / cubemap / array / 截断 / 1×1 降分辨率 → 拒绝。
 
-### 7.2 网格 / shader(M1–M3,前序会话已验证)
+### 7.2 网格 / shader(M1–M3,前序会话已验证;shader 判据 2026-11-23 扩为结构谓词)
 - **[已证实]** fmt 27/47 解析、LOD swap -41% 字节、减面与 Python 原型逐字节一致;billboard/quad 与非 DOLm 跳过。
-- **[已证实]** fxgraph `MASK_FresnelStatic` 244KB→32KB、`MASK_TextureStatic` 390KB→47KB,0 悬空链接;白名单 pass-through。
+- **[已证实]** fxgraph `MASK_FresnelStatic` 244KB→32KB、`MASK_TextureStatic` 390KB→47KB,0 悬空链接。
+- **结构谓词为什么按「输出寄存器」判定,而不是图形状或文件名**:2026-11-23 全客户端普查
+  (buildid 26744644,工具在工作区外 `/tmp/shadercensus`,不入库)逐文件解析全部 **12,457 个
+  `.fxgraph`**(全 UTF-16LE+BOM;三根内 6,733,其中 v6 仅 3,535——v3/4/5 现有算法读不了)。
+  光按图形状(所有寄存器配对、无孤儿)可入 **2,715** 个,但其中 **2,166 个配对的是粒子模拟
+  (`ParticlesUpdate::*` 等)或顶点几何(`VertexPosition` 912 个)寄存器** —— pass-through 会冻结
+  粒子运动、改坏 billboard 顶点,正是 §2 保护的运动类别。**安全集 = 实机已验证的 5 个白名单名
+  样本(2 个 mask + prismguardian MT + ritual demonrhoa + healing_nova)实际配对到的 29 个着色/
+  管线寄存器名**(`FxGraphSimplify.PassThroughRegisters`,扩充须走 realcheck + 实机 A/B,一行可审计)。
+- **[已证实] 结构谓词全量核验**(realcheck-v2 对三根内 6,733 个跑真实 `TrySimplify`):
+  版本门拒 3,197、P0 寄存器集外拒 2,716、经济门槛拒 207、P2 UV 滚动拒 49、P1 孤儿寄存器拒 25
+  (B′/F1 stage 错配,本轮不动)、1 个无 nodes → **接受 538 个(42.9 MB→5.9 MB)**;旧白名单
+  5/5 仍全接受;接受集的配对寄存器全部 ∈ 安全集,被删数学 top-30 无 quat/rotate/transform 类
+  (Time/Spline 淡入类与已验证基线同源删除,观感上「脉动变常量」属预期)。**每次应用
+  (怪物守护后)367 个文件,原文 29.8 MB → 写入 4.2 MB(14.2%);文件名白名单时代是 3 个。**
+  `pscli plan --compress-shader` 的计划集与谓词集完全一致(0/0 差);plan 耗时 13.5s→17.7s。
+  判定次序:文件名不再参与判定(结构规则是白名单的超集,旧名回归测试钉住);v3 解析器、
+  F1 stage 感知配对(可再收 25~36 个)、UTF-8 重写(再省约一半,加载器接受未验证)、
+  temp 寄存器扩集(`PixelTmp1`/`ConnectionPixel` 等 +数百个)均为**明确推迟项**。
 
 ### 7.3 仍未验证(实机 A/B,交用户)
 codec 正确性已离线证实,但「客户端加载器接受 + 视觉可辨认 + 技能范围不变 + 无黑块/报错」仍需实机:
 1. 备份后,GUI Effects tab 勾选「贴图同分辨率」(material 档)→ apply → 进游戏跑一局 → `pscli health` → 还原。
 2. 再勾「降分辨率(激进)」走同一趟做 A/B:重点看软粒子边缘是否仍柔和(BC3)、图集 UV 是否切错岛块。
 3. 网格 LOD / 减面(fx 档):看特效轮廓/剪影是否仍可辨认(§2 方向性),怪物预告一律不动。
-4. shader 简化(fx 档,风险最高):看白名单效果是否仍可辨认、有无渲染报错。
+4. shader 简化(fx 档 + 「shader 精简」开关,风险最高,现覆盖每次应用 367 个图):
+   备份后 `pscli apply --experimental fx --compress-shader`(默认写法=先压缩则置空)→ 进游戏按接受集抽查
+   四类各一 —— MT 武器光 `metadata/effects/microtransactions/weapon_effects/weapon_effects/basilisk/graph/unique_claw_glow.fxgraph`、
+   回城门 `…/town_portals/twilightwindowportal/graphs/custom_portalfade_tlp_tex.fxgraph`、
+   玩家技能 `metadata/effects/spells/ascendancy_classes/smith_of_kitava/imbue_weapon/graphs/custom_innercracks.fxgraph`、
+   环境/联盟 `metadata/terrain/leagues/incursion/doodads/waygatecrystals/vfx/graphs/custom_wpc_sss_tlf.fxgraph`。
+   看点:**无黑块/黑斑**(孤儿寄存器与集外寄存器已被谓词挡掉,出现即说明判据漏网)、粒子仍按
+   粒子系统动(运动类图已被 P0/P2 拒掉,不该看到「冻结的拖尾」)、光环/脉动变常量属预期而非 bug、
+   客户端日志无 fxgraph 相关 CRIT(`pscli health`)→ 还原并核对 index SHA 与原索引一致。
 5. 每趟都用 `pscli health` 交叉客户端日志;还原后核对 index SHA 与原索引一致。
 在那之前,四类压缩均标「实验性,需实机确认」,不要写成「已解决」。

@@ -10,6 +10,22 @@ and publish the matching section below as the release body — keep the heading 
 
 ### 新增 / Added
 
+- **shader 精简从「2 个文件名白名单」扩为结构谓词** —— 旧判据按编译期写死的文件名挑图,每次应用实际只精简
+  3 个文件。现在对三个 shader 根下每个 `.fxgraph` 现算结构谓词:输出寄存器必须全部落在直通安全集
+  (取自实机已验证的 5 个样本),配对到粒子模拟/顶点几何/未知 temp 寄存器、留有孤儿寄存器、含 UV 滚动节点的
+  图整图拒绝,版本/经济/缩小门槛照旧。本机客户端实测:**每次应用 367 个文件,原文 29.8MB → 写入 4.2MB(约
+  14%)**;旧白名单文件 5/5 仍被接受;怪物玩法保护、忽略列表、`.pet`、还原链路一概不变,默认仍全关。
+  淡入/脉动等时间数学被删属预期(与已验证基线同源);「效果仍可辨认」仍需按 §7.3 实机 A/B 终裁。
+  普查(2026-11-23,buildid 26744644)同时纠正了三根内 `.fxgraph` 计数:6,729→6,733,全客户端 12,453→12,457。
+  新文档 `docs/shader-simplify.md`:判定门次序、3,787 个文件名的实测状态(✅ 全命中 / ◐ 部分 / ✗+主拒因)、
+ 繁體中文对照(80 条照抄既有词条,其余标自译)与明确推迟项。
+  *Shader simplification now decides per-graph by a structural predicate instead of 2 hardcoded filenames:
+  paired output registers must all belong to the pass-through-safe set (taken from the 5 in-game-verified
+  graphs); particle-simulation, vertex-geometry and unknown temp registers, orphan registers and UV-scroll
+  nodes disqualify the whole graph. Measured on this client: 367 files per apply (was 3), 29.8 MB → 4.2 MB
+  written (~14%), the 5 old whitelist files still accepted. Monster guard, ignore list, `.pet`, restore
+  chain unchanged; still default-off and needs the §7.3 in-game A/B. New doc `docs/shader-simplify.md`
+  carries the gate table and the measured per-filename status (3,787 names) with traditional-Chinese labels.*
 - **特效页改成整页滚动** —— 渲染压缩勾选一出现,旧版式就把类别勾选区(那个自带小滚动条的深色盒子)挤得只剩
   几行:上面一排控件长高了,下面 `*` 行只能缩水。现在整页是一张大纸,装不下就翻这页,类别列表按全长展开,
   不再为谁让高度。 *The Effects tab scrolls as one page now: the compression toggles no longer steal
