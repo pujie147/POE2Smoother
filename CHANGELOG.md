@@ -28,8 +28,10 @@ and publish the matching section below as the release body — keep the heading 
   carries the gate table and the measured per-filename status (3,787 names) with traditional-Chinese labels.*
 - **特效页改成整页滚动** —— 渲染压缩勾选一出现,旧版式就把类别勾选区(那个自带小滚动条的深色盒子)挤得只剩
   几行:上面一排控件长高了,下面 `*` 行只能缩水。现在整页是一张大纸,装不下就翻这页,类别列表按全长展开,
-  不再为谁让高度。 *The Effects tab scrolls as one page now: the compression toggles no longer steal
-  vertical space from the category checklist — the list lays out at full height and the page scrolls.*
+  不再为谁让高度;页面滚动条保持常显,滚到哪、还有多长,一眼看得见。
+  *The Effects tab scrolls as one page now: the compression toggles no longer steal vertical space
+  from the category checklist — the list lays out at full height, the page scrolls, and its
+  scrollbar stays visible instead of fading out when idle.*
 - **滚动的页面可以用左键拖着翻** —— 主页、特效、设置三页,在空白处(底色、标题文字、边框)按住左键拖动即平移,
   触屏板/大屏上手快。在勾选框、滑块、文本框、下拉框、展开头、滚动条上按下**不会**触发拖拽,那些控件的点击、
   拖动、选字一律照旧。 *Left-button drag-to-pan on all three scrollable pages; presses that land on an

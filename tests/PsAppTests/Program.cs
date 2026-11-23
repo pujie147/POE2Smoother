@@ -862,6 +862,13 @@ if (kindText.Text?.Contains("Steam") != true)
     if (listScroll is null || !ReferenceEquals(listScroll, panelScroll))
         throw new Exception("the category list and the compression panel must scroll inside one page-level DragScrollViewer");
 
+    // Fluent scrollbars auto-hide while idle; on a page that is one big scroll surface that
+    // reads as "this window cannot scroll at all" — the player has no idea where the page ends.
+    // Every page viewer therefore keeps its bar visible.
+    foreach (var viewer in window.GetLogicalDescendants().OfType<DragScrollViewer>())
+        if (ScrollViewer.GetAllowAutoHide(viewer))
+            throw new Exception("page scrollbars must stay visible (AllowAutoHide=False) on every DragScrollViewer page");
+
     // Clearing the log is display-only by design: the box empties, the file keeps every line
     // (including the tidy-up record itself), and lines still arrive afterwards.
     var logBox = window.FindControl<TextBox>("LogBox") ?? throw new Exception("LogBox missing");

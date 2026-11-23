@@ -10,6 +10,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using PsApp;
@@ -139,3 +140,28 @@ Shoot("effects-compress-zh", () =>
     tabs.SelectedIndex = 1; SelectLanguage("zh"); searchBox.Text = ""; SelectGroup("skills");
     SelectStrategy("CompressionOnly");
 });
+// 再拍一张平移 600px 后的。Avalonia 的隐式主题按「精确类型」匹配:DragScrollViewer 忘挂
+// StyleKeyOverride 时拿不到 ScrollContentPresenter,内容照样画出去、还不裁剪——第一张 PNG
+// 看着完全正常,实则谁也滚不动、滚动条也不存在(11-21 那次「可滑动窗口全部消失」的教训)。
+// 平移图能拍到靠下的行,才算证明这一页真的在滚。
+{
+    ILogical? chain = list;
+    while (chain is not null and not DragScrollViewer)
+        chain = chain.GetLogicalParent();
+    if (chain is not DragScrollViewer page)
+        Console.Error.WriteLine("FAIL: 类别列表不在整页 DragScrollViewer 里,页面根本没合成一个滚动面");
+    else if (page.Extent.Height <= page.Viewport.Height)
+        Console.Error.WriteLine($"FAIL: 内容不超高,没东西可滚 (ext={page.Extent.Height:F0} vp={page.Viewport.Height:F0})");
+    else
+    {
+        page.Offset = new Vector(0, 600);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        var psize = new PixelSize((int)window.Bounds.Width, (int)window.Bounds.Height);
+        using var prt = new RenderTargetBitmap(psize, new Vector(96, 96));
+        prt.Render(window);
+        using var pfs = File.Create(Path.Combine(outDir, "effects-compress-panned.png"));
+        prt.Save(pfs);
+        Console.WriteLine($"effects-compress-panned: off={page.Offset.Y:F0} ext={page.Extent.Height:F0}");
+    }
+}

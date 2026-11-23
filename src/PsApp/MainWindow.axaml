@@ -38,7 +38,7 @@
     <TabControl>
 
       <TabItem Header="主页 / Home">
-        <local:DragScrollViewer>
+        <local:DragScrollViewer ScrollViewer.AllowAutoHide="False">
           <StackPanel Spacing="12" Margin="4">
             <TextBlock Text="游戏路径 / Game path" FontWeight="SemiBold"/>
             <Grid ColumnDefinitions="*,Auto">
@@ -118,7 +118,8 @@
       </TabItem>
 
       <TabItem Header="特效 / Effects">
-        <local:DragScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <local:DragScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                ScrollViewer.AllowAutoHide="False">
           <Grid RowDefinitions="Auto,Auto,Auto" Margin="4">
             <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,10">
               <StackPanel Orientation="Horizontal" Spacing="12">
@@ -277,7 +278,7 @@
       </TabItem>
 
       <TabItem Header="设置 / Settings">
-        <local:DragScrollViewer>
+        <local:DragScrollViewer ScrollViewer.AllowAutoHide="False">
           <StackPanel Spacing="12" Margin="4">
             <TextBlock Text="语言 / Language" FontWeight="SemiBold"/>
             <ComboBox x:Name="LanguageBox" Width="220" Height="42"

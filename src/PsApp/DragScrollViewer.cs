@@ -16,6 +16,13 @@ namespace PsApp;
 /// </summary>
 public class DragScrollViewer : ScrollViewer
 {
+    // Avalonia matches ControlThemes on the exact type: a bare subclass of ScrollViewer silently
+    // gets NO theme — no ScrollContentPresenter, no scrollbars, Extent/Viewport pinned at 0 —
+    // yet still lays its content out unclipped, so a headless screenshot looks fine while nothing
+    // scrolls at all (this cost a release: “the sliding windows all disappeared”). Borrow the
+    // base control's theme instead of re-declaring one.
+    protected override Type StyleKeyOverride => typeof(ScrollViewer);
+
     private bool _dragging;
     private Point _startPoint;
     private Vector _startOffset;
