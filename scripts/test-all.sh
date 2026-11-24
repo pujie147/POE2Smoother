@@ -223,6 +223,12 @@ dotnet "$CLI" restore --index "$TIERS_INDEX" --yes >/dev/null
 # Re-apply first: with no state at all the command would also fail, and the test would pass for the
 # wrong reason.
 dotnet "$CLI" apply --index "$TIERS_INDEX" --pack "$TIERS_PACK" --preset safe --experimental fx --yes >/dev/null
+# The byte-identical second apply must self-report, write zero files, add no backup, and leave the
+# blanking in place (the old behaviour: rollback + rewrite + "files : 1" again, every time).
+DOUBLE=$(dotnet "$CLI" apply --index "$TIERS_INDEX" --pack "$TIERS_PACK" --preset safe --experimental fx --yes)
+if ! grep -q "already    : identical re-apply" <<<"$DOUBLE"; then fail "identical re-apply must say already" "$DOUBLE"; fi
+if ! grep -q "files      : 0" <<<"$DOUBLE"; then fail "identical re-apply must write 0 files" "$DOUBLE"; fi
+if [ "$(tiers_size "$TIERS_PET")" != "$PET_TEMPLATE" ]; then fail "identical re-apply disturbed the blanked file"; fi
 if dotnet "$CLI" restore --index "$TIERS_INDEX" --undo-tiers fx --force --yes >/dev/null 2>&1; then
   fail "--undo-tiers accepted --force"
 fi

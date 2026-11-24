@@ -715,6 +715,15 @@ public partial class MainWindow : Window
 
             var result = await Task.Run(() => _service.Apply(request, progress));
             var plan = result.Plan;
+            if (result.AlreadyApplied)
+            {
+                // Not a failure, not "nothing applied": the live patch already is byte-for-byte
+                // this plan. Say it plainly instead of the warning that a 0-change plan would hit.
+                AppendLog($"重复应用内容一致:{plan.Unchanged.Count} 个文件的替换字节与当前生效补丁完全相同——未重写、未新增备份,index 与状态未动 / " +
+                          $"identical re-apply: {plan.Unchanged.Count} files already carry the exact bytes; nothing rewritten, no new backup.");
+                SetStatus($"已是最新 / already up to date — {plan.Unchanged.Count} 个文件无需重写,游戏不会变化,无需重启 / patch already matches this plan byte-for-byte; no restart needed.");
+                return;
+            }
             var attempted = plan.Changes.Count + plan.Unchanged.Count + plan.Ignored.Count
                 + plan.Missing.Count + plan.Unsupported.Count + plan.SkippedExperimental.Count;
             var buckets = $"未变 {plan.Unchanged.Count} / unchanged · 忽略 {plan.Ignored.Count} / ignored · " +

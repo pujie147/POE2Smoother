@@ -48,6 +48,8 @@ internal static class ApplyCommand
         var result = service.Apply(request, progress);
         Console.WriteLine();
         Console.WriteLine($"files      : {result.Plan.Changes.Count}");
+        if (result.AlreadyApplied)
+            Console.WriteLine("already    : identical re-apply — the live patch already matches this plan byte-for-byte; nothing rewritten, no new backup");
         Console.WriteLine($"unchanged  : {result.Plan.Unchanged.Count}");
         Console.WriteLine($"skippedExp : {result.Plan.SkippedExperimental.Count}");
         Console.WriteLine($"dry run    : {result.DryRun}");

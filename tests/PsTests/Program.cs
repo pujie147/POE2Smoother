@@ -464,9 +464,12 @@ Check("path: from game root -> index", Path.GetFullPath(fromRoot.IndexPath) == P
     Check("apply: status modified", status.IsModified);
     Check("apply: custom bundles present", status.CustomBundlesExist);
 
-    // Applying again must return to the original baseline first.
+    // Applying the exact same request again must not roll back and rewrite byte-identical files
+    // (the historical behaviour re-counted the same changes every time); it proves equality
+    // against the state's fingerprints and touches nothing.
     var result2 = service.Apply(request);
-    Check("apply: second apply succeeds", result2.Plan.Changes.Count == 2);
+    Check("apply: second identical apply reports already-applied with zero writes",
+        result2.AlreadyApplied && result2.Plan.Changes.Count == 0);
     using (var read = IndexSession.OpenReadOnly(indexPath, bundles))
     {
         read.TryGetFile("metadata/effects/spells/fire/fireball.ao", out var aoRecord);
@@ -1403,15 +1406,18 @@ Check("tier: legacy settings migrate to material",
         BackupManager.HasCustomBundles(bundles));
 
     // Without this baseline the next apply would read the index as "game updated" and --force
-    // would then delete the bundles the two kept suppressions still point into.
+    // would then delete the bundles the two kept suppressions still point into. With the baseline
+    // recorded, the fx plan rebuilt from the backup matches the two kept entries byte-for-byte,
+    // so the identical-re-apply fast path proves identity instead of rolling back and rewriting.
     var reapply = service.Apply(new ApplyRequest
     {
         Game = game, Pack = packS, Preset = "safe",
         Ignore = IgnoreList.Default(), MaxTier = RiskTier.Fx
     });
-    Check("undo scope: re-applying after a partial restore rolls back to the baseline",
-        reapply.Plan.Changes.Count == 2 && StateStore.Load(appPaths) is { PatchedFiles.Count: 2 },
-        $"changes={reapply.Plan.Changes.Count}");
+    Check("undo scope: re-applying the kept set after a partial restore writes nothing",
+        reapply.AlreadyApplied && reapply.Plan.Changes.Count == 0 &&
+            StateStore.Load(appPaths) is { PatchedFiles.Count: 2 },
+        $"changes={reapply.Plan.Changes.Count} already={reapply.AlreadyApplied}");
     using (var read = IndexSession.OpenReadOnly(game))
     {
         Check("undo scope: the re-applied run left the material alone",
@@ -2343,8 +2349,8 @@ Check("tier: legacy settings migrate to material",
     Check("meshlod: status modified with custom bundles", status.IsModified && status.CustomBundlesExist);
 
     var again = service.Apply(Req(true, false, RiskTier.Fx));
-    Check("meshlod: re-apply rolls back to baseline and reproduces the swap",
-        again.Plan.Changes.Count(c => c.Strategy == StrategyKind.SwapMeshLod) == 1);
+    Check("meshlod: identical re-apply proves the precomputed swap bytes match and writes nothing",
+        again.AlreadyApplied && again.Plan.Changes.Count(c => c.Strategy == StrategyKind.SwapMeshLod) == 0);
 
     var restore = service.Restore(new RestoreRequest { Game = game });
     Check("meshlod: restore returns the original index hash",
@@ -2728,6 +2734,11 @@ Check("tier: legacy settings migrate to material",
         read.TryGetFile(monsterGraph, out var monRecord);
         Check("fxgraph: monster graph untouched", monRecord!.Read().ToArray().SequenceEqual(complex));
     }
+    // Compression changes carry precomputed Replacement bytes — the identity check compares those
+    // against the state fingerprints, so an identical second apply must write zero files.
+    var reApply = service.Apply(request);
+    Check("fxgraph: identical re-apply with compression changes writes nothing",
+        reApply.AlreadyApplied && reApply.Plan.Changes.Count == 0);
     var restore = service.Restore(new RestoreRequest { Game = game });
     Check("fxgraph: restore returns original bytes and hash",
         restore.RestoredIndex &&
@@ -3022,6 +3033,87 @@ Check("tier: legacy settings migrate to material",
 
     var emptyRows = ImpactBreakdown.Of(new PatchPlan(), new CompressionOptions(), BlankStyle.Template);
     Check("impact: an empty plan breaks down to zeros", emptyRows.All(r => r.Count == 0));
+}
+
+// ---------------------------------------------------------------------------
+// Identical re-apply: a byte-for-byte-equal second apply says so instead of
+// rolling back and rewriting everything (the "still counted the same N files" report)
+// ---------------------------------------------------------------------------
+{
+    var root = TestIndexBuilder.NewRoot("reapply");
+    var bundles = Path.Combine(root, "Bundles2");
+    var aoPath = "metadata/effects/spells/fire/fireball.ao";
+    var petPath = "metadata/effects/spells/fire/burn.pet";
+    var aoOrig = "version 1\nAddAttached( 'metadata/effects/spells/fire/burn.pet', <root> );\nKeepThis();\n";
+    var petOrig = BlankAssert.Fixture(petPath);
+    var indexPath = TestIndexBuilder.Build(bundles, new (string, byte[])[]
+    {
+        (aoPath, Encoding.UTF8.GetBytes(aoOrig)),
+        (petPath, petOrig)
+    });
+    var originalHash = HashUtil.Sha256File(indexPath);
+    var game = SteamLibraryLocator.FromIndex(indexPath);
+    var appPaths = new AppPaths(Path.Combine(root, "home"));
+    appPaths.Ensure();
+    var service = new AppService(appPaths);
+    var (rePack, _) = service.BuildRules(game, "Reapply Test", "test");
+    var packPath = Path.Combine(root, "pack.json");
+    RulePackStore.Save(rePack, packPath);
+
+    ApplyRequest Req(WriteStrategy strategy) => new()
+    {
+        Game = game, Pack = rePack, RulePackPath = packPath, Preset = "safe",
+        Ignore = IgnoreList.Default(), MaxTier = RiskTier.Fx, WriteStrategy = strategy, Force = true
+    };
+
+    byte[] Live(string path)
+    {
+        using var read = IndexSession.OpenReadOnly(indexPath, bundles);
+        read.TryGetFile(path, out var record);
+        return record!.Read().ToArray();
+    }
+    int BackupCount() => Directory.GetFileSystemEntries(appPaths.BackupsDir, "*", SearchOption.AllDirectories).Length;
+
+    var first = service.Apply(Req(WriteStrategy.Template));
+    Check("re-apply: first apply is a normal full write", first.Plan.Changes.Count == 2 && !first.AlreadyApplied);
+    var afterFirst = HashUtil.Sha256File(indexPath);
+    var backupsAfterFirst = BackupCount();
+
+    var second = service.Apply(Req(WriteStrategy.Template));
+    Check("re-apply: identical second apply reports already-applied with zero writes",
+        second.AlreadyApplied && second.Plan.Changes.Count == 0 && second.Plan.Unchanged.Count == 2);
+    Check("re-apply: index untouched by the identical apply",
+        HashUtil.Sha256File(indexPath).Equals(afterFirst, StringComparison.OrdinalIgnoreCase));
+    Check("re-apply: no new backup from the identical apply", BackupCount() == backupsAfterFirst);
+    Check("re-apply: patched bytes survive the identical apply",
+        BlankAssert.IsTemplated(petPath, Live(petPath)) && !Encoding.UTF8.GetString(Live(aoPath)).Contains("AddAttached"));
+
+    // The same rules loaded from a different pack file path: bytes identical → fast path holds,
+    // and the state's pack path re-labels to what this request actually named. (A preset change
+    // would NOT take this path — presets select different category sets, hence a different plan.)
+    var packPath2 = Path.Combine(root, "pack-copy.json");
+    File.Copy(packPath, packPath2);
+    var relabel = service.Apply(new ApplyRequest
+    {
+        Game = game, Pack = rePack, RulePackPath = packPath2, Preset = "safe",
+        Ignore = IgnoreList.Default(), MaxTier = RiskTier.Fx, WriteStrategy = WriteStrategy.Template, Force = true
+    });
+    var relabelState = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "home", "state.json")));
+    Check("re-apply: same rules under a new pack path need no writes and update the state label",
+        relabel.AlreadyApplied && relabelState.RootElement.GetProperty("RulePackPath").GetString() == packPath2);
+
+    // Different bytes = real work again: the 0-byte style is not the template, so the fast path
+    // must not claim identity.
+    var styleChange = service.Apply(Req(WriteStrategy.Empty));
+    Check("re-apply: a blank-style change falls through to a real rewrite",
+        !styleChange.AlreadyApplied && styleChange.Plan.Changes.Count == 2 && Live(petPath).Length == 0);
+    var styleAgain = service.Apply(Req(WriteStrategy.Empty));
+    Check("re-apply: the new style re-applies identically the second time",
+        styleAgain.AlreadyApplied && styleAgain.Plan.Unchanged.Count == 2);
+
+    var restore = service.Restore(new RestoreRequest { Game = game });
+    Check("re-apply: restore after the fast path round-trips to the original",
+        restore.RestoredIndex && HashUtil.Sha256File(indexPath).Equals(originalHash, StringComparison.OrdinalIgnoreCase));
 }
 
 

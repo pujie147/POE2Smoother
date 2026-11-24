@@ -457,7 +457,8 @@ if (kindText.Text?.Contains("Steam") != true)
     }
 
     bool ApplySettled() => loopStatus.Text is { } t &&
-                           (t.Contains("应用完成") || t.Contains("没有生效") || t.Contains("应用失败"));
+                           (t.Contains("应用完成") || t.Contains("没有生效") || t.Contains("应用失败") ||
+                            t.Contains("已是最新"));
     bool RestoreSettled() => loopStatus.Text is { } t &&
                              (t.Contains("还原完成") || t.Contains("还原失败"));
 
@@ -531,6 +532,24 @@ if (kindText.Text?.Contains("Steam") != true)
         throw new Exception("material apply must keep suppressing the .ao");
     if (!File.Exists(loopStateFile))
         throw new Exception("apply must leave a state file behind");
+
+    // Same settings again, straight through the GUI: the first click previews (live patch makes
+    // everything Unchanged → no confirmation panel to re-raise), the second runs the fast path.
+    // The old behaviour here was a silent full rollback + rewrite and "3/3 active" a second time.
+    loopApply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Dispatcher.UIThread.RunJobs();
+    if (loopConfirmPanel.IsVisible == true)
+        throw new Exception("a byte-identical re-apply must not re-show the material confirmation");
+    loopApply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    PumpUntil(ApplySettled, "identical re-apply");
+    if (loopStatus.Text!.Contains("已是最新") != true)
+        throw new Exception($"second identical apply must report already-up-to-date: {loopStatus.Text}");
+    if (LiveBytes(loopMatPath).SequenceEqual(loopMatBytes))
+        throw new Exception("identical re-apply must not have rolled the blanked .mat back");
+    if (!PsTests.BlankAssert.IsTemplated(loopPetPath, LiveBytes(loopPetPath)))
+        throw new Exception("identical re-apply must keep the blanked .pet patched");
+    if (!File.Exists(loopStateFile))
+        throw new Exception("identical re-apply must not clear the applied state");
 
     // The flagship scenario, through the UI: the materials were the mistake, the rest is wanted.
     // A scoped restore must give the .mat files back and leave the script surgery and the blanked

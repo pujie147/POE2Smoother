@@ -54,6 +54,13 @@ public sealed class ApplyResult
     public string OriginalSha256 { get; init; } = "";
     public string AppliedSha256 { get; init; } = "";
     public bool DryRun { get; init; }
+
+    /// <summary>
+    /// True when the apply found the live patch already byte-identical to what this exact request
+    /// would write: no rollback, no rewrite, no new backup, index and state left alone (only the
+    /// choice metadata refreshed). <see cref="Plan"/> then carries everything as Unchanged.
+    /// </summary>
+    public bool AlreadyApplied { get; init; }
 }
 
 public sealed class RestoreRequest
@@ -144,12 +151,69 @@ public sealed class AppService
         // second, later hash that is still ours; treating it as "the game updated" would push the
         // user towards --force, which drops the state and the custom bundles other suppressed
         // files still reference.
+        PatchPlan? baselinePlan = null;
         if (state != null)
         {
             if (IsOneOfOurs(currentHash, state))
             {
                 if (!File.Exists(state.BackupPath))
                     throw new FileNotFoundException("上次应用时的 index 备份不存在 / backup of the applied state is missing", state.BackupPath);
+
+                // Identical re-apply fast path ("applied again and it still counted the same N
+                // files" — the historical design rolled back and rewrote everything byte-for-byte
+                // unchanged). Plan against the backup of the applied state — that IS the baseline
+                // the rollback would produce — and compare every replacement byte-identically to
+                // the fingerprints state.json recorded when those bytes were last written and
+                // verified. Equal sets: touch nothing, report honestly. Only Steam targets: the
+                // ggpk baseline is a whole-container copy that cannot open as a bundle index.
+                // Any failure to build or compare the baseline plan falls through to the full
+                // rewrite — this fast path may only skip work it can prove is no-op.
+                if (!request.DryRun && request.Game.IsSteamBundles)
+                {
+                    try
+                    {
+                        using (var backup = IndexSession.OpenReadOnly(state.BackupPath, request.Game.BundlesDir))
+                        {
+                            baselinePlan = BuildPlan(backup, request);
+                            if (ReplacementsMatchApplied(baselinePlan, state, request, backup))
+                            {
+                                var nothing = new PatchPlan { Preset = request.Preset, RulePackName = request.Pack.Name };
+                                foreach (var change in baselinePlan.Changes)
+                                    nothing.Unchanged.Add(change.Path);
+                                foreach (var path in baselinePlan.Ignored) nothing.Ignored.Add(path);
+                                foreach (var path in baselinePlan.Missing) nothing.Missing.Add(path);
+                                foreach (var path in baselinePlan.Unsupported) nothing.Unsupported.Add(path);
+                                foreach (var path in baselinePlan.SkippedExperimental) nothing.SkippedExperimental.Add(path);
+                                nothing.SkippedFxCount = baselinePlan.SkippedFxCount;
+                                nothing.SkippedMaterialCount = baselinePlan.SkippedMaterialCount;
+
+                                // Index, backup chain, applied hashes and FileCount stay untouched:
+                                // the live patch IS this plan. Only the choice metadata moves to
+                                // what this request named, so the status page stops lying about
+                                // which preset/pack path produced an unchanged byte set.
+                                state.Preset = request.Preset;
+                                state.RulePackName = request.Pack.Name;
+                                state.RulePackPath = request.RulePackPath;
+                                StateStore.Save(_paths, state);
+                                AppLog.Info(_paths,
+                                    $"Identical re-apply: {baselinePlan.Changes.Count} files already carry the exact replacement bytes; nothing rewritten, no new backup.");
+
+                                return new ApplyResult
+                                {
+                                    Plan = nothing,
+                                    OriginalSha256 = currentHash,
+                                    AppliedSha256 = currentHash,
+                                    AlreadyApplied = true
+                                };
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        baselinePlan = null;
+                        AppLog.Warn(_paths, $"Baseline comparison unavailable ({ex.GetType().Name}: {ex.Message}); falling back to the full re-apply.");
+                    }
+                }
 
                 store.RestoreBackup(state.BackupPath);
                 store.DeleteCustomBundles();
@@ -190,7 +254,9 @@ public sealed class AppService
             store.DeleteCustomBundles();
         }
 
-        var plan = BuildPlan(request);
+        // The fast-path probe already built exactly the plan the rollback produced; rebuilding it
+        // would just read thousands of unchanged bytes twice.
+        var plan = baselinePlan ?? BuildPlan(request);
         if (request.DryRun || plan.Changes.Count == 0)
         {
             return new ApplyResult
@@ -374,6 +440,52 @@ public sealed class AppService
     /// and the one a tier-filtered restore produced afterwards. Empty stored hashes never match —
     /// an index that does not exist hashes as the empty string, and must not read as "ours".
     /// </summary>
+    /// <summary>
+    /// Whether applying <paramref name="plan"/> would write exactly the bytes the live patch already
+    /// carries: same path set, same replacement size and SHA per file. The state entries are the
+    /// fingerprints VerifyApplied confirmed against the committed index at the last apply, so an
+    /// equal set means the two applies are byte-indistinguishable. (Manual tampering of bundle
+    /// files between applies is outside this tool's trust model — the index hash above is the
+    /// anchor, and the write loop's pre-write coordinates are read from the live index anyway.)
+    /// Throws nothing here: the caller's catch turns any baseline-session surprise into the
+    /// full-rewrite path.
+    /// </summary>
+    private static bool ReplacementsMatchApplied(PatchPlan plan, AppState state, ApplyRequest request,
+        IndexSession baseline)
+    {
+        var entries = new Dictionary<string, PatchedFileEntry>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in state.PatchedFiles)
+            if (!entries.TryAdd(entry.Path, entry))
+                return false; // a duplicated path in the state is an unknown history — rewrite
+
+        if (plan.Changes.Count != entries.Count)
+            return false;
+
+        foreach (var change in plan.Changes)
+        {
+            if (!entries.TryGetValue(change.Path, out var entry) || entry.AppliedSha256.Length == 0)
+                return false;
+            var replacement = change.Replacement ?? DeriveBlankBytes(change, request, baseline);
+            if (entry.AppliedSize != replacement.LongLength ||
+                !HashUtil.Sha256Bytes(replacement).Equals(entry.AppliedSha256, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>Mirrors the write loop's lazy byte derivation exactly, so plan and reality share one truth.</summary>
+    private static byte[] DeriveBlankBytes(PlannedChange change, ApplyRequest request, IndexSession baseline)
+    {
+        if (change.Strategy is StrategyKind.StripAttachments or StrategyKind.Auto)
+        {
+            if (!baseline.TryGetFile(change.Path, out var record) || record == null)
+                throw new FileNotFoundException("baseline file missing from the backup index", change.Path);
+            return ReplacementFactory.Create(record.Read().ToArray(), change.Path, change.Strategy,
+                request.BlankStyle);
+        }
+        return ReplacementFactory.Create([], change.Path, change.Strategy, request.BlankStyle);
+    }
+
     private static bool IsOneOfOurs(string currentHash, AppState state) =>
         (state.AppliedIndexSha256.Length > 0 &&
          currentHash.Equals(state.AppliedIndexSha256, StringComparison.OrdinalIgnoreCase)) ||

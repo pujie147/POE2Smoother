@@ -219,6 +219,10 @@ dotnet $Cli restore --index $tiersIndex --yes | Out-Null
 # Re-apply first: with no state the command would fail anyway and the test would pass for the
 # wrong reason.
 dotnet $Cli apply --index $tiersIndex --pack $tiersPack --preset safe --experimental fx --yes | Out-Null
+# The byte-identical second apply must self-report, write zero files and disturb nothing.
+$double = (dotnet $Cli apply --index $tiersIndex --pack $tiersPack --preset safe --experimental fx --yes) -join "`n"
+if ($double -notmatch "already    : identical re-apply") { throw "identical re-apply must say already`n$double" }
+if ($double -notmatch "files      : 0") { throw "identical re-apply must write 0 files`n$double" }
 dotnet $Cli restore --index $tiersIndex --undo-tiers fx --force --yes | Out-Null
 if ($LASTEXITCODE -eq 0) { throw "--undo-tiers accepted --force" }
 $forceErr = (dotnet $Cli restore --index $tiersIndex --undo-tiers fx --force --yes 2>&1) -join "`n"
