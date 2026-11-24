@@ -59,6 +59,31 @@ and publish the matching section below as the release body — keep the heading 
   *A 清理 / Clear button above the log box clears the view only — every line already lives in
   `logs/app.log`, which keeps the full trail including the clear itself.*
 
+### 修复 / Fixed
+
+- **重复应用同一套设置不再「回滚 + 原样重写」** —— 旧设计每次应用都先回到原始 index、再把全部变更
+  重打一遍:第二次应用与第一次的计数一模一样(N 个文件 active),看起来像「已应用的没被认出来」。
+  现在应用先用上次状态的 index 备份**预演计划**(备份就是回滚后的基线),把每项要写入的字节与
+  state.json 里逐文件记录的 SHA 指纹对照:路径集合、字节大小、哈希全等 → 直接返回「已是最新」——
+  不写文件、不新增备份、不动 index,状态页只更新预设/规则包路径等选择元数据;GUI 状态行、CLI
+  `apply`(`already : identical re-apply` 行)与日志各自说明。**任何**差异(换档、换写法策略、换类别、
+  压缩开关变化)都照常走原来的「回滚 + 全量重写」;预演出错也只会退回原路径——快路只允许跳过它
+  能证明是 no-op 的工作。partial restore 之后重放保留集同样命中(计数 0 而非重写);GGPK 独立客户端
+  基线是整容器拷贝、无法当 bundle index 打开,维持旧行为。核心 499 项(新增重放单元 8 项,3 处旧断言
+  改为钉新语义并保留字节正确性校验),另加 GUI 双击重放场景与 test-all 双门禁场景。
+  *Applying the same settings again used to roll back to the original index and re-write every byte
+  unchanged — so the second apply counted the same N files as the first, looking like nothing had
+  ever been recognized. Now apply first replays the plan against the backup index of the applied
+  state (which IS the post-rollback baseline) and compares each replacement's size and SHA against
+  the per-file fingerprints in state.json: identical sets return "already up to date" — no writes,
+  no new backup, index untouched, only choice metadata refreshed. ANY difference (tier, blank
+  style, categories, compression toggles) falls through to the historical full rollback + rewrite,
+  and any failure of the probe itself does too: the fast path may only skip work it can prove is
+  no-op. Re-applying the kept set after a partial restore hits the fast path as well; standalone
+  GGPK installs keep the old behaviour (their backup is a whole-container copy, not a bundle
+  index). Core suite 499 (8 new re-apply checks; 3 old assertions re-pinned to the new semantics,
+  byte-correctness checks kept), plus a GUI double-click scenario and CLI gates in both scripts.*
+
 ### 移除 / Removed
 
 - **忽略列表页左栏那棵「地面特效」逐项勾选树删掉了** —— 它和特效页的类别勾选是同一件事的两套界面。
