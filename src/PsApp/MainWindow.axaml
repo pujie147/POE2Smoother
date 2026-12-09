@@ -247,6 +247,88 @@
                       </ItemsControl>
                     </StackPanel>
                   </Expander>
+                  <!-- 贴图白名单:勾选「贴图同分辨率」才出现,默认折叠;两级(用途桶→目录)。 -->
+                  <Expander x:Name="TextureWhitelistBox" IsVisible="False" IsExpanded="False">
+                    <Expander.Header>
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="贴图白名单 / Texture whitelist" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TextureWhitelistSummary" Foreground="#8E97A6"/>
+                      </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Spacing="6" Margin="0,4,0,0">
+                      <TextBlock Foreground="#8E97A6" FontSize="13" TextWrapping="Wrap"
+                        Text="列出本机 art/particles 下可重压缩的每张 BC7 .dds(同分辨率与降分辨率共用一份剔除名单,怪物/法线/图集外不列),按用途分两级(大类→目录),默认全勾。取消勾选的贴图两模式都完全不处理。/ Every compressible BC7 texture under art/particles (one exclusion list shared by same-res and downscale; monsters/normals/out-of-root skipped), grouped by purpose then directory, all ticked by default; unticked textures are left completely untouched."/>
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="TextureWhiteSearchBox" Width="260" Height="36"
+                                 Watermark="搜索路径 / Search path" TextChanged="OnTextureWhiteSearchChanged"/>
+                        <Button x:Name="TextureWhiteTickAllButton" Content="全部勾回 / Tick all"
+                                Click="OnTextureWhiteTickAll" Height="36" Padding="12,0"/>
+                        <Button x:Name="TextureWhiteUntickAllButton" Content="全部取消 / Untick all"
+                                Click="OnTextureWhiteUntickAll" Height="36" Padding="12,0"/>
+                        <Button x:Name="TextureWhiteRescanButton" Content="重新扫描 / Rescan"
+                                Click="OnTextureWhiteRescan" Height="36" Padding="12,0"/>
+                        <TextBlock x:Name="TextureWhitelistStatus" VerticalAlignment="Center" Foreground="#8E97A6"
+                                   TextWrapping="Wrap" MaxWidth="360"/>
+                      </StackPanel>
+                      <ItemsControl x:Name="TextureBucketList">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,3">
+                              <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                        IsThreeState="True" VerticalAlignment="Center" Margin="4,0,8,0"
+                                        Click="OnTextureBucketClick" ToolTip.Tip="整个大类 / whole bucket"/>
+                              <Expander Grid.Column="1" IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                <Expander.Header>
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding FileCount, StringFormat='{}{0} 张'}" Foreground="#8E97A6"/>
+                                  </StackPanel>
+                                </Expander.Header>
+                                <ItemsControl ItemsSource="{Binding Groups}" Margin="12,2,0,0">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                      <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                  IsThreeState="True" VerticalAlignment="Center" Margin="4,0,8,0"
+                                                  Click="OnTextureGroupClick" ToolTip.Tip="整个目录 / whole directory"/>
+                                        <Expander Grid.Column="1" IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                          <Expander.Header>
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                              <TextBlock Text="{Binding Display}"/>
+                                              <TextBlock Text="{Binding Sublabel}" IsVisible="{Binding HasSublabel}"
+                                                         Foreground="#8E97A6"/>
+                                              <TextBlock Text="{Binding Rows.Count, StringFormat='{}{0}'}" Foreground="#6B7382"/>
+                                            </StackPanel>
+                                          </Expander.Header>
+                                          <ItemsControl ItemsSource="{Binding Rows}" Margin="12,2,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                              <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                              <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="8,1"
+                                                          ToolTip.Tip="{Binding Path}">
+                                                  <StackPanel Orientation="Horizontal" Spacing="12">
+                                                    <TextBlock Text="{Binding Name}" MaxWidth="440" MaxLines="1"
+                                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding SizeText}" Foreground="#8E97A6"/>
+                                                  </StackPanel>
+                                                </CheckBox>
+                                              </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                          </ItemsControl>
+                                        </Expander>
+                                      </Grid>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </Expander>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Expander>
                   <TextBlock x:Name="CompressionHint" Foreground="#8E97A6" FontSize="13" TextWrapping="Wrap"
                              Text="只处理特效网格/粒子贴图/结构安全的 shader 图;跳过怪物与 Gameplay 预告;.pet 配置永不改动。候选先压缩:『先压缩则置空』策略下无法压缩的回退置空,『只渲染压缩』下保持原样。/ Effect meshes, particle textures and structurally-safe shader graphs only; monsters/gameplay telegraphs skipped; .pet configs never touched. Candidates compress first: compress-then-* blanks the uncompressible, compress-only leaves them."/>
                 </StackPanel>

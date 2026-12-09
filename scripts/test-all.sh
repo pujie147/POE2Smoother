@@ -263,6 +263,15 @@ WL_AFTER=$(wl_size)
 dotnet "$CLI" restore --index "$WL_INDEX" --yes >/dev/null
 [ "$(wl_size)" = "$WL_ORIG" ] || fail "restore must bring the whole graph back"
 
+# The texture whitelist flag: a shell fixture can't hold a real BC7 .dds (arbitrary bytes are
+# refused by the codec regardless), so this gate only pins that --texture-exclude is a recognised
+# option that threads through to a plan without error, and that help lists it. The accept/exclude
+# behaviour and probe-vs-codec agreement are covered in the PsTests integration.
+HELP=$(dotnet "$CLI" --help 2>&1)
+echo "$HELP" | grep -q -- "--texture-exclude" || fail "help must document --texture-exclude" "$HELP"
+TWP=$(dotnet "$CLI" plan --index "$WL_INDEX" --pack "$WL_PACK" --experimental material --blank-style compress-only --compress-tex --texture-exclude "art/particles/x/a.dds" 2>&1) || true
+echo "$TWP" | grep -q "whitelist  : 0" || fail "--texture-exclude must parse and run a plan" "$TWP"
+
 # health: the client log is the only party that knows whether a blanked asset actually loaded.
 # Plant a complaint naming the file we blanked; health must find exactly it and say so loudly.
 dotnet "$CLI" apply --index "$TIERS_INDEX" --pack "$TIERS_PACK" --preset safe --experimental fx --yes >/dev/null

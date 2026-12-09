@@ -32,9 +32,9 @@ public sealed class PatchPlan
     public int SkippedFxCount { get; set; }
 
     /// <summary>
-    /// How many of <see cref="Ignored"/> are the graphs the user unticked from the shader whitelist
-    /// (the paths are already recorded there; this split exists so the GUI/CLI can tell a whitelist
-    /// removal apart from an ignore.txt hit without re-deriving the exclusion set).
+    /// How many of <see cref="Ignored"/> are files the user unticked from a compression whitelist
+    /// (shader graphs or textures; the paths are already recorded there; this split exists so the
+    /// GUI/CLI can tell a whitelist removal apart from an ignore.txt hit without re-deriving it).
     /// </summary>
     public int WhitelistIgnoredCount { get; set; }
 

@@ -10,6 +10,36 @@ and publish the matching section below as the release body — keep the heading 
 
 ### 新增 / Added
 
+- **贴图白名单勾选(两级:用途大类 → 目录,默认折叠)** —— 「shader 白名单」的同一套机制搬到贴图:
+  勾上「贴图同分辨率」后列出本机 `art/particles/` 下每张可重压缩的 BC7 `.dds`(怪物/法线/图集外不列),
+  **按两级折叠**:一级 6 个用途桶(技能与战斗 / 环境与地面 / 大师特效 / 联盟与升华 / 共享资源库 / 根目录散图),
+  二级是目录(大目录如 environment_effects、masters 拆到第二层,同桶内 <8 文件的碎目录并进「其他小目录」)。
+  **同分辨率与降分辨率共用一份剔除名单**(二者是同一 codec 的互斥分支,「取消 = 这张图别碰」不代表
+  「只许另一半碰」);命中集随模式变(平滑 alpha 同分辨率拒、降分辨率转 BC3),故**按模式缓存扫描结果**、
+  切模式即取缓存或重扫,不为另一模式重跑。扫描走**低成本 `DdsCodec.TryProbe`**——只解 mip0 判 alpha、
+  用算术推结果字节数,与真 `TryCompress` 的接受/拒绝和精确尺寸逐 fixture 对齐(测试钉死),否则 1 万张
+  贴图全跑 BC7 解码 + BC1/BC3 编码太慢。桶名/组名:一级桶名是既定 6 个(与类别列表同风格),二级组名
+  只在官方术语表(`scripts/mine-zh-names.py` 挖的 334 对)**全译末段词元**时显示繁体,否则显示磁盘原目录名
+  ——贴图目录名不是游戏术语,官方表只覆盖 19% 词元,硬拼会造出 `ninjacop/bleednova` 的假名(「别自造用户
+  可见的名字」),故行级一律磁盘原名。取消勾选的贴图两模式都完全不处理(不压缩、不回退置空);剔除随
+  设置/档案持久化,计划门不等 GUI。CLI 等价 `--texture-exclude`;`plan` 的 `whitelist` 计数现含贴图剔除。
+  核心 529 项(+12:probe↔codec 一致性、taxonomy 分桶、贴图剔除集成含已应用客户端扫描),GUI 无头新增
+  贴图白名单门控用例(出现/折叠/两级/长尾合并/三态/搜索/落盘/主框联动),test-all 双门槛加 `--texture-exclude`
+  冒烟,gui-shot 两级展开出图核对(确认嵌套 Expander + VirtualizingStackPanel 真画得出行、未塌成 0)。
+  *The shader whitelist's mechanism, ported to textures: ticking「贴图同分辨率」lists every compressible BC7
+  `.dds` under `art/particles/` (monsters/normals/out-of-root skipped) in a **two-level fold** — six purpose
+  buckets (skills & combat / environment & ground / masters / leagues & ascendancy / shared library / root
+  loose) over per-directory groups (big directories split to a second level, sub-8-file dirs merged per bucket).
+  **One exclusion list is shared by same-res and downscale** (exclusive branches of one codec), but the accepted
+  set is mode-dependent, so scans are **cached per mode** and switching modes reseeds or rescans without redoing
+  the other. The scan uses a low-cost `DdsCodec.TryProbe` (decodes only mip0, computes output size
+  arithmetically) whose accept/reject and exact byte count are pinned equal to the real `TryCompress` — running
+  full BC7 decode + BC1/BC3 encode on ~10k textures would be far too slow. Bucket names are the six fixed labels;
+  a directory shows a 繁體 name only when the official glossary fully covers its leaf tokens, otherwise the raw
+  disk name (texture dirs aren't game terms — the glossary covers only ~19% of their tokens, and forcing it
+  would invent names for `ninjacop`/`bleednova`). Unticked textures stay completely untouched in both modes;
+  removals persist with settings/profiles and gate the plan without a scan. CLI: `--texture-exclude`. Core 529
+  (+12), new GUI headless cases and a `--texture-exclude` smoke gate in both release scripts.*
 - **shader 白名单勾选(可折叠,默认折叠;分组 + 逐行繁体名)** —— 特效页勾上「shader 精简」后
   下方列出逐图白名单:后台对**本机客户端**现算结构谓词,**能被精简的文件全部列入、一个不漏**,
   按三个 shader 根(特效/联赛地形/环境材质)分组——组行带三态总勾选,搜索命中自动摊开各组。

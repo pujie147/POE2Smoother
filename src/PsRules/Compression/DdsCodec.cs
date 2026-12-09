@@ -15,38 +15,87 @@ public static class DdsCodec
 
     public static byte[]? TryCompress(byte[] original, bool downscale)
     {
-        if (original.Length < 148)
+        if (!TryReadHeader(original, out var width, out var height, out var mipCount, out var off))
             return null;
-        if (original[0] != 'D' || original[1] != 'D' || original[2] != 'S' || original[3] != ' ')
-            return null;
-        if (original[84] != 'D' || original[85] != 'X' || original[86] != '1' || original[87] != '0')
-            return null;
-
-        var dxgi = BitConverter.ToUInt32(original, 128);
-        if (dxgi != 98) // BC7_UNORM only; BC1/BC3 are already as small as they get
-            return null;
-        var dimension = BitConverter.ToUInt32(original, 132);
-        var miscFlag = BitConverter.ToUInt32(original, 136);
-        var arraySize = BitConverter.ToUInt32(original, 140);
-        if (dimension != 3 || arraySize != 1 || (miscFlag & 0x4) != 0) // 2D, non-array, non-cube
-            return null;
-
-        var height = (int)BitConverter.ToUInt32(original, 12);
-        var width = (int)BitConverter.ToUInt32(original, 16);
-        var mipCount = (int)BitConverter.ToUInt32(original, 28);
-        if (mipCount == 0) mipCount = 1;
-        if (width < 1 || height < 1)
-            return null;
-
-        const int off = 148;
-        if (original.Length < off + MipChainBytes(width, height, mipCount, 16))
-            return null; // truncated / malformed
 
         var mip0 = Bc7Decoder.DecodeImage(original, off, width, height);
 
         return downscale
             ? CompressDownscale(original, mip0, width, height)
             : CompressSameResolution(original, mip0, width, height, mipCount, off);
+    }
+
+    /// <summary>
+    /// Will <see cref="TryCompress"/> accept this texture, and to how many bytes? Runs the *same*
+    /// header gates and the same mip0 alpha classification, then computes the result size arithmetically
+    /// instead of encoding the whole mip chain — <see cref="BuildDx10Dds"/> emits exactly
+    /// <c>148 + Σ blockBytes</c>, so the number equals <c>TryCompress(...).Length</c>. Used to scan the
+    /// ~10k-texture candidate set for the GUI whitelist, where full BC1/BC3 encoding per file is too
+    /// slow. The accept/reject decision is byte-identical to TryCompress (pinned by a test).
+    /// </summary>
+    public static bool TryProbe(byte[] original, bool downscale, out long compressedBytes)
+    {
+        compressedBytes = 0;
+        if (!TryReadHeader(original, out var width, out var height, out var mipCount, out var off))
+            return false;
+
+        var mip0 = Bc7Decoder.DecodeImage(original, off, width, height);
+
+        if (downscale)
+        {
+            if (width < 2 || height < 2)
+                return false;
+            var (scaled, nw, nh) = Downscale(mip0, width, height);
+            var blockSize = ClassifyAlpha(scaled) == AlphaKind.Smooth ? 16u : 8u; // BC3 keeps soft edges
+            var size = 148L;
+            var (cw, ch) = (nw, nh);
+            while (true)
+            {
+                size += BlockBytes(cw, ch, (int)blockSize);
+                if (cw == 1 && ch == 1) break;
+                (cw, ch) = (Math.Max(1, cw / 2), Math.Max(1, ch / 2));
+            }
+            compressedBytes = size;
+            return size < original.Length;
+        }
+
+        if (ClassifyAlpha(mip0) == AlphaKind.Smooth)
+            return false;
+        var same = 148L + MipChainBytes(width, height, mipCount, 8);
+        compressedBytes = same;
+        return same < original.Length;
+    }
+
+    /// <summary>The shared front door: every format gate TryCompress applies before it decodes.</summary>
+    private static bool TryReadHeader(byte[] original, out int width, out int height,
+        out int mipCount, out int off)
+    {
+        width = height = mipCount = 0;
+        off = 148;
+        if (original.Length < 148)
+            return false;
+        if (original[0] != 'D' || original[1] != 'D' || original[2] != 'S' || original[3] != ' ')
+            return false;
+        if (original[84] != 'D' || original[85] != 'X' || original[86] != '1' || original[87] != '0')
+            return false;
+
+        var dxgi = BitConverter.ToUInt32(original, 128);
+        if (dxgi != 98) // BC7_UNORM only; BC1/BC3 are already as small as they get
+            return false;
+        var dimension = BitConverter.ToUInt32(original, 132);
+        var miscFlag = BitConverter.ToUInt32(original, 136);
+        var arraySize = BitConverter.ToUInt32(original, 140);
+        if (dimension != 3 || arraySize != 1 || (miscFlag & 0x4) != 0) // 2D, non-array, non-cube
+            return false;
+
+        height = (int)BitConverter.ToUInt32(original, 12);
+        width = (int)BitConverter.ToUInt32(original, 16);
+        mipCount = (int)BitConverter.ToUInt32(original, 28);
+        if (mipCount == 0) mipCount = 1;
+        if (width < 1 || height < 1)
+            return false;
+
+        return original.Length >= off + MipChainBytes(width, height, mipCount, 16);
     }
 
     private static byte[]? CompressSameResolution(byte[] original, byte[] mip0,

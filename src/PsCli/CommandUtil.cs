@@ -216,22 +216,29 @@ internal static class CommandUtil
             options.DecimateStrength = value;
         }
 
-        // The shader whitelist as a flag: additive on top of the profile's list, deduplicated
+        // Whitelist flags (shader / texture): additive on top of the profile's list, deduplicated
         // case-insensitively (paths compare that way everywhere else). Like the GUI, an excluded
-        // graph stays completely untouched — not compressed, not fallback-blanked.
-        var excluded = args.Get("shader-exclude");
-        if (!string.IsNullOrWhiteSpace(excluded))
-        {
-            var list = options.ShaderExcluded ?? [];
-            var seen = new HashSet<string>(list, StringComparer.OrdinalIgnoreCase);
-            foreach (var raw in excluded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                if (seen.Add(raw))
-                    list.Add(raw);
-            if (list.Count > 0)
-                options.ShaderExcluded = list;
-        }
+        // file stays completely untouched — not compressed, not fallback-blanked.
+        MergeExcluded(args.Get("shader-exclude"), options, shader: true);
+        MergeExcluded(args.Get("texture-exclude"), options, shader: false);
 
         return options;
+    }
+
+    private static void MergeExcluded(string? csv, CompressionOptions options, bool shader)
+    {
+        if (string.IsNullOrWhiteSpace(csv))
+            return;
+        var list = (shader ? options.ShaderExcluded : options.TextureExcluded) ?? [];
+        var seen = new HashSet<string>(list, StringComparer.OrdinalIgnoreCase);
+        foreach (var raw in csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            if (seen.Add(raw))
+                list.Add(raw);
+        if (list.Count > 0)
+        {
+            if (shader) options.ShaderExcluded = list;
+            else options.TextureExcluded = list;
+        }
     }
 
     public static ApplyRequest BuildApplyRequest(ParsedArgs args, AppPaths paths, GameLocation game,

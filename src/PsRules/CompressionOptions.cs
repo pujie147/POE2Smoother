@@ -28,7 +28,16 @@ public sealed class CompressionOptions
     /// </summary>
     public List<string>? ShaderExcluded { get; set; }
 
+    /// <summary>
+    /// The texture whitelist (GUI: the collapsible two-level list under the 贴图 boxes), stored the
+    /// same way as <see cref="ShaderExcluded"/> — as the unticked paths, so textures a client update
+    /// adds arrive ticked. One list shared by BOTH texture modes (同分辨率 and 降分辨率 are exclusive
+    /// branches of one codec pass; 「取消 = 这张图别碰」does not mean 「只许另一半碰」).
+    /// </summary>
+    public List<string>? TextureExcluded { get; set; }
+
     private HashSet<string>? _shaderExcludedSet;
+    private HashSet<string>? _textureExcludedSet;
 
     public bool IsShaderExcluded(string path)
     {
@@ -36,6 +45,14 @@ public sealed class CompressionOptions
             return false;
         _shaderExcludedSet ??= new HashSet<string>(ShaderExcluded, StringComparer.OrdinalIgnoreCase);
         return _shaderExcludedSet.Contains(path);
+    }
+
+    public bool IsTextureExcluded(string path)
+    {
+        if (TextureExcluded is not { Count: > 0 })
+            return false;
+        _textureExcludedSet ??= new HashSet<string>(TextureExcluded, StringComparer.OrdinalIgnoreCase);
+        return _textureExcludedSet.Contains(path);
     }
 
     /// <summary>Swap a mesh for its official lower LOD sibling when one exists.</summary>
@@ -61,6 +78,7 @@ public sealed class CompressionOptions
         // A copied list, not a shared reference: the GUI mutates its working options (ticking
         // whitelist rows) while the settings/profile instance must keep what was loaded.
         ShaderExcluded = ShaderExcluded is { Count: > 0 } ? [.. ShaderExcluded] : null,
+        TextureExcluded = TextureExcluded is { Count: > 0 } ? [.. TextureExcluded] : null,
         MeshLod = MeshLod,
         MeshDecimate = MeshDecimate,
         DecimateStrength = DecimateStrength

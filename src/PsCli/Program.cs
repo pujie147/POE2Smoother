@@ -19,7 +19,7 @@ internal static class Cli
         "index", "bundles", "filter", "limit", "out", "game-path", "backup-dir", "backup",
         "path", "content", "game", "ggpk", "pack", "preset", "ignore", "name", "build",
         "language", "profile", "categories", "action", "entry", "index-url", "experimental", "undo-tiers", "blank-style", "log",
-        "decimate-strength", "shader-exclude"
+        "decimate-strength", "shader-exclude", "texture-exclude"
     };
 
     public static int Run(string[] args)
@@ -170,6 +170,8 @@ Common options:
   --json              JSON output
 
 Rendering-side compression (plan/apply; experimental, keeps visuals, needs in-game verification):
+  --texture-exclude <list> comma-separated .dds paths to leave completely untouched even with
+                          --compress-tex/--tex-downscale on (the GUI texture whitelist's unticked rows)
   --compress-tex          particle textures: same-resolution BC7 -> BC1 (UV-safe, ~-50%).
                           Needs --experimental material; only opaque/cutout, smooth alpha skipped
   --tex-downscale         aggressive add-on to --compress-tex: also halve resolution.

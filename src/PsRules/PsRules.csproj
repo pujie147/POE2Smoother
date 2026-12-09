@@ -14,6 +14,8 @@
     <!-- 逐 .fxgraph 文件名的繁體对照,生成自 docs/shader-simplify.md §3(见 scripts/shader-names.py);
          白名单行名用它,每行同时带来源标注,自译不冒充官方。 -->
     <EmbeddedResource Include="Labels/shader-names.json" />
+    <!-- 贴图白名单二级目录组名,生成自 scripts/texture-group-names.py;只有词表全译的组显示中文。 -->
+    <EmbeddedResource Include="Labels/texture-group-names.json" />
   </ItemGroup>
 
   <ItemGroup>

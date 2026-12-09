@@ -986,6 +986,107 @@ if (kindText.Text?.Contains("Steam") != true)
 }
 
 // ---------------------------------------------------------------------------
+// 贴图白名单:勾选贴图才出现、默认折叠、两级分组(桶→目录)、长尾合并、剔除落盘
+// ---------------------------------------------------------------------------
+{
+    var tw = new MainWindow();
+    var tTier = tw.FindControl<ComboBox>("TierBox")!;
+    var tStyle = tw.FindControl<ComboBox>("BlankStyleBox")!;
+    var tTex = tw.FindControl<CheckBox>("CompressTexCheck")!;
+    var tDown = tw.FindControl<CheckBox>("TexDownscaleCheck")!;
+    var tBox = tw.FindControl<Expander>("TextureWhitelistBox")!;
+    var tSum = tw.FindControl<TextBlock>("TextureWhitelistSummary")!;
+    var tSearch = tw.FindControl<TextBox>("TextureWhiteSearchBox")!;
+    var tSeed = typeof(MainWindow).GetMethod("SeedTextureRows", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    var tBucketsField = typeof(MainWindow).GetField("_texBuckets", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    List<TextureBucketNode> TBuckets() => (List<TextureBucketNode>)((System.Collections.IEnumerable)tBucketsField.GetValue(tw)!).Cast<TextureBucketNode>().ToList();
+    List<PsCore.CompressionPlanner.TextureWhitelistEntry> Entries()
+    {
+        var list = new List<PsCore.CompressionPlanner.TextureWhitelistEntry>();
+        for (var i = 0; i < 8; i++) list.Add(new($"art/particles/environment_effects/act4/f{i}.dds", 128_000, 64_000));
+        list.Add(new("art/particles/fxlib/tileables/a.dds", 60_000, 30_000));
+        list.Add(new("art/particles/fxlib/pbr/b.dds", 60_000, 30_000));
+        list.Add(new("art/particles/loose.dds", 40_000, 20_000));
+        return list;
+    }
+    void TSet(WriteStrategy s) { tStyle.SelectedItem = tStyle.Items!.OfType<WriteStrategyItem>().First(i => i.Strategy == s); Dispatcher.UIThread.RunJobs(); }
+    string Settings() => File.ReadAllText(Path.Combine(home, "settings.json"));
+
+    // 贴图属材质档;勾上主框才列出,且默认折叠。
+    TSet(WriteStrategy.CompressThenTemplate);
+    tTier.SelectedItem = TierItem.For(RiskTier.Material);
+    Dispatcher.UIThread.RunJobs();
+    if (tBox.IsVisible) throw new Exception("texture whitelist must hide while the box is unticked");
+    tTex.IsChecked = true;
+    Dispatcher.UIThread.RunJobs();
+    if (!tBox.IsVisible) throw new Exception("checking texture compression must list the whitelist");
+    if (tBox.IsExpanded) throw new Exception("texture whitelist starts folded");
+
+    tSeed.Invoke(tw, new object[] { Entries(), false });
+    Dispatcher.UIThread.RunJobs();
+    if (!tSum.Text!.Contains("11/11")) throw new Exception($"count: {tSum.Text}");
+
+    // 两级:3 个桶(环境/共享/根),按文件数排序环境最大在前;共享里两个 <8 的小目录合并成「其他小目录」。
+    var buckets = TBuckets();
+    if (buckets.Count != 3) throw new Exception($"expected 3 buckets, got {buckets.Count}");
+    if (buckets[0].Key != "environment") throw new Exception($"largest bucket should lead: {buckets[0].Key}");
+    var shared = buckets.First(b => b.Key == "shared");
+    if (shared.Groups.Count != 1 || shared.Groups[0].Display != "其他小目录")
+        throw new Exception($"small dirs must merge into one tail group: {shared.Groups.Count}");
+    if (shared.Groups[0].Rows.Count != 2) throw new Exception("tail group should hold both small-dir rows");
+    var root = buckets.First(b => b.Key == "root");
+    if (root.Groups.Count != 1 || root.Groups[0].Display != "根目录散图")
+        throw new Exception($"root bucket should show its 繁體 group: {root.Groups[0].Display}");
+
+    // 取消勾选一行 → 落盘 TextureExcluded;桶三态转半选。
+    var env = buckets[0];
+    env.Groups[0].Rows[0].IsSelected = false;
+    Dispatcher.UIThread.RunJobs();
+    if (!Settings().Contains("\"TextureExcluded\"") || !Settings().Contains("act4/f0.dds"))
+        throw new Exception($"row untick must persist: {Settings()}");
+    if (!tSum.Text!.Contains("10/11")) throw new Exception($"count after untick: {tSum.Text}");
+    if (env.IsSelected != null) throw new Exception("bucket with one unticked row must be indeterminate");
+
+    // 组级整退 → 桶整退(false);再勾回。
+    var gclick = typeof(MainWindow).GetMethod("OnTextureGroupClick", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    var box2 = new CheckBox { DataContext = env.Groups[0], IsChecked = false };
+    gclick.Invoke(tw, new object?[] { box2, new RoutedEventArgs() });
+    Dispatcher.UIThread.RunJobs();
+    if (env.IsSelected != false) throw new Exception("unticking the only group must make the bucket read false");
+
+    // 模式切换共用一份名单:切降分辨率重种,已勾/已退状态与旧剔除都在(缓存里没有该模式时重扫,无游戏则不动)。
+    tDown.IsChecked = true;
+    Dispatcher.UIThread.RunJobs();
+
+    // 搜索命中自动展开;清空恢复折叠。
+    tSearch.Text = "loose";
+    Dispatcher.UIThread.RunJobs();
+    var rb = TBuckets();
+    if (rb.Count != 1 || !rb[0].IsExpanded || !rb[0].Groups[0].IsExpanded)
+        throw new Exception("search must filter to one bucket and auto-expand it");
+    tSearch.Text = "";
+    Dispatcher.UIThread.RunJobs();
+    if (TBuckets().Count != 3 || TBuckets().Any(b => b.IsExpanded))
+        throw new Exception("clearing search must restore the folded three-bucket list");
+
+    // 全部取消 / 全部勾回。
+    tw.FindControl<Button>("TextureWhiteUntickAllButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Dispatcher.UIThread.RunJobs();
+    if (!tSum.Text!.Contains("0/11")) throw new Exception($"untick-all: {tSum.Text}");
+    tw.FindControl<Button>("TextureWhiteTickAllButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Dispatcher.UIThread.RunJobs();
+    if (Settings().Contains("act4/f0.dds")) throw new Exception("tick-all returns to unrestricted");
+
+    // 主框解勾隐藏并复位折叠;中性退场。
+    tTex.IsChecked = false;
+    Dispatcher.UIThread.RunJobs();
+    if (tBox.IsVisible || tBox.IsExpanded) throw new Exception("unchecking the box must hide+fold the list");
+    TSet(WriteStrategy.Template);
+    tTier.SelectedItem = TierItem.For(RiskTier.Safe);
+    Dispatcher.UIThread.RunJobs();
+}
+
+// ---------------------------------------------------------------------------
 // 忽略列表文本:保存 → 磁盘 → 重启读回
 // ---------------------------------------------------------------------------
 {

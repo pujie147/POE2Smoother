@@ -1918,6 +1918,14 @@ Check("tier: legacy settings migrate to material",
         wlClone.IsShaderExcluded("METADATA/EFFECTS/A.FXGRAPH") &&
         !new CompressionOptions().IsShaderExcluded("metadata/effects/a.fxgraph") &&
         !new CompressionOptions { ShaderExcluded = [] }.IsShaderExcluded("x"));
+    var twlSrc = new CompressionOptions { Texture = true, TextureExcluded = ["art/particles/a/x.dds"] };
+    var twlClone = twlSrc.Clone();
+    twlClone.TextureExcluded!.Add("art/particles/b/y.dds");
+    Check("compression: texture whitelist clone independent, list gates both modes via one field",
+        twlSrc.TextureExcluded!.Count == 1 && twlClone.TextureExcluded!.Count == 2 &&
+        twlClone.IsTextureExcluded("ART/PARTICLES/A/X.DDS") &&
+        !twlClone.IsShaderExcluded("art/particles/a/x.dds") &&
+        !new CompressionOptions().IsTextureExcluded("a"));
 
     var texOnly = new CompressionOptions { Texture = true };
     var downOnly = new CompressionOptions { TextureDownscale = true };
@@ -1948,6 +1956,33 @@ Check("tier: legacy settings migrate to material",
     Check("shader names: unknown filenames say so instead of inventing",
         !ShaderNames.TryGet("metadata/effects/spells/fire/no_such_graph_xyz.fxgraph", out _) &&
         !ShaderNames.TryGet("", out _));
+    // 贴图两级分类:一级按首目录归桶,二级取路径前两段(与 scripts/texture-group-names.py 同定义)。
+    Check("taxonomy: level-1 buckets from the top directory",
+        TextureTaxonomy.TryClassify("art/particles/fxlib/tileables/a.dds", out var b1, out _, out var g1) &&
+        b1 == "shared" && g1.Key == "fxlib/tileables" &&
+        TextureTaxonomy.TryClassify("art/particles/masters/ninjacop/x.dds", out var b2, out _, out var g2) &&
+        b2 == "masters" && g2.Key == "masters/ninjacop" && g2.RawLeaf == "ninjacop" &&
+        TextureTaxonomy.TryClassify("art/particles/totem/bleednova/deep/blood.dds", out var b3, out _, out var g3) &&
+        b3 == "skill" && g3.Key == "totem/bleednova" &&
+        TextureTaxonomy.TryClassify("art/particles/environment_effects/act4/snow.dds", out var b4, out _, out _) &&
+        b4 == "environment" &&
+        TextureTaxonomy.TryClassify("art/particles/vaal_skills/x/y.dds", out var b5, out _, out _) &&
+        b5 == "league" &&
+        TextureTaxonomy.TryClassify("art/particles/loose.dds", out var b6, out var zh6, out var g6) &&
+        b6 == "root" && g6.Key == "(root)" && zh6 == "根目录散图");
+    Check("taxonomy: outside the texture root is unclassifiable",
+        !TextureTaxonomy.TryClassify("metadata/effects/x/a.dds", out _, out _, out _) &&
+        !TextureTaxonomy.TryClassify("art/models/effects/a.dds", out _, out _, out _) &&
+        !TextureTaxonomy.TryClassify(null!, out _, out _, out _));
+    // 表里键与 GroupOf 同构(生成脚本若改了分组定义,这里先红):抽几组已知键验证。
+    Check("taxonomy: shipped table keys match the runtime group format",
+        TextureTaxonomy.NamedGroupCount >= 100 &&
+        TextureTaxonomy.OfficialName("masters/ninjacop") == null &&   // 未覆盖 → 无官方名,显示 raw
+        TextureTaxonomy.Provenance("masters/ninjacop") == "untranslated" &&
+        TextureTaxonomy.OfficialName("lib/jav") == null &&
+        TextureTaxonomy.OfficialName("banner") == "鬥旗" &&
+        TextureTaxonomy.OfficialName("arc_purple/surge") == "元素波動" &&
+        TextureTaxonomy.OfficialName("(root)") == "根目录散图");
     // 表的来源列只允许实测表那四种标注(自译必须可被识别为自译)。
     Check("shader names: provenance labels stay within the doc's four",
         ShaderNames.All.Values.All(v => v.Source is "既有对照" or "新译" or "自译(词表)" or "自译·含未译词元"));
@@ -1987,12 +2022,18 @@ Check("tier: legacy settings migrate to material",
     var wlSettingsBack = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(
         System.Text.Json.JsonSerializer.Serialize(new AppSettings
         {
-            Compression = new CompressionOptions { Shader = true, ShaderExcluded = ["a/b.fxgraph"] }
+            Compression = new CompressionOptions
+            {
+                Shader = true, ShaderExcluded = ["a/b.fxgraph"],
+                Texture = true, TextureExcluded = ["c/d.dds"]
+            }
         }))!;
     var wlOldBack = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{}")!;
     Check("compression: whitelist roundtrips through settings json",
         wlSettingsBack.EffectiveCompression().ShaderExcluded is ["a/b.fxgraph"] &&
-        wlSettingsBack.EffectiveCompression().IsShaderExcluded("a/b.fxgraph"));
+        wlSettingsBack.EffectiveCompression().IsShaderExcluded("a/b.fxgraph") &&
+        wlSettingsBack.EffectiveCompression().TextureExcluded is ["c/d.dds"] &&
+        wlSettingsBack.EffectiveCompression().IsTextureExcluded("c/d.dds"));
     // An older settings file must not gain a whitelist by deserialization — unrestricted stays
     // unrestricted (null), the same "missing section never enables" rule as every other toggle.
     Check("compression: settings without a whitelist stay unrestricted",
@@ -3022,6 +3063,29 @@ Check("tier: legacy settings migrate to material",
         DdsCodec.TryCompress(TestBc7Builder.SolidDds(64, 64, 255, 255, 255, 255, arraySize: 2), false) == null);
     Check("dds: truncated header refused", DdsCodec.TryCompress(opaqueTex[..100], false) == null);
     Check("dds: 1x1 cannot downscale", DdsCodec.TryCompress(TestBc7Builder.SolidDds(1, 1, 255, 255, 255, 255), true) == null);
+
+    // TryProbe drives the GUI whitelist scan over ~10k files, so its accept/reject AND its size must
+    // agree with the real codec on every fixture shape — a probe that lies would list rows the plan
+    // then refuses (or hide rows it would compress).
+    var probeCases = new (string What, byte[] Tex)[]
+    {
+        ("opaque 64", opaqueTex), ("smooth 64", softTex), ("odd 6 opaque", TestBc7Builder.SolidDds(6, 6, 255, 255, 255, 255)),
+        ("odd 6 smooth", TestBc7Builder.SmoothDds(6, 6)), ("legacy", legacy),
+        ("bc1 already", TestBc7Builder.SolidDds(64, 64, 255, 255, 255, 255, dxgi: 71)),
+        ("cube", TestBc7Builder.SolidDds(64, 64, 255, 255, 255, 255, miscFlag: 4)),
+        ("array", TestBc7Builder.SolidDds(64, 64, 255, 255, 255, 255, arraySize: 2)),
+        ("truncated", opaqueTex[..100]), ("1x1", TestBc7Builder.SolidDds(1, 1, 255, 255, 255, 255))
+    };
+    var probeOk = true;
+    foreach (var (what, tex) in probeCases)
+        foreach (var mode in new[] { false, true })
+        {
+            var real = DdsCodec.TryCompress(tex, mode);
+            var accepted = DdsCodec.TryProbe(tex, mode, out var size);
+            if (accepted != (real != null) || (accepted && size != real!.LongLength))
+                probeOk = false;
+        }
+    Check("dds: TryProbe agrees with TryCompress on accept/reject and exact result size", probeOk);
 }
 
 // ---------------------------------------------------------------------------
@@ -3117,6 +3181,65 @@ Check("tier: legacy settings migrate to material",
     var restore2 = service.Restore(new RestoreRequest { Game = game });
     Check("tex integration: restore after downscale returns original hash",
         restore2.RestoredIndex && HashUtil.Sha256File(indexPath).Equals(originalHash, StringComparison.OrdinalIgnoreCase));
+
+    // ---- texture whitelist (GUI 贴图白名单 / --texture-exclude) ----
+    // Same untouched contract as the shader list: an unticked texture is neither compressed nor
+    // fallback-blanked, and one shared exclusion list gates BOTH modes.
+    var texWl = service.BuildPlan(new ApplyRequest
+    {
+        Game = game, Pack = texPack, RulePackPath = Path.Combine(root, "pack.json"),
+        Preset = "safe", Ignore = IgnoreList.Default(), MaxTier = RiskTier.Material,
+        WriteStrategy = WriteStrategy.CompressThenTemplate,
+        Compression = new CompressionOptions { Texture = true, TextureExcluded = [opaquePath] },
+        Force = true
+    });
+    Check("tex whitelist: excluded texture is ignored, not compressed, not fallback-blanked",
+        texWl.Ignored.Contains(opaquePath) && texWl.WhitelistIgnoredCount == 1 &&
+        !texWl.Changes.Any(c => c.Path == opaquePath) &&
+        !texWl.Unsupported.Contains(opaquePath));
+    Check("tex whitelist: the ticked set still plans normally",
+        texWl.Changes.Any(c => c.Path == softPath) || texWl.Unsupported.Contains(softPath));
+
+    // The scan list is mode-aware: smooth alpha is refused at same-res but taken by BC3 when
+    // downscaling, so it only earns a row when the mode that accepts it is the one being scanned.
+    var wlSame = service.ListCompressibleTextures(game, IgnoreList.Default(), downscale: false);
+    var wlDown = service.ListCompressibleTextures(game, IgnoreList.Default(), downscale: true);
+    Check("tex whitelist scan: same-res lists opaque only; downscale lists both",
+        wlSame.Any(e => e.Path == opaquePath) && !wlSame.Any(e => e.Path == softPath) &&
+        wlDown.Any(e => e.Path == opaquePath) && wlDown.Any(e => e.Path == softPath));
+    Check("tex whitelist scan: monster and normal-map paths never listed",
+        wlSame.All(e => !e.Path.Contains("monster")) &&
+        wlSame.All(e => !e.Path.EndsWith("spark_n.dds")) &&
+        wlDown.All(e => !e.Path.Contains("monster")));
+
+    var texWlReq = new ApplyRequest
+    {
+        Game = game, Pack = texPack, RulePackPath = Path.Combine(root, "pack.json"),
+        Preset = "safe", Ignore = IgnoreList.Default(), MaxTier = RiskTier.Material,
+        WriteStrategy = WriteStrategy.CompressionOnly,
+        Compression = new CompressionOptions { Texture = true, TextureExcluded = [opaquePath] },
+        Force = true
+    };
+    service.Apply(texWlReq);
+    using (var read = IndexSession.OpenReadOnly(indexPath, bundles))
+    {
+        Check("tex whitelist apply: unticked texture keeps its original BC7 bytes",
+            TexLive(read, opaquePath).SequenceEqual(opaqueTex));
+        Check("tex whitelist apply: ticked-and-accepted soft stays original at same-res too " +
+              "(refused by the codec, CompressionOnly leaves it)",
+            TexLive(read, softPath).SequenceEqual(softTex));
+    }
+    // Scanning a patched client must not empty the list — same baseline trick as the shader scan.
+    // Patch the real way first (downscale compresses both fixtures), then scan at same-res: live
+    // records now hold our BC1/BC3 bytes (dxgi ≠ 98), which the probe refuses — only a baseline
+    // read brings the rows back.
+    service.Apply(Req(new CompressionOptions { Texture = true, TextureDownscale = true }));
+    var wlPatched = service.ListCompressibleTextures(game, IgnoreList.Default(), downscale: false);
+    // opaque is a same-res row; soft would only appear under downscale. The point is the patched
+    // live records (now BC1/BC3) do not empty the list — the baseline still yields the BC7 row.
+    Check("tex whitelist scan: still lists accepted shapes while the client is patched",
+        wlPatched.Any(e => e.Path == opaquePath) && !wlPatched.Any(e => e.Path == softPath));
+    service.Restore(new RestoreRequest { Game = game });
 }
 
 // ---------------------------------------------------------------------------

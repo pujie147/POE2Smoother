@@ -72,13 +72,14 @@ public static class CompressionPlanner
                 continue;
             }
 
-            // Shader whitelist: a graph the user unticked in the GUI list stays completely
-            // untouched — not simplified, and deliberately NOT handed back to fallback blanking
-            // either ("取消 = 这一张完全不碰", decided 2026-12-09). It is still an IsCandidate
-            // path, so the blanking loop above already skipped it; landing in Ignored keeps every
-            // bucket total honest. Checked before the file is read: the whitelist is a decision
-            // about the path, not about its content.
-            if (ext == ".fxgraph" && options.IsShaderExcluded(path))
+            // Whitelist (shader / texture): a file the user unticked in the GUI list stays
+            // completely untouched — not simplified/compressed, and deliberately NOT handed back to
+            // fallback blanking either ("取消 = 这一张完全不碰", decided 2026-12-09). It is still an
+            // IsCandidate path, so the blanking loop above already skipped it; landing in Ignored
+            // keeps every bucket total honest. Checked before the file is read: the whitelist is a
+            // decision about the path, not about its content.
+            if ((ext == ".fxgraph" && options.IsShaderExcluded(path)) ||
+                (ext == ".dds" && options.IsTextureExcluded(path)))
             {
                 plan.Ignored.Add(path);
                 plan.WhitelistIgnoredCount++;
@@ -236,6 +237,43 @@ public static class CompressionPlanner
                 entries.Add(new ShaderWhitelistEntry(path, original.LongLength, simplified.LongLength));
         }
 
+        entries.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
+        return entries;
+    }
+
+    /// <summary>One row of the GUI texture whitelist (recompression candidates), with the byte pair
+    /// the apply would write under the mode it was scanned at.</summary>
+    public sealed record TextureWhitelistEntry(string Path, long OriginalBytes, long CompressedBytes);
+
+    /// <summary>
+    /// The textures <see cref="DdsCodec"/> actually accepts under <paramref name="downscale"/> — the
+    /// rows the texture whitelist lists. Uses <see cref="DdsCodec.TryProbe"/> (same decision as the
+    /// real codec, no full encode) because running TryCompress on ~10k BC7 files is far too slow for
+    /// a scan. Like the shader scan it must run against the baseline index (see
+    /// <see cref="AppService.ListCompressibleTextures"/>): after an apply the live records hold our
+    /// BC1/BC3 bytes, which the probe rejects (dxgi ≠ 98), and the list would silently empty.
+    /// The accepted set is mode-dependent (smooth alpha is refused at same-res, taken by BC3 when
+    /// downscaling), so the caller re-scans when the mode toggle changes.
+    /// </summary>
+    public static List<TextureWhitelistEntry> ListCompressibleTextures(IndexSession session,
+        IgnoreList ignore, bool downscale)
+    {
+        var probe = downscale
+            ? new CompressionOptions { Texture = true, TextureDownscale = true }
+            : new CompressionOptions { Texture = true };
+        var entries = new List<TextureWhitelistEntry>();
+        foreach (var record in session.ParsedFiles())
+        {
+            var path = record.Path!;
+            if (!IsCandidate(path, probe))
+                continue;
+            if (CompressionOptions.IsGameplayProtected(path) || ignore.IsIgnored(path))
+                continue;
+
+            var original = record.Read().ToArray();
+            if (DdsCodec.TryProbe(original, downscale, out var compressed))
+                entries.Add(new TextureWhitelistEntry(path, original.LongLength, compressed));
+        }
         entries.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
         return entries;
     }

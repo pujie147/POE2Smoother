@@ -291,6 +291,56 @@ Shoot("effects-shader-wl-unticked-zh", () =>
     window.FindControl<Expander>("ShaderWhitelistBox")!.IsExpanded = true;
     ExpandWhitelistGroups();
 }, PanToWhitelist);
+
+// 贴图白名单:两级嵌套 + VirtualizingStackPanel 在 headless 里最容易假绿(容器给无限高→虚拟化
+// 可能把行算成 0 高,图上看着组展开了但一行都没有)。种一批跨三桶/含长尾合并的真格式数据,
+// 逐层展开后必须拍得到行文本和勾选框,才算证明这套嵌套真的画得出来。
+void EnterTexture()
+{
+    ScrollToTop();
+    tabs.SelectedIndex = 1; SelectLanguage("zh"); searchBox.Text = ""; SelectGroup("skills");
+    SelectStrategy("CompressThenTemplate");
+    SelectTier("Material");
+    window.FindControl<CheckBox>("CompressTexCheck")!.IsChecked = true;
+}
+void SeedAndExpandTexture()
+{
+    typeof(MainWindow).GetField("_game", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(window, null);
+    typeof(MainWindow).GetField("_texScanning", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(window, false);
+    var seed = typeof(MainWindow).GetMethod("SeedTextureRows", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    var entries = new List<PsCore.CompressionPlanner.TextureWhitelistEntry>();
+    for (var i = 0; i < 8; i++) entries.Add(new($"art/particles/environment_effects/act4/f{i}.dds", 128_000, 64_000));
+    entries.Add(new("art/particles/environment_effects/act3/snow.dds", 96_000, 48_000));
+    entries.Add(new("art/particles/fxlib/tileables/a.dds", 60_000, 30_000));
+    entries.Add(new("art/particles/fxlib/pbr/b.dds", 60_000, 30_000));
+    entries.Add(new("art/particles/masters/elreon/x.dds", 40_000, 20_000));
+    entries.Add(new("art/particles/loose.dds", 40_000, 20_000));
+    seed.Invoke(window, new object[] { entries, false });
+    var buckets = (System.Collections.IEnumerable)typeof(MainWindow)
+        .GetField("_texBuckets", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
+    foreach (dynamic b in buckets)
+    {
+        b.IsExpanded = true;
+        foreach (dynamic g in b.Groups) g.IsExpanded = true;
+    }
+    window.FindControl<Expander>("TextureWhitelistBox")!.IsExpanded = true;
+}
+void PanToTexture()
+{
+    var box = window.FindControl<Expander>("TextureWhitelistBox")!;
+    ILogical? chain = box;
+    while (chain is not null and not DragScrollViewer) chain = chain.GetLogicalParent();
+    if (chain is not DragScrollViewer page) { Console.Error.WriteLine("FAIL: 贴图白名单不在整页滚动面里"); return; }
+    var y = box.TranslatePoint(new Point(0, 0), page)?.Y ?? 0;
+    page.Offset = new Vector(0, Math.Clamp(page.Offset.Y + y - 70, 0, page.Extent.Height - page.Viewport.Height));
+    // 虚拟化在无限高容器里可能一行都不画;数一遍展开后真实渲染出的贴图行(DataContext 在 visual 树上)。
+    var leaf = box.GetVisualDescendants().OfType<Control>()
+        .Count(c => c.DataContext?.GetType().Name == "TextureWhiteRow");
+    if (leaf == 0) Console.Error.WriteLine("FAIL: 贴图白名单两级展开后没有渲染任何行(VirtualizingStackPanel 在嵌套 Expander 里塌成 0?)");
+    else Console.Error.WriteLine($"note: 贴图白名单渲染出 {leaf} 个行节点");
+}
+Shoot("effects-texture-wl-folded-zh", EnterTexture);
+Shoot("effects-texture-wl-open-zh", () => { EnterTexture(); SeedAndExpandTexture(); }, PanToTexture);
 Shoot("confirm-compression-zh", () =>
 {
     // The confirmation panel lives on the Home tab, above the fold if scenes scrolled it: reset

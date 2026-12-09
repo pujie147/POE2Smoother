@@ -996,14 +996,24 @@ public sealed class AppService
 
     /// <summary>
     /// Shader whitelist scan for the GUI (see <see cref="CompressionPlanner.ListSimplifiableShaders"/>).
-    /// Prefers the pre-apply baseline index when one exists: after an apply the live records of
-    /// simplified graphs carry our own reduced bytes, which the predicate (correctly) refuses — the
-    /// list would come back empty and the untick buttons would have nothing to show. A standalone
-    /// (ggpk) backup is an index export that cannot open as a bundle index; the fallback there is
-    /// the live session, with the honest emptiness above. Any failure opening the baseline also
-    /// falls back rather than hiding the scan.
     /// </summary>
-    public List<CompressionPlanner.ShaderWhitelistEntry> ListSimplifiableShaders(GameLocation game, IgnoreList ignore)
+    public List<CompressionPlanner.ShaderWhitelistEntry> ListSimplifiableShaders(GameLocation game, IgnoreList ignore) =>
+        ScanBaseline(game, s => CompressionPlanner.ListSimplifiableShaders(s, ignore));
+
+    /// <summary>Texture whitelist scan for the GUI (see <see cref="CompressionPlanner.ListCompressibleTextures"/>).</summary>
+    public List<CompressionPlanner.TextureWhitelistEntry> ListCompressibleTextures(GameLocation game,
+        IgnoreList ignore, bool downscale) =>
+        ScanBaseline(game, s => CompressionPlanner.ListCompressibleTextures(s, ignore, downscale));
+
+    /// <summary>
+    /// Runs a whitelist scan against the pre-apply baseline index when one exists: after an apply the
+    /// live records carry our own reduced bytes, which the predicates (correctly) refuse — the list
+    /// would come back empty and the untick buttons would have nothing to show. A standalone (ggpk)
+    /// backup is an index export that cannot open as a bundle index; the fallback there is the live
+    /// session, with the honest emptiness above. Any failure opening the baseline also falls back
+    /// rather than hiding the scan.
+    /// </summary>
+    private List<T> ScanBaseline<T>(GameLocation game, Func<IndexSession, List<T>> scan)
     {
         var state = LoadMatchingState(game);
         if (state != null && game.IsSteamBundles)
@@ -1014,7 +1024,7 @@ public sealed class AppService
                 try
                 {
                     using var baseline = IndexSession.OpenReadOnly(backup, game.BundlesDir);
-                    return CompressionPlanner.ListSimplifiableShaders(baseline, ignore);
+                    return scan(baseline);
                 }
                 catch (Exception ex)
                 {
@@ -1025,7 +1035,7 @@ public sealed class AppService
         }
 
         using var live = IndexSession.OpenReadOnly(game);
-        return CompressionPlanner.ListSimplifiableShaders(live, ignore);
+        return scan(live);
     }
 
     private static PatchPlan BuildPlan(IndexSession session, ApplyRequest request)

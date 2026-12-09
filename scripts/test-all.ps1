@@ -261,6 +261,14 @@ if ($wlAfter -ge $wlOrig) { throw "compressed graph must be smaller than the ori
 dotnet $Cli restore --index $wlIndex --yes | Out-Null
 if ((Wl-Size) -ne $wlOrig) { throw "restore must bring the whole graph back" }
 
+# The texture whitelist flag: a shell fixture can't hold a real BC7 .dds (arbitrary bytes are
+# refused by the codec regardless), so this only pins that --texture-exclude is recognised and
+# threads through to a plan; behaviour + probe-vs-codec agreement are covered in PsTests.
+$thelp = (dotnet $Cli --help 2>&1) -join "`n"
+if ($thelp -notmatch "--texture-exclude") { throw "help must document --texture-exclude`n$thelp" }
+$twp = (dotnet $Cli plan --index $wlIndex --pack $wlPack --experimental material --blank-style compress-only --compress-tex --texture-exclude "art/particles/x/a.dds" 2>&1) -join "`n"
+if ($twp -notmatch "whitelist  : 0") { throw "--texture-exclude must parse and run a plan`n$twp" }
+
 # health: the client log is the only party that knows whether a blanked asset actually loaded.
 dotnet $Cli apply --index $tiersIndex --pack $tiersPack --preset safe --experimental fx --yes | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $tiers "logs") | Out-Null

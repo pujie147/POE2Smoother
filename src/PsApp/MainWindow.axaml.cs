@@ -37,6 +37,21 @@ public partial class MainWindow : Window
     private string? _shaderScanError;
     private List<string>? _shaderExcluded;
     private bool _shaderRowBulk;
+    // 贴图白名单:同一套剔除机制,但两级分组(桶→目录),且命中集随模式变(同分辨率拒平滑
+    // alpha、降分辨率转 BC3),故按模式缓存扫描结果。_texExcluded 一份两模式共用。
+    private readonly ObservableCollection<TextureBucketNode> _texBuckets = [];
+    private readonly Dictionary<bool, List<CompressionPlanner.TextureWhitelistEntry>> _texEntriesByMode = [];
+    private List<CompressionPlanner.TextureWhitelistEntry>? _texCurrentEntries;
+    private bool _texScanning;
+    private string? _texScanError;
+    private List<string>? _texExcluded;
+    private bool _texBulk;
+    private bool _texCurrentDownscale;
+    private readonly Dictionary<string, bool> _texSelected = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _texBucketsExpanded = [];
+    private readonly HashSet<string> _texGroupsExpanded = [];
+    // 合并进「…小目录」组的阈值:长尾目录太多会把二级列表冲垮。
+    private const int TexSmallGroupFloor = 8;
 
     public MainWindow()
     {
@@ -86,6 +101,8 @@ public partial class MainWindow : Window
         DecimateSlider.Value = compression.ClampedStrength;
         _shaderExcluded = compression.ShaderExcluded is { Count: > 0 } ? [.. compression.ShaderExcluded] : null;
         ShaderWhitelistList.ItemsSource = _shaderGroups;
+        _texExcluded = compression.TextureExcluded is { Count: > 0 } ? [.. compression.TextureExcluded] : null;
+        TextureBucketList.ItemsSource = _texBuckets;
         UpdateCompressionUi();
         GroupFilterBox.ItemsSource = new[]
         {
@@ -273,6 +290,7 @@ public partial class MainWindow : Window
         // Different target, different graphs: a cached whitelist from the old client would tick
         // boxes for paths that may not exist here.
         InvalidateShaderWhitelistScan();
+        InvalidateTextureWhitelistScan();
         ShowDetectedGame();
         SetStatus($"已选择 / selected: {location.KindLabel} · {location.TargetPath}");
         RefreshStatus();
@@ -346,6 +364,7 @@ public partial class MainWindow : Window
             // A fresh pack means a fresh client scan: whitelist rows and their category labels
             // both derive from it.
             InvalidateShaderWhitelistScan();
+            InvalidateTextureWhitelistScan();
             AppendLog($"规则包已生成:{stats.Rules} 条规则、{stats.Categories} 个类别、跳过 {stats.Skipped} 个不支持的路径 / " +
                           $"rule pack built: {stats.Rules} rules, {stats.Categories} categories, {stats.Skipped} skipped.");
             StatusText.Text = pack.RuleCount == 0
@@ -379,6 +398,7 @@ public partial class MainWindow : Window
             _pack = RulePackStore.Load(path);
             RefreshCategories();
             InvalidateShaderWhitelistScan();
+            InvalidateTextureWhitelistScan();
             AppendLog($"已载入规则包:{path} / rule pack loaded: {path}");
         }
         catch (Exception ex)
@@ -921,6 +941,7 @@ public partial class MainWindow : Window
         // The scan skips ignored paths (they compress or blank regardless of the whitelist), so
         // editing the list changes which rows deserve to exist.
         InvalidateShaderWhitelistScan();
+        InvalidateTextureWhitelistScan();
     }
 
     private void OnReloadIgnore(object? sender, RoutedEventArgs e)
@@ -931,6 +952,7 @@ public partial class MainWindow : Window
         IgnoreBox.Text = string.Join(Environment.NewLine, _ignore.Prefixes);
         StatusText.Text = "忽略列表已重新载入 / Ignore list reloaded.";
         InvalidateShaderWhitelistScan();
+        InvalidateTextureWhitelistScan();
     }
 
     private void OnResetIgnore(object? sender, RoutedEventArgs e)
@@ -939,6 +961,7 @@ public partial class MainWindow : Window
         IgnoreBox.Text = string.Join(Environment.NewLine, _ignore.Prefixes);
         StatusText.Text = "已恢复默认忽略列表(自己加的行和注释会一并去掉,按「保存」才写进 ignore.txt)/ default ignore list restored — your own lines and comments go with it; press 保存 to write ignore.txt.";
         InvalidateShaderWhitelistScan();
+        InvalidateTextureWhitelistScan();
     }
 
     private void RefreshProfiles()
@@ -1003,6 +1026,9 @@ public partial class MainWindow : Window
         _shaderExcluded = compression.ShaderExcluded is { Count: > 0 } ? [.. compression.ShaderExcluded] : null;
         if (_shaderEntries != null)
             ShowShaderWhitelistEntries(_shaderEntries);
+        _texExcluded = compression.TextureExcluded is { Count: > 0 } ? [.. compression.TextureExcluded] : null;
+        if (_texCurrentEntries != null)
+            SeedTextureRows(_texCurrentEntries, _texCurrentDownscale);
         UpdateCompressionUi();
         NormalizeCompressionTiers("载入档案 / profile load");
         IgnoreBox.Text = string.Join(Environment.NewLine, profile.Ignore);
@@ -1044,6 +1070,8 @@ public partial class MainWindow : Window
         // 白名单行的主/副标签随语言互换(中文名 vs 磁盘原名),行模型在种入时定死,须重种一次。
         if (_shaderEntries != null)
             ShowShaderWhitelistEntries(_shaderEntries);
+        if (_texCurrentEntries != null)
+            RebuildTextureNodes();   // 组头的中文/原名主次随语言换
     }
 
     private void RefreshStatus()
@@ -1284,6 +1312,7 @@ public partial class MainWindow : Window
         Shader = CompressShaderCheck.IsChecked == true,
         // A copy: settings/profiles must not alias the live field the row handlers mutate.
         ShaderExcluded = _shaderExcluded is { Count: > 0 } ? [.. _shaderExcluded] : null,
+        TextureExcluded = _texExcluded is { Count: > 0 } ? [.. _texExcluded] : null,
         MeshLod = MeshLodCheck.IsChecked == true,
         MeshDecimate = MeshDecimateCheck.IsChecked == true,
         DecimateStrength = (int)DecimateSlider.Value
@@ -1550,6 +1579,335 @@ public partial class MainWindow : Window
         await ScanShaderWhitelistAsync();
     }
 
+    // ------------------------------------------------------------------
+    // 贴图白名单(两级:用途桶→目录组;默认全勾;折叠;取消 = 这张图两模式都完全不碰)
+    // ------------------------------------------------------------------
+
+    private void UpdateTextureWhitelistVisibility()
+    {
+        var show = CompressionPanel.IsVisible &&
+                   CompressTexCheck.IsEnabled && CompressTexCheck.IsChecked == true;
+        TextureWhitelistBox.IsVisible = show;
+        if (!show)
+            TextureWhitelistBox.IsExpanded = false;
+        UpdateTextureWhitelistUi();
+        if (!show || _loading)
+            return;
+        var down = TexDownscaleCheck.IsChecked == true;
+        // Mode switch swaps the accepted set (smooth alpha joins under downscale), so show the cache
+        // for the active mode; scan on first view of a mode we haven't computed yet.
+        if (_texEntriesByMode.TryGetValue(down, out var cached))
+        {
+            if (_texCurrentEntries == null || down != _texCurrentDownscale)
+                SeedTextureRows(cached, down);
+            return;
+        }
+        EnsureTextureScan();
+    }
+
+    private void EnsureTextureScan()
+    {
+        if (!TextureWhitelistBox.IsVisible || _texScanning)
+            return;
+        if (_game == null || _texEntriesByMode.ContainsKey(TexDownscaleCheck.IsChecked == true))
+            return;
+        _ = ScanTextureWhitelistAsync();
+    }
+
+    private async Task ScanTextureWhitelistAsync()
+    {
+        if (_texScanning || _game == null)
+            return;
+        _texScanning = true;
+        _texScanError = null;
+        UpdateTextureWhitelistUi();
+        try
+        {
+            var game = _game;
+            var ignore = IgnoreList.FromLines((IgnoreBox.Text ?? "").Split('\n'));
+            var down = TexDownscaleCheck.IsChecked == true;
+            var entries = await Task.Run(() => _service.ListCompressibleTextures(game, ignore, down));
+            _texEntriesByMode[down] = entries;
+            SeedTextureRows(entries, down);
+            AppendLog($"贴图白名单:本机 {entries.Count} 张可压缩{(down ? "(降分辨率)" : "(同分辨率)")} / {entries.Count} textures compressible ({(down ? "downscale" : "same-res")})");
+        }
+        catch (Exception ex)
+        {
+            _texScanError = ex.Message;
+            LogFailure("贴图白名单扫描", ex);
+        }
+        finally
+        {
+            _texScanning = false;
+            UpdateTextureWhitelistUi();
+        }
+    }
+
+    /// <summary>Seam for the headless GUI test and gui-shot (and the mode-cache reseed): feed entries
+    /// without opening an index. Selection comes from _texExcluded, so a profile/old-save exclusion
+    /// applies before any scan too.</summary>
+    private void SeedTextureRows(IReadOnlyList<CompressionPlanner.TextureWhitelistEntry> entries, bool downscale)
+    {
+        _texCurrentEntries = [.. entries];
+        _texCurrentDownscale = downscale;
+        _texScanError = null;
+        var excluded = new HashSet<string>(_texExcluded ?? [], StringComparer.OrdinalIgnoreCase);
+        _texSelected.Clear();
+        foreach (var e in entries)
+            _texSelected[e.Path] = !excluded.Contains(e.Path);   // 默认全勾
+        RebuildTextureNodes();
+        CommitTextureWhitelist();
+    }
+
+    private sealed class TexGroupAcc
+    {
+        public string Display = "";
+        public string Sub = "";
+        public bool Match;
+        public readonly List<CompressionPlanner.TextureWhitelistEntry> Rows = [];
+    }
+
+    private void RebuildTextureNodes()
+    {
+        var query = (TextureWhiteSearchBox?.Text ?? "").Trim().ToLowerInvariant();
+        _texBuckets.Clear();
+        if (_texCurrentEntries == null)
+            return;
+        var searching = query.Length > 0;
+
+        // 累加器:桶 key → (中文桶名, 组 key → 组累加)。
+        var bucketLabel = new Dictionary<string, string>(StringComparer.Ordinal);
+        var byBucket = new Dictionary<string, Dictionary<string, TexGroupAcc>>(StringComparer.Ordinal);
+        foreach (var entry in _texCurrentEntries)
+        {
+            if (!TextureTaxonomy.TryClassify(entry.Path, out var bk, out var bz, out var grp))
+                continue;
+            bucketLabel[bk] = bz;
+            if (!byBucket.TryGetValue(bk, out var gs)) gs = byBucket[bk] = [];
+            if (!gs.TryGetValue(grp.Key, out var g))
+            {
+                var official = TextureTaxonomy.OfficialName(grp.Key);
+                g = new TexGroupAcc { Display = official ?? grp.RawLeaf, Sub = official != null ? grp.RawLeaf : "" };
+                gs[grp.Key] = g;
+            }
+            g.Rows.Add(entry);
+            if (!g.Match && (!searching || entry.Path.ToLowerInvariant().Contains(query) ||
+                             (TextureTaxonomy.OfficialName(grp.Key)?.ToLowerInvariant().Contains(query) ?? false)))
+                g.Match = true;
+        }
+
+        foreach (var (bk, gs) in byBucket)
+        {
+            var shown = new List<(string Key, TexGroupAcc G)>();
+            var tail = new List<(string Key, TexGroupAcc G)>();
+            foreach (var kv in gs)
+            {
+                if (!kv.Value.Match) continue;
+                // 搜索时长尾不合并(命中行不该藏进「小目录」);平时按阈值合并,防数百小组淹没列表。
+                if (searching || kv.Value.Rows.Count >= TexSmallGroupFloor) shown.Add((kv.Key, kv.Value));
+                else tail.Add((kv.Key, kv.Value));
+            }
+            // 只有凑够 2 个小组才值得合并成「其他小目录」;单个小组保留真名(否则根目录那种只有一组的
+            // 桶会被自己的名字盖掉,也丢了可搜索性)。
+            if (tail.Count >= 2)
+            {
+                var merged = new TexGroupAcc { Display = "其他小目录", Sub = $"{tail.Count} 个目录" };
+                foreach (var t in tail.OrderBy(x => x.Key, StringComparer.Ordinal)) merged.Rows.AddRange(t.G.Rows);
+                shown.Add(("__tail__", merged));
+            }
+            else
+                shown.AddRange(tail);
+            if (shown.Count == 0) continue;
+
+            var bucketNode = new TextureBucketNode
+            {
+                Key = bk,
+                Label = bucketLabel[bk],
+                FileCount = shown.Sum(x => x.G.Rows.Count),
+                IsExpanded = searching || _texBucketsExpanded.Contains(bk)
+            };
+            bucketNode.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(TextureBucketNode.IsExpanded))
+                    TrackExpand(_texBucketsExpanded, bucketNode.Key, bucketNode.IsExpanded);
+            };
+            foreach (var g in shown.OrderByDescending(x => x.G.Rows.Count))
+            {
+                var gkey = $"{bk}/{g.Key}";
+                var groupNode = new TextureGroupNode
+                {
+                    Key = g.Key,
+                    Display = g.G.Display,
+                    Sublabel = g.G.Sub,
+                    IsExpanded = searching || _texGroupsExpanded.Contains(gkey)
+                };
+                groupNode.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(TextureGroupNode.IsExpanded))
+                        TrackExpand(_texGroupsExpanded, gkey, groupNode.IsExpanded);
+                };
+                foreach (var row in g.G.Rows)
+                {
+                    var rn = new TextureWhiteRow
+                    {
+                        Path = row.Path, OriginalBytes = row.OriginalBytes, CompressedBytes = row.CompressedBytes,
+                        IsSelected = _texSelected.TryGetValue(row.Path, out var sel) ? sel : true
+                    };
+                    rn.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName == nameof(TextureWhiteRow.IsSelected))
+                        {
+                            _texSelected[rn.Path] = rn.IsSelected;
+                            if (!_texBulk) CommitTextureWhitelist();
+                        }
+                    };
+                    groupNode.Rows.Add(rn);
+                }
+                groupNode.UpdateSelectionState();
+                bucketNode.Groups.Add(groupNode);
+            }
+            bucketNode.UpdateSelectionState();
+            _texBuckets.Add(bucketNode);
+        }
+        // 桶按文件数从多到少,技能与战斗一般最大;根目录散图放最后。
+        var ordered = _texBuckets.OrderByDescending(b => b.Key == "root" ? -1 : b.FileCount).ToList();
+        _texBuckets.Clear();
+        foreach (var b in ordered) _texBuckets.Add(b);
+    }
+
+    private static void TrackExpand(HashSet<string> set, string key, bool expanded)
+    {
+        if (expanded) set.Add(key); else set.Remove(key);
+    }
+
+    /// <summary>Recompute _texExcluded from the live selection map. Kept separate from rebuild so
+    /// ticking never re-creates the node tree (that would fight the user's open buckets). A path is
+    /// excluded when its _texSelected is false, plus carried-over exclusions not in this scan.</summary>
+    private void CommitTextureWhitelist()
+    {
+        if (_texCurrentEntries != null)
+        {
+            var next = _texCurrentEntries.Where(e => _texSelected.TryGetValue(e.Path, out var s) && !s)
+                .Select(e => e.Path).ToList();
+            if (_texExcluded != null)
+            {
+                var listed = new HashSet<string>(_texCurrentEntries.Select(e => e.Path), StringComparer.OrdinalIgnoreCase);
+                next.AddRange(_texExcluded.Where(p => !listed.Contains(p)));
+            }
+            _texExcluded = next.Count > 0 ? next : null;
+        }
+        // 勾选不重建节点树(会弹回用户展开的组),但要把各级三态刷新到位。
+        foreach (var bucket in _texBuckets)
+        {
+            foreach (var group in bucket.Groups)
+                group.UpdateSelectionState();
+            bucket.UpdateSelectionState();
+        }
+        UpdateTextureWhitelistUi();
+        if (_loading)
+            return;
+        _materialConfirmed = false;
+        MaterialConfirmPanel.IsVisible = false;
+        SaveSettings();
+    }
+
+    private void UpdateTextureWhitelistUi()
+    {
+        var total = _texCurrentEntries?.Count ?? 0;
+        var ticked = _texSelected.Values.Count(v => v);
+        var excludedCount = _texExcluded?.Count ?? 0;
+        var stale = Math.Max(0, excludedCount - (total - ticked));
+        TextureWhitelistSummary.Text = _texScanning
+            ? "扫描中… / scanning…"
+            : _texScanError != null
+                ? "扫描失败 / scan failed"
+                : total > 0
+                    ? $"已勾 {ticked}/{total} / {ticked}/{total} ticked" +
+                      (stale > 0 ? $",另保留旧剔除 {stale} / {stale} carried" : "")
+                    : excludedCount > 0
+                        ? $"未扫描 · 已剔除 {excludedCount} / not scanned, {excludedCount} excluded"
+                        : "展开前自动扫描本机 / scans on tick";
+        TextureWhitelistStatus.Text = _texScanning
+            ? "读取 art/particles 的 BC7 贴图… / reading particle textures…"
+            : _texScanError != null
+                ? $"扫描失败:{_texScanError} / scan failed"
+                : total == 0 && _texCurrentEntries != null
+                    ? "本机没有可压缩的 .dds / nothing compressible on this client"
+                    : "";
+    }
+
+    private void InvalidateTextureWhitelistScan()
+    {
+        _texEntriesByMode.Clear();
+        _texCurrentEntries = null;
+        _texScanError = null;
+        _texBuckets.Clear();
+        _texBucketsExpanded.Clear();
+        _texGroupsExpanded.Clear();
+        UpdateTextureWhitelistUi();
+        EnsureTextureScan();
+    }
+
+    private void OnTextureWhiteSearchChanged(object? sender, Avalonia.Controls.TextChangedEventArgs e)
+        => RebuildTextureNodes();
+
+    private void OnTextureBucketClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { DataContext: TextureBucketNode bucket } check)
+        {
+            _texBulk = true;
+            bucket.SetSelection(check.IsChecked == true);
+            _texBulk = false;
+            CommitTextureWhitelist();
+        }
+    }
+
+    private void OnTextureGroupClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { DataContext: TextureGroupNode group } check)
+        {
+            _texBulk = true;
+            group.SetSelection(check.IsChecked == true);
+            _texBulk = false;
+            CommitTextureWhitelist();
+        }
+    }
+
+    private void OnTextureWhiteTickAll(object? sender, RoutedEventArgs e)
+    {
+        _texBulk = true;
+        foreach (var key in _texSelected.Keys.ToList())
+            _texSelected[key] = true;
+        foreach (var b in _texBuckets) foreach (var g in b.Groups) foreach (var r in g.Rows) r.IsSelected = true;
+        _texBulk = false;
+        _texExcluded = null;   // 全部勾回 = 连旧存档里表外剔除一起清掉
+        CommitTextureWhitelist();
+    }
+
+    private void OnTextureWhiteUntickAll(object? sender, RoutedEventArgs e)
+    {
+        if (_texCurrentEntries == null)
+            return;
+        _texBulk = true;
+        foreach (var key in _texSelected.Keys.ToList())
+            _texSelected[key] = false;
+        foreach (var b in _texBuckets) foreach (var g in b.Groups) foreach (var r in g.Rows) r.IsSelected = false;
+        _texBulk = false;
+        CommitTextureWhitelist();
+    }
+
+    private async void OnTextureWhiteRescan(object? sender, RoutedEventArgs e)
+    {
+        var down = TexDownscaleCheck.IsChecked == true;
+        _texEntriesByMode.Remove(down);
+        _texCurrentEntries = null;
+        _texBuckets.Clear();
+        _texBucketsExpanded.Clear();
+        _texGroupsExpanded.Clear();
+        UpdateTextureWhitelistUi();
+        await ScanTextureWhitelistAsync();
+    }
+
     private void UpdateCompressionUi()
     {
         // The compression toggles only appear when the chosen write strategy actually compresses.
@@ -1570,6 +1928,7 @@ public partial class MainWindow : Window
         DecimateValueText.Text = ((int)DecimateSlider.Value).ToString();
         // last, so the whitelist sees the panel/tier state just settled above
         UpdateShaderWhitelistVisibility();
+        UpdateTextureWhitelistVisibility();
     }
 
     /// <summary>
@@ -1796,6 +2155,144 @@ public sealed class ShaderWhiteGroupRow : INotifyPropertyChanged
     {
         var selected = Rows.Count(r => r.IsSelected);
         IsSelected = selected == 0 ? false : selected == Rows.Count ? true : null;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+// ---- 贴图白名单:两级(用途桶 → 目录组 → 文件)。见 PsRules.TextureTaxonomy。----
+
+/// <summary>One texture file. Name is always the verbatim disk filename (no per-file 繁體 names exist
+/// for art textures — the client's tables don't cover them), so unlike the shader row there is no
+/// name table lookup; the 繁體 lives on the group header where the glossary can back it.</summary>
+public sealed class TextureWhiteRow : INotifyPropertyChanged
+{
+    private bool _selected = true;
+
+    public string Path { get; init; } = "";
+    public long OriginalBytes { get; init; }
+    public long CompressedBytes { get; init; }
+
+    public string Name => System.IO.Path.GetFileName(Path);
+    public string SizeText => $"{Sizes.FormatBytes(OriginalBytes)} → {Sizes.FormatBytes(CompressedBytes)}";
+    public string SearchText => Path.ToLowerInvariant();
+
+    public bool IsSelected
+    {
+        get => _selected;
+        set
+        {
+            if (_selected == value)
+                return;
+            _selected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+/// <summary>Level-2 group = a directory (first two path segments). Header shows the 繁體 name when
+/// the glossary fully covers the leaf, else the raw directory name; the tooltip notes provenance.</summary>
+public sealed class TextureGroupNode : INotifyPropertyChanged
+{
+    private bool? _isSelected;
+    private bool _expanded;
+
+    public string Key { get; init; } = "";
+    public string Display { get; init; } = "";
+    public string Sublabel { get; init; } = "";
+    public bool HasSublabel => Sublabel.Length > 0;
+    public ObservableCollection<TextureWhiteRow> Rows { get; } = [];
+
+    public bool IsExpanded
+    {
+        get => _expanded;
+        set
+        {
+            if (_expanded == value)
+                return;
+            _expanded = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
+        }
+    }
+
+    public bool? IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+                return;
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public void SetSelection(bool selected)
+    {
+        foreach (var row in Rows)
+            row.IsSelected = selected;
+        UpdateSelectionState();
+    }
+
+    public void UpdateSelectionState()
+    {
+        var n = Rows.Count(r => r.IsSelected);
+        IsSelected = n == 0 ? false : n == Rows.Count ? true : null;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+/// <summary>Level-1 bucket = purpose (技能/环境/大师/联盟/共享库/根目录). Its checkbox is a
+/// three-state master over every group under it.</summary>
+public sealed class TextureBucketNode : INotifyPropertyChanged
+{
+    private bool? _isSelected;
+    private bool _expanded;
+
+    public string Key { get; init; } = "";
+    public string Label { get; init; } = "";
+    public int FileCount { get; init; }
+    public ObservableCollection<TextureGroupNode> Groups { get; } = [];
+
+    public bool IsExpanded
+    {
+        get => _expanded;
+        set
+        {
+            if (_expanded == value)
+                return;
+            _expanded = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
+        }
+    }
+
+    public bool? IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+                return;
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public void SetSelection(bool selected)
+    {
+        foreach (var group in Groups)
+            group.SetSelection(selected);
+        UpdateSelectionState();
+    }
+
+    public void UpdateSelectionState()
+    {
+        var rows = Groups.Sum(g => g.Rows.Count);
+        var on = Groups.Sum(g => g.Rows.Count(r => r.IsSelected));
+        IsSelected = rows == 0 ? false : on == 0 ? false : on == rows ? true : null;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

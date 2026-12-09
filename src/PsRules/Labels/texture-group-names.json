@@ -1,0 +1,6402 @@
+{
+ "generatedFrom": "scripts/texture-group-names.py + terms from scripts/mine-zh-names.py",
+ "note": "组键=art/particles/ 下前两段路径;zh 空=词表无覆盖,运行时显示 raw",
+ "labels": {
+  "(root)": {
+   "zh": "根目录散图",
+   "src": "新译",
+   "files": 94,
+   "raw": "(root)"
+  },
+  "abyss_comet/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "tex"
+  },
+  "abyssal_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "abyssal_cry"
+  },
+  "abyssal_eye_of_winter": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "abyssal_eye_of_winter"
+  },
+  "ambush/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "textures"
+  },
+  "animate_armour": {
+   "zh": "animate 護甲",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "animate_armour"
+  },
+  "animate_weapon/spawn": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "spawn"
+  },
+  "animate_weapon/weapon_trail": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "weapon_trail"
+  },
+  "arc": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "arc"
+  },
+  "arc_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "arc_02"
+  },
+  "arc_03": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "arc_03"
+  },
+  "arc_purple": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "arc_purple"
+  },
+  "arc_purple/surge": {
+   "zh": "元素波動",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "surge"
+  },
+  "arctic_breath_02/aura": {
+   "zh": "光環",
+   "src": "自译(词表)",
+   "files": 7,
+   "raw": "aura"
+  },
+  "arctic_breath_02/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 21,
+   "raw": "projectile"
+  },
+  "ascendancy/warden_tinctures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "warden_tinctures"
+  },
+  "ascendancy_classes/berserker": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "berserker"
+  },
+  "ascendancy_classes/chieftain": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "chieftain"
+  },
+  "ascendancy_classes/chronomancer": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "chronomancer"
+  },
+  "ascendancy_classes/elementalist": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "elementalist"
+  },
+  "ascendancy_classes/guardian": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "guardian"
+  },
+  "ascendancy_classes/inquisitor": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "inquisitor"
+  },
+  "ascendancy_classes/martialartist": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "martialartist"
+  },
+  "ascendancy_classes/necromancer": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "necromancer"
+  },
+  "ascendancy_classes/smith_of_kitava": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "smith_of_kitava"
+  },
+  "ascendancy_classes/tactician": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "tactician"
+  },
+  "ascendancy_classes/witchhunter": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "witchhunter"
+  },
+  "assassin_pestilentstrike/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "textures"
+  },
+  "assassin_shadowthiefslash/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "textures"
+  },
+  "assassin_spiritshroud/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "textures"
+  },
+  "assassin_viperstrike/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "textures"
+  },
+  "auras/delve_league": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "delve_league"
+  },
+  "banner": {
+   "zh": "鬥旗",
+   "src": "自译(词表)",
+   "files": 9,
+   "raw": "banner"
+  },
+  "banner/armour_evasion": {
+   "zh": "護甲閃避",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "armour_evasion"
+  },
+  "barrage": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "barrage"
+  },
+  "barrage_02/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "fx"
+  },
+  "barrage_02/wand_fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "wand_fx"
+  },
+  "barrage_mine": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "barrage_mine"
+  },
+  "base_arrow_attack": {
+   "zh": "base arrow 攻擊",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "base_arrow_attack"
+  },
+  "base_arrow_attack/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "fx"
+  },
+  "base_arrow_surges": {
+   "zh": "base arrow 元素波動",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "base_arrow_surges"
+  },
+  "base_arrow_surges/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 7,
+   "raw": "fire"
+  },
+  "base_arrow_surges/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "lightning"
+  },
+  "base_arrow_surges/physical": {
+   "zh": "物理",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "physical"
+  },
+  "base_arrow_surges/physical_blood": {
+   "zh": "物理 blood",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "physical_blood"
+  },
+  "base_arrow_surges/poison": {
+   "zh": "中毒",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "poison"
+  },
+  "base_wand_attack": {
+   "zh": "base wand 攻擊",
+   "src": "自译·含未译词元",
+   "files": 12,
+   "raw": "base_wand_attack"
+  },
+  "base_wand_attack/phys": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "phys"
+  },
+  "black_hole": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "black_hole"
+  },
+  "blade_flurry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "blade_flurry"
+  },
+  "bladeburst": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "bladeburst"
+  },
+  "bladeburst/bladefall": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "bladefall"
+  },
+  "bladeburst/ninjashotgun": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "ninjashotgun"
+  },
+  "blast_rain": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "blast_rain"
+  },
+  "blast_rain/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "shockwave"
+  },
+  "blast_rain_black": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "blast_rain_black"
+  },
+  "blast_rain_black/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "shockwave"
+  },
+  "blastrain_blood": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "blastrain_blood"
+  },
+  "blastrain_frozen": {
+   "zh": "blastrain 冰凍",
+   "src": "自译·含未译词元",
+   "files": 16,
+   "raw": "blastrain_frozen"
+  },
+  "blight/caster_hand": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "caster_hand"
+  },
+  "blight/channelling": {
+   "zh": "引導",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "channelling"
+  },
+  "blight/cone": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "cone"
+  },
+  "blight/horrify": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "horrify"
+  },
+  "blink_strike": {
+   "zh": "blink 打擊",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "blink_strike"
+  },
+  "blood_arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "blood_arrow"
+  },
+  "blood_frenzy": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "blood_frenzy"
+  },
+  "blood_offering": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "blood_offering"
+  },
+  "blood_sand_armour/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "fx"
+  },
+  "blood_sand_stance/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "fx"
+  },
+  "blood_sand_storm/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "fx"
+  },
+  "blood_scythe/aoe_cone_swipe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "aoe_cone_swipe"
+  },
+  "blood_scythe/scythe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "scythe"
+  },
+  "blood_splats": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "blood_splats"
+  },
+  "blood_splats/blood_2": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 38,
+   "raw": "blood_2"
+  },
+  "blood_splats/hit_splats": {
+   "zh": "擊中 splats",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "hit_splats"
+  },
+  "blood_tendrils/beam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "beam"
+  },
+  "bloodspears": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "bloodspears"
+  },
+  "bloodspears/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "fx"
+  },
+  "bloodspears/hit_impact": {
+   "zh": "擊中 impact",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "hit_impact"
+  },
+  "bone_golem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "bone_golem"
+  },
+  "bone_golem/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "fx"
+  },
+  "bone_lance": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "bone_lance"
+  },
+  "bone_lance/black": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "black"
+  },
+  "bow_toxic_pustule/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "tex"
+  },
+  "buff/resonatingshrine": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "resonatingshrine"
+  },
+  "bugs": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "bugs"
+  },
+  "cargohold/characters": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "characters"
+  },
+  "cargohold/splash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "splash"
+  },
+  "cargohold_bg": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "cargohold_bg"
+  },
+  "catarinamasterraisecorpse": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "catarinamasterraisecorpse"
+  },
+  "catarinastaff": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "catarinastaff"
+  },
+  "caustic_arrow/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "impact"
+  },
+  "caustic_arrow/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "projectile"
+  },
+  "caustic_arrow_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "caustic_arrow_02"
+  },
+  "chain_strike": {
+   "zh": "連鎖打擊",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "chain_strike"
+  },
+  "chain_strike/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "fx"
+  },
+  "chaining_physical_projectile": {
+   "zh": "chaining 物理投射物",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "chaining_physical_projectile"
+  },
+  "chaos_dmg": {
+   "zh": "混沌 dmg",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "chaos_dmg"
+  },
+  "chaos_explode": {
+   "zh": "混沌 explode",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "chaos_explode"
+  },
+  "chaos_ritualofpower/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "tex"
+  },
+  "chaosstorm": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 17,
+   "raw": "chaosstorm"
+  },
+  "charged_attack/charge_up": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "charge_up"
+  },
+  "charged_attack/maxed_out": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "maxed_out"
+  },
+  "charged_attack/pulse": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "pulse"
+  },
+  "charged_attack/release": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "release"
+  },
+  "charged_attack/release_max": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "release_max"
+  },
+  "charged_attack/spirit_slash": {
+   "zh": "精魂 slash",
+   "src": "自译·含未译词元",
+   "files": 13,
+   "raw": "spirit_slash"
+  },
+  "charged_attack/surge": {
+   "zh": "元素波動",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "surge"
+  },
+  "charged_blast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "charged_blast"
+  },
+  "charged_blast/explode": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 17,
+   "raw": "explode"
+  },
+  "charged_blast/idle": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "idle"
+  },
+  "charged_dash/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "aoe"
+  },
+  "charged_dash/channelling": {
+   "zh": "引導",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "channelling"
+  },
+  "charged_dash/charge_end": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "charge_end"
+  },
+  "charged_dash/shadow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 19,
+   "raw": "shadow"
+  },
+  "charged_dash/shadow_weapon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "shadow_weapon"
+  },
+  "chests/breach_hand": {
+   "zh": "裂痕 hand",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "breach_hand"
+  },
+  "chests/dye_pots": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "dye_pots"
+  },
+  "chests/epic_chests": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "epic_chests"
+  },
+  "chests/league_heist": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "league_heist"
+  },
+  "cinematic/gallows": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "gallows"
+  },
+  "circle_of_power": {
+   "zh": "circle of 強度",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "circle_of_power"
+  },
+  "cleave_02/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "fx"
+  },
+  "cleave_new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "cleave_new"
+  },
+  "cluster_burst": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "cluster_burst"
+  },
+  "cobra_lash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "cobra_lash"
+  },
+  "cobra_lash/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "fx"
+  },
+  "cold_comet/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "tex"
+  },
+  "cold_dash": {
+   "zh": "冰冷 dash",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "cold_dash"
+  },
+  "cold_snap": {
+   "zh": "冰冷 snap",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "cold_snap"
+  },
+  "cold_snap_02/cold_snap": {
+   "zh": "冰冷 snap",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "cold_snap"
+  },
+  "cold_snap_02/grd_fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "grd_fx"
+  },
+  "cold_snap_mini": {
+   "zh": "冰冷 snap mini",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "cold_snap_mini"
+  },
+  "conditions/black_flame": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "black_flame"
+  },
+  "conditions/chaos": {
+   "zh": "混沌",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "chaos"
+  },
+  "conditions/cold": {
+   "zh": "冰冷",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "cold"
+  },
+  "conditions/corrupted_beast": {
+   "zh": "汙染物品 beast",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "corrupted_beast"
+  },
+  "conditions/divine_shocked": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "divine_shocked"
+  },
+  "conditions/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "fire"
+  },
+  "conditions/ghost_burning": {
+   "zh": "ghost 燃燒",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "ghost_burning"
+  },
+  "conditions/ghost_chaos": {
+   "zh": "ghost 混沌",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "ghost_chaos"
+  },
+  "conditions/hinder": {
+   "zh": "阻礙",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "hinder"
+  },
+  "conditions/ignited_blue": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "ignited_blue"
+  },
+  "conditions/ignited_kitava": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "ignited_kitava"
+  },
+  "conditions/ignited_sin": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "ignited_sin"
+  },
+  "conditions/malachai_cloud_fire": {
+   "zh": "malachai cloud 火焰",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "malachai_cloud_fire"
+  },
+  "conditions/minionunique": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "minionunique"
+  },
+  "conditions/parasite": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "parasite"
+  },
+  "conditions/petrified": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "petrified"
+  },
+  "conditions/poison": {
+   "zh": "中毒",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "poison"
+  },
+  "conditions/quicksand": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "quicksand"
+  },
+  "conditions/red_shocked": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "red_shocked"
+  },
+  "conditions/shocked": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "shocked"
+  },
+  "conditions/white_fire": {
+   "zh": "white 火焰",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "white_fire"
+  },
+  "conduit_sigil/beam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "beam"
+  },
+  "conduit_sigil/cold": {
+   "zh": "冰冷",
+   "src": "自译(词表)",
+   "files": 11,
+   "raw": "cold"
+  },
+  "conduit_sigil/explosion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "explosion"
+  },
+  "conduit_sigil/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 24,
+   "raw": "fire"
+  },
+  "conduit_sigil/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 21,
+   "raw": "lightning"
+  },
+  "conduit_sigil/nova_spread": {
+   "zh": "新星 spread",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "nova_spread"
+  },
+  "conduit_sigil/phys_lightning": {
+   "zh": "phys 閃電",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "phys_lightning"
+  },
+  "conduit_sigil/redlightning": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 23,
+   "raw": "redlightning"
+  },
+  "conduit_sigil/supercharge": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "supercharge"
+  },
+  "conduit_sigil/trigger": {
+   "zh": "觸發",
+   "src": "自译(词表)",
+   "files": 9,
+   "raw": "trigger"
+  },
+  "connstrictor_dash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "connstrictor_dash"
+  },
+  "contagion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "contagion"
+  },
+  "contagion/buff": {
+   "zh": "增益效果",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "buff"
+  },
+  "conv_strike": {
+   "zh": "conv 打擊",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "conv_strike"
+  },
+  "convergence": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "convergence"
+  },
+  "convocation": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "convocation"
+  },
+  "corpse_eruption": {
+   "zh": "屍體 eruption",
+   "src": "自译·含未译词元",
+   "files": 14,
+   "raw": "corpse_eruption"
+  },
+  "corpse_eruption/explo": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "explo"
+  },
+  "corpse_eruption/impact_new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "impact_new"
+  },
+  "corpse_eruption/particles": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "particles"
+  },
+  "corpse_eruption/trail": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "trail"
+  },
+  "corpse_expl": {
+   "zh": "屍體 expl",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "corpse_expl"
+  },
+  "corpse_teleport": {
+   "zh": "屍體 teleport",
+   "src": "自译·含未译词元",
+   "files": 14,
+   "raw": "corpse_teleport"
+  },
+  "corpse_teleport/particles": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "particles"
+  },
+  "corrosive_shroud/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "fx"
+  },
+  "corrupted_blood_stream/blood_surge": {
+   "zh": "blood 元素波動",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "blood_surge"
+  },
+  "corrupted_blood_stream/charges": {
+   "zh": "暴擊球",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "charges"
+  },
+  "counter_gem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "counter_gem"
+  },
+  "counter_gem/circle": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "circle"
+  },
+  "counter_gem/single": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "single"
+  },
+  "counter_gem/unarmed": {
+   "zh": "空手",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "unarmed"
+  },
+  "critical_strike": {
+   "zh": "暴擊打擊",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "critical_strike"
+  },
+  "crossbow/arrow_base": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "arrow_base"
+  },
+  "crossbow/grd_effect": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "grd_effect"
+  },
+  "crossbow_armourpiercing/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "textures"
+  },
+  "crystal_textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 28,
+   "raw": "crystal_textures"
+  },
+  "crystal_textures/thickness": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "thickness"
+  },
+  "curse_aura/assassins_mark": {
+   "zh": "assassins 印記",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "assassins_mark"
+  },
+  "curse_aura/chaos_curse": {
+   "zh": "混沌詛咒",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "chaos_curse"
+  },
+  "curse_aura/poachers_mark": {
+   "zh": "poachers 印記",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "poachers_mark"
+  },
+  "curse_aura/projectile_weakness": {
+   "zh": "投射物 weakness",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "projectile_weakness"
+  },
+  "curse_aura/punishment": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "punishment"
+  },
+  "curse_aura/temporal_chains": {
+   "zh": "temporal 連鎖",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "temporal_chains"
+  },
+  "curse_aura/warlords_mark": {
+   "zh": "warlords 印記",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "warlords_mark"
+  },
+  "curses/blinded": {
+   "zh": "致盲",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "blinded"
+  },
+  "curses/chaos_curse": {
+   "zh": "混沌詛咒",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "chaos_curse"
+  },
+  "curses/ele_weaknesses": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "ele_weaknesses"
+  },
+  "curses/elemental_equilibrium": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "elemental_equilibrium"
+  },
+  "curses/enfeeble": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "enfeeble"
+  },
+  "curses/projectile_weakness": {
+   "zh": "投射物 weakness",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "projectile_weakness"
+  },
+  "curses/punishment": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "punishment"
+  },
+  "curses/reduce_armour": {
+   "zh": "reduce 護甲",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "reduce_armour"
+  },
+  "curses/reduce_resistances": {
+   "zh": "reduce 抗性",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "reduce_resistances"
+  },
+  "curses/silenced": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "silenced"
+  },
+  "curses/stun": {
+   "zh": "暈眩",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "stun"
+  },
+  "curses/temporal_chains": {
+   "zh": "temporal 連鎖",
+   "src": "自译·含未译词元",
+   "files": 13,
+   "raw": "temporal_chains"
+  },
+  "curses/tormented": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 21,
+   "raw": "tormented"
+  },
+  "curses_02/area": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 98,
+   "raw": "area"
+  },
+  "curses_02/marks": {
+   "zh": "印記",
+   "src": "自译(词表)",
+   "files": 20,
+   "raw": "marks"
+  },
+  "curses_02/orbs": {
+   "zh": "球體",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "orbs"
+  },
+  "cyclone/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "fx"
+  },
+  "dancing_daggers": {
+   "zh": "dancing 匕首",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "dancing_daggers"
+  },
+  "dancing_daggers/dagger": {
+   "zh": "匕首",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "dagger"
+  },
+  "dancing_daggers/surge": {
+   "zh": "元素波動",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "surge"
+  },
+  "dark_ritual/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "aoe"
+  },
+  "darkwoodcarriongolem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 18,
+   "raw": "darkwoodcarriongolem"
+  },
+  "deathwish": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "deathwish"
+  },
+  "debuff/malediction": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "malediction"
+  },
+  "debuff_fx/materials": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "materials"
+  },
+  "debuff_fx/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "textures"
+  },
+  "default_attack/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "fx"
+  },
+  "detonate_dead_v2": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 17,
+   "raw": "detonate_dead_v2"
+  },
+  "detonate_dead_v2/blast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "blast"
+  },
+  "detonate_dead_v2/signaling": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "signaling"
+  },
+  "detonate_dead_v2/vaal_marker": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "vaal_marker"
+  },
+  "discharge_002/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "fire"
+  },
+  "discharge_03": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "discharge_03"
+  },
+  "disintegrate": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "disintegrate"
+  },
+  "distortion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 71,
+   "raw": "distortion"
+  },
+  "distortion/256x256": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "256x256"
+  },
+  "divine_tempest/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 30,
+   "raw": "fx"
+  },
+  "doodads/beach": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "beach"
+  },
+  "doodads/church": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "church"
+  },
+  "doodads/forest": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "forest"
+  },
+  "doodads/hideoutdoodads": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 18,
+   "raw": "hideoutdoodads"
+  },
+  "doom_blast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "doom_blast"
+  },
+  "double_slash/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "shockwave"
+  },
+  "double_slash/slash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "slash"
+  },
+  "double_strike_02": {
+   "zh": "double 打擊02",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "double_strike_02"
+  },
+  "double_strike_vaal": {
+   "zh": "double 打擊 vaal",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "double_strike_vaal"
+  },
+  "doubleslash_gore/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "shockwave"
+  },
+  "doubleslash_gore/slash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "slash"
+  },
+  "druid_vines/vine_attacker": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "vine_attacker"
+  },
+  "druid_volcano/materials": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "materials"
+  },
+  "druid_wolfcompanion/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "textures"
+  },
+  "dualstrike_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "dualstrike_02"
+  },
+  "duel_strike": {
+   "zh": "duel 打擊",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "duel_strike"
+  },
+  "dust": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "dust"
+  },
+  "dust/graveyard": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "graveyard"
+  },
+  "electrical_repulse": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "electrical_repulse"
+  },
+  "electrical_surge": {
+   "zh": "electrical 元素波動",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "electrical_surge"
+  },
+  "elemental_damages/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "fire"
+  },
+  "elemental_damages/red_lightning": {
+   "zh": "red 閃電",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "red_lightning"
+  },
+  "elemental_hit_new/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 24,
+   "raw": "fire"
+  },
+  "elemental_hit_new/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 27,
+   "raw": "ice"
+  },
+  "elemental_hit_new/light": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 28,
+   "raw": "light"
+  },
+  "elemental_strike/cast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "cast"
+  },
+  "elemental_strike/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "ice"
+  },
+  "elemental_strike/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "lightning"
+  },
+  "ember": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "ember"
+  },
+  "emp_mine": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "emp_mine"
+  },
+  "enchantment_skills/arrows": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 18,
+   "raw": "arrows"
+  },
+  "enchantment_skills/clonefade": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "clonefade"
+  },
+  "enchantment_skills/fire_nova": {
+   "zh": "火焰新星",
+   "src": "自译(词表)",
+   "files": 10,
+   "raw": "fire_nova"
+  },
+  "enchantment_skills/holy_nova": {
+   "zh": "holy 新星",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "holy_nova"
+  },
+  "enchantment_skills/ice_projectile_nova": {
+   "zh": "ice 投射物新星",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "ice_projectile_nova"
+  },
+  "enchantment_skills/icy_raging_spirit": {
+   "zh": "icy raging 精魂",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "icy_raging_spirit"
+  },
+  "enchantment_skills/meteor": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 24,
+   "raw": "meteor"
+  },
+  "enchantment_skills/thunderbolt": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "thunderbolt"
+  },
+  "enchantment_skills/triggered_cleave": {
+   "zh": "觸發 cleave",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "triggered_cleave"
+  },
+  "enchantment_skills/wand_projectiles": {
+   "zh": "wand 投射物",
+   "src": "自译·含未译词元",
+   "files": 16,
+   "raw": "wand_projectiles"
+  },
+  "enchantment_skills/water_vortex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "water_vortex"
+  },
+  "enchantment_skills/weapon_throw": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "weapon_throw"
+  },
+  "enduranceslam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "enduranceslam"
+  },
+  "enduranceslam_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "enduranceslam_02"
+  },
+  "enduranceslam_02/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "impact"
+  },
+  "enduring_cry/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "new"
+  },
+  "ensnaring_shot": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "ensnaring_shot"
+  },
+  "environment_effects": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "environment_effects"
+  },
+  "environment_effects/abyss_chasm": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 23,
+   "raw": "abyss_chasm"
+  },
+  "environment_effects/abyss_league": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "abyss_league"
+  },
+  "environment_effects/act1": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "act1"
+  },
+  "environment_effects/act10": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "act10"
+  },
+  "environment_effects/act1_four": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "act1_four"
+  },
+  "environment_effects/act2": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 18,
+   "raw": "act2"
+  },
+  "environment_effects/act2_four": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "act2_four"
+  },
+  "environment_effects/act3": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 82,
+   "raw": "act3"
+  },
+  "environment_effects/act3_four": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "act3_four"
+  },
+  "environment_effects/act4": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 106,
+   "raw": "act4"
+  },
+  "environment_effects/act4_four": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "act4_four"
+  },
+  "environment_effects/act5": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 64,
+   "raw": "act5"
+  },
+  "environment_effects/act5_four": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "act5_four"
+  },
+  "environment_effects/act6": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "act6"
+  },
+  "environment_effects/act7": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "act7"
+  },
+  "environment_effects/act8": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "act8"
+  },
+  "environment_effects/act9": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 25,
+   "raw": "act9"
+  },
+  "environment_effects/aow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 68,
+   "raw": "aow"
+  },
+  "environment_effects/area_transition": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "area_transition"
+  },
+  "environment_effects/atlasexiles": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "atlasexiles"
+  },
+  "environment_effects/ballista_balls": {
+   "zh": "砲塔 balls",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "ballista_balls"
+  },
+  "environment_effects/black": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "black"
+  },
+  "environment_effects/blessingfont": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "blessingfont"
+  },
+  "environment_effects/breach": {
+   "zh": "裂痕",
+   "src": "自译(词表)",
+   "files": 22,
+   "raw": "breach"
+  },
+  "environment_effects/chest": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 111,
+   "raw": "chest"
+  },
+  "environment_effects/dark_shrines": {
+   "zh": "dark 神殿",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "dark_shrines"
+  },
+  "environment_effects/demon_portal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "demon_portal"
+  },
+  "environment_effects/electric_chair_chest": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "electric_chair_chest"
+  },
+  "environment_effects/endgame_world_map": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "endgame_world_map"
+  },
+  "environment_effects/fetid_pools": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "fetid_pools"
+  },
+  "environment_effects/footsteps_four": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "footsteps_four"
+  },
+  "environment_effects/g1_4": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "g1_4"
+  },
+  "environment_effects/g2_4_2": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "g2_4_2"
+  },
+  "environment_effects/g2_5": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "g2_5"
+  },
+  "environment_effects/g2_town": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "g2_town"
+  },
+  "environment_effects/g4_town": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "g4_town"
+  },
+  "environment_effects/gallows": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 19,
+   "raw": "gallows"
+  },
+  "environment_effects/gallowscharacterselection": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "gallowscharacterselection"
+  },
+  "environment_effects/ghost_ship_quest": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "ghost_ship_quest"
+  },
+  "environment_effects/grimtangle": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "grimtangle"
+  },
+  "environment_effects/harbingermap": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "harbingermap"
+  },
+  "environment_effects/heartstones": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "heartstones"
+  },
+  "environment_effects/hideout": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 115,
+   "raw": "hideout"
+  },
+  "environment_effects/inca_platform": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "inca_platform"
+  },
+  "environment_effects/interface": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "interface"
+  },
+  "environment_effects/labyrinth": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 49,
+   "raw": "labyrinth"
+  },
+  "environment_effects/league_affliction": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "league_affliction"
+  },
+  "environment_effects/league_bestiary": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "league_bestiary"
+  },
+  "environment_effects/league_blight": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "league_blight"
+  },
+  "environment_effects/league_delve": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 44,
+   "raw": "league_delve"
+  },
+  "environment_effects/league_heist": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "league_heist"
+  },
+  "environment_effects/league_incursion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "league_incursion"
+  },
+  "environment_effects/league_legion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "league_legion"
+  },
+  "environment_effects/league_metamorph": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "league_metamorph"
+  },
+  "environment_effects/league_synthesis": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 71,
+   "raw": "league_synthesis"
+  },
+  "environment_effects/ledge_dust": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "ledge_dust"
+  },
+  "environment_effects/lumbermill": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "lumbermill"
+  },
+  "environment_effects/maps": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "maps"
+  },
+  "environment_effects/misc": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 123,
+   "raw": "misc"
+  },
+  "environment_effects/mysterybox": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "mysterybox"
+  },
+  "environment_effects/rain": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "rain"
+  },
+  "environment_effects/redportal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 29,
+   "raw": "redportal"
+  },
+  "environment_effects/rhoadinner": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "rhoadinner"
+  },
+  "environment_effects/rhoadinner_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "rhoadinner_02"
+  },
+  "environment_effects/scav_fires": {
+   "zh": "scav 火焰",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "scav_fires"
+  },
+  "environment_effects/shaper_fragments": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "shaper_fragments"
+  },
+  "environment_effects/shrines": {
+   "zh": "神殿",
+   "src": "自译(词表)",
+   "files": 55,
+   "raw": "shrines"
+  },
+  "environment_effects/talisman": {
+   "zh": "魔符",
+   "src": "自译(词表)",
+   "files": 29,
+   "raw": "talisman"
+  },
+  "environment_effects/tangamazu": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "tangamazu"
+  },
+  "environment_effects/tempest_league": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 177,
+   "raw": "tempest_league"
+  },
+  "environment_effects/templedungeon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "templedungeon"
+  },
+  "environment_effects/torch": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "torch"
+  },
+  "environment_effects/torch_fire": {
+   "zh": "torch 火焰",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "torch_fire"
+  },
+  "environment_effects/tree_of_souls": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "tree_of_souls"
+  },
+  "environment_effects/vaal_chests": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 19,
+   "raw": "vaal_chests"
+  },
+  "environment_effects/vaal_sacrifice": {
+   "zh": "vaal 獻祭",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "vaal_sacrifice"
+  },
+  "environment_effects/vaal_sidearea_effects": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "vaal_sidearea_effects"
+  },
+  "environment_effects/verdant_throne": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "verdant_throne"
+  },
+  "environment_effects/water_splash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "water_splash"
+  },
+  "environment_effects/waterfalls": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "waterfalls"
+  },
+  "environment_effects/waypoint": {
+   "zh": "傳送點",
+   "src": "自译(词表)",
+   "files": 55,
+   "raw": "waypoint"
+  },
+  "environment_effects/weather_attachments": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "weather_attachments"
+  },
+  "environment_effects/woods": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "woods"
+  },
+  "envy": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "envy"
+  },
+  "executioner_support/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "textures"
+  },
+  "exploding_arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "exploding_arrow"
+  },
+  "explosivearrow_2": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "explosivearrow_2"
+  },
+  "fade": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "fade"
+  },
+  "fade/explode": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "explode"
+  },
+  "fairgraves_spectral_throw": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "fairgraves_spectral_throw"
+  },
+  "fire_arrow": {
+   "zh": "火焰 arrow",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "fire_arrow"
+  },
+  "fire_beam": {
+   "zh": "火焰 beam",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "fire_beam"
+  },
+  "fire_beam/middle": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "middle"
+  },
+  "fire_beam_02": {
+   "zh": "火焰 beam02",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "fire_beam_02"
+  },
+  "fire_bomb": {
+   "zh": "火焰 bomb",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "fire_bomb"
+  },
+  "fire_bomb/beam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "beam"
+  },
+  "fire_fireball/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "tex"
+  },
+  "fire_mortar": {
+   "zh": "火焰 mortar",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "fire_mortar"
+  },
+  "fire_spear/burning_ground": {
+   "zh": "燃燒 ground",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "burning_ground"
+  },
+  "fire_spear/pierce": {
+   "zh": "穿透",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "pierce"
+  },
+  "fire_spear/spear": {
+   "zh": "長矛",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "spear"
+  },
+  "firearrow_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "firearrow_02"
+  },
+  "firearrow_02/arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "arrow"
+  },
+  "fireball": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "fireball"
+  },
+  "fireball/gold": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "gold"
+  },
+  "fireball/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "new"
+  },
+  "fireball/new2": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "new2"
+  },
+  "firestorm": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "firestorm"
+  },
+  "firestorm_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "firestorm_02"
+  },
+  "firestorm_new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "firestorm_new"
+  },
+  "firestorm_new/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "aoe"
+  },
+  "firestorm_new/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "impact"
+  },
+  "flame_dash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "flame_dash"
+  },
+  "flame_wall": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "flame_wall"
+  },
+  "flaming_wrath": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "flaming_wrath"
+  },
+  "flaming_wrath/bright": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "bright"
+  },
+  "flask_effects/aquamarine": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "aquamarine"
+  },
+  "flask_effects/armour": {
+   "zh": "護甲",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "armour"
+  },
+  "flask_effects/bismuth": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "bismuth"
+  },
+  "flask_effects/crit": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "crit"
+  },
+  "flask_effects/forbiddentastequartzflask": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "forbiddentastequartzflask"
+  },
+  "flask_effects/gold": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "gold"
+  },
+  "flask_effects/health": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "health"
+  },
+  "flask_effects/ichor_mana": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "ichor_mana"
+  },
+  "flask_effects/lion_roar": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "lion_roar"
+  },
+  "flask_effects/mercury": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "mercury"
+  },
+  "flask_effects/no_curse": {
+   "zh": "no 詛咒",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "no_curse"
+  },
+  "flask_effects/sprint": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "sprint"
+  },
+  "flask_effects/stibnite": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "stibnite"
+  },
+  "flask_effects/stone": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "stone"
+  },
+  "flask_fountain/texture": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "texture"
+  },
+  "flask_throw/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 18,
+   "raw": "textures"
+  },
+  "flask_throw_poison": {
+   "zh": "藥劑 throw 中毒",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "flask_throw_poison"
+  },
+  "flicker_strike_new": {
+   "zh": "flicker 打擊 new",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "flicker_strike_new"
+  },
+  "flurry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "flurry"
+  },
+  "focus_fire/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "fx"
+  },
+  "fortify/buff": {
+   "zh": "增益效果",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "buff"
+  },
+  "fortify/onhit": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "onhit"
+  },
+  "fortify/surge": {
+   "zh": "元素波動",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "surge"
+  },
+  "freezing_pulse_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "freezing_pulse_02"
+  },
+  "freezing_pulse_new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "freezing_pulse_new"
+  },
+  "frenzy_02/bow_fx": {
+   "zh": "弓 fx",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "bow_fx"
+  },
+  "frenzy_02/frenzy_gain": {
+   "zh": "frenzy 獲得",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "frenzy_gain"
+  },
+  "frenzy_02/melee": {
+   "zh": "近戰",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "melee"
+  },
+  "frenzy_02/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 12,
+   "raw": "projectile"
+  },
+  "frost_blade": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "frost_blade"
+  },
+  "frost_blade/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "fx"
+  },
+  "frost_bolt/explosion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "explosion"
+  },
+  "frost_bolt/maelstrom": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "maelstrom"
+  },
+  "frost_bolt/nova": {
+   "zh": "新星",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "nova"
+  },
+  "frost_bolt/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 9,
+   "raw": "projectile"
+  },
+  "frost_bolt/projectile_hit": {
+   "zh": "投射物擊中",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "projectile_hit"
+  },
+  "frost_bolt/surge": {
+   "zh": "元素波動",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "surge"
+  },
+  "frost_bomb": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "frost_bomb"
+  },
+  "frost_bomb/explosion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "explosion"
+  },
+  "frost_bomb/pulse": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "pulse"
+  },
+  "frostfury/channelling": {
+   "zh": "引導",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "channelling"
+  },
+  "frostfury/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 7,
+   "raw": "projectile"
+  },
+  "frostfury/projectile_impact": {
+   "zh": "投射物 impact",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "projectile_impact"
+  },
+  "frostfury/sphere": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "sphere"
+  },
+  "frostglobe/shield": {
+   "zh": "盾牌",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "shield"
+  },
+  "frozen_barrier": {
+   "zh": "冰凍 barrier",
+   "src": "自译·含未译词元",
+   "files": 8,
+   "raw": "frozen_barrier"
+  },
+  "frozen_lance": {
+   "zh": "冰凍 lance",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "frozen_lance"
+  },
+  "frozen_sphere/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "textures"
+  },
+  "fxgraphs": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "fxgraphs"
+  },
+  "fxlib/6point_sims": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 42,
+   "raw": "6point_sims"
+  },
+  "fxlib/clouds": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "clouds"
+  },
+  "fxlib/creature": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "creature"
+  },
+  "fxlib/decals": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "decals"
+  },
+  "fxlib/fields_maps": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 68,
+   "raw": "fields_maps"
+  },
+  "fxlib/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 7,
+   "raw": "fire"
+  },
+  "fxlib/fire_sim": {
+   "zh": "火焰 sim",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "fire_sim"
+  },
+  "fxlib/flowmaps": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "flowmaps"
+  },
+  "fxlib/glow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 72,
+   "raw": "glow"
+  },
+  "fxlib/gradients": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 26,
+   "raw": "gradients"
+  },
+  "fxlib/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 38,
+   "raw": "lightning"
+  },
+  "fxlib/masks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "masks"
+  },
+  "fxlib/pbr": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 214,
+   "raw": "pbr"
+  },
+  "fxlib/physics": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "physics"
+  },
+  "fxlib/powdery": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "powdery"
+  },
+  "fxlib/runes_n_sigils": {
+   "zh": "符文 n sigils",
+   "src": "自译·含未译词元",
+   "files": 54,
+   "raw": "runes_n_sigils"
+  },
+  "fxlib/scorch": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "scorch"
+  },
+  "fxlib/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 35,
+   "raw": "shockwave"
+  },
+  "fxlib/smoke": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 26,
+   "raw": "smoke"
+  },
+  "fxlib/smoke_sim": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "smoke_sim"
+  },
+  "fxlib/splash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "splash"
+  },
+  "fxlib/tileables": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 230,
+   "raw": "tileables"
+  },
+  "fxlib/utility": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "utility"
+  },
+  "gamepediabook": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "gamepediabook"
+  },
+  "general/aura_surge": {
+   "zh": "光環元素波動",
+   "src": "自译(词表)",
+   "files": 49,
+   "raw": "aura_surge"
+  },
+  "generic_projectiles/blood": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "blood"
+  },
+  "generic_projectiles/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 8,
+   "raw": "fire"
+  },
+  "generic_projectiles/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "ice"
+  },
+  "generic_projectiles/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 8,
+   "raw": "lightning"
+  },
+  "generic_projectiles/phys": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "phys"
+  },
+  "generic_projectiles/poison": {
+   "zh": "中毒",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "poison"
+  },
+  "glacial_cascade": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "glacial_cascade"
+  },
+  "glowworm": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "glowworm"
+  },
+  "grim_ward/corpse_effect": {
+   "zh": "屍體 effect",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "corpse_effect"
+  },
+  "grim_ward/graveyard": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "graveyard"
+  },
+  "ground_effects/evil": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "evil"
+  },
+  "ground_effects/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 13,
+   "raw": "fire"
+  },
+  "ground_effects/holy": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "holy"
+  },
+  "ground_effects/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "ice"
+  },
+  "ground_effects/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "lightning"
+  },
+  "ground_effects/malachai_sporeground": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "malachai_sporeground"
+  },
+  "ground_effects/player_tar": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "player_tar"
+  },
+  "ground_effects/spike": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "spike"
+  },
+  "ground_effects/vaal_cloud": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "vaal_cloud"
+  },
+  "ground_effects_v2/consecrated": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "consecrated"
+  },
+  "ground_effects_v2/desecrated": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 30,
+   "raw": "desecrated"
+  },
+  "ground_effects_v2/fire_divine": {
+   "zh": "火焰 divine",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "fire_divine"
+  },
+  "ground_effects_v2/fungal_growth": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "fungal_growth"
+  },
+  "ground_effects_v2/haste": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "haste"
+  },
+  "ground_effects_v2/smoke_blind": {
+   "zh": "smoke 致盲",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "smoke_blind"
+  },
+  "ground_effects_v2/smoke_blind_2": {
+   "zh": "smoke 致盲2",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "smoke_blind_2"
+  },
+  "ground_effects_v2/smoke_blind_chimera": {
+   "zh": "smoke 致盲 chimera",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "smoke_blind_chimera"
+  },
+  "ground_effects_v2/tar": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "tar"
+  },
+  "ground_effects_v3/burning": {
+   "zh": "燃燒",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "burning"
+  },
+  "ground_effects_v3/caustic": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "caustic"
+  },
+  "ground_effects_v3/chilled": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "chilled"
+  },
+  "ground_effects_v3/profane": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "profane"
+  },
+  "ground_effects_v3/sapping": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "sapping"
+  },
+  "ground_effects_v3/scorched": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "scorched"
+  },
+  "ground_slam_2": {
+   "zh": "ground 重擊2",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "ground_slam_2"
+  },
+  "ground_slam_new": {
+   "zh": "ground 重擊 new",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "ground_slam_new"
+  },
+  "ground_slam_new/vaal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "vaal"
+  },
+  "harbinger_beams": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "harbinger_beams"
+  },
+  "harbinger_tiger": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "harbinger_tiger"
+  },
+  "heavy_strike": {
+   "zh": "heavy 打擊",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "heavy_strike"
+  },
+  "herald/agony": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 24,
+   "raw": "agony"
+  },
+  "herald_02": {
+   "zh": "捷光環02",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "herald_02"
+  },
+  "herald_of_fire/materials": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "materials"
+  },
+  "heralds/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 16,
+   "raw": "fire"
+  },
+  "heralds/gloom": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 24,
+   "raw": "gloom"
+  },
+  "heralds/holy": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 18,
+   "raw": "holy"
+  },
+  "heralds/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "ice"
+  },
+  "heralds/light": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "light"
+  },
+  "heralds/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "lightning"
+  },
+  "heralds/purple": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "purple"
+  },
+  "holy_dominatingaura/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "tex"
+  },
+  "holy_path/holypathrange": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "holypathrange"
+  },
+  "holy_path/holypathslam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 17,
+   "raw": "holypathslam"
+  },
+  "holy_path/holypathtravel": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "holypathtravel"
+  },
+  "human_heart": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "human_heart"
+  },
+  "hydro_catalyst/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "textures"
+  },
+  "ice_crash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "ice_crash"
+  },
+  "ice_crash/ice_shards": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "ice_shards"
+  },
+  "ice_crash/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "shockwave"
+  },
+  "ice_crash/snow_splats": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "snow_splats"
+  },
+  "ice_crash/snowground": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "snowground"
+  },
+  "ice_crash_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "ice_crash_02"
+  },
+  "ice_nova_new": {
+   "zh": "ice 新星 new",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "ice_nova_new"
+  },
+  "ice_skullwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 22,
+   "raw": "ice_skullwave"
+  },
+  "ice_storm": {
+   "zh": "ice 風暴",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "ice_storm"
+  },
+  "ice_strike": {
+   "zh": "ice 打擊",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "ice_strike"
+  },
+  "ice_strike/ice_pierce": {
+   "zh": "ice 穿透",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "ice_pierce"
+  },
+  "icearrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "icearrow"
+  },
+  "icearrow_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "icearrow_02"
+  },
+  "icefish": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "icefish"
+  },
+  "icehammer": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "icehammer"
+  },
+  "icenova_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "icenova_02"
+  },
+  "icenova_02/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "fx"
+  },
+  "icenova_02/masks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "masks"
+  },
+  "icenova_3": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "icenova_3"
+  },
+  "icespear": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "icespear"
+  },
+  "icespear_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "icespear_02"
+  },
+  "icespear_02/pierce": {
+   "zh": "穿透",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "pierce"
+  },
+  "icewall": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "icewall"
+  },
+  "immmune/texture": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "texture"
+  },
+  "immortal_call": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "immortal_call"
+  },
+  "incinerate/handfx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "handfx"
+  },
+  "incinerate/pulse": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "pulse"
+  },
+  "incinerate/stages_signalling": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "stages_signalling"
+  },
+  "incinerate_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "incinerate_02"
+  },
+  "incinerate_blue/cone_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "cone_02"
+  },
+  "incinerate_blue/pulse": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "pulse"
+  },
+  "incinerate_blue/stages_signalling": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "stages_signalling"
+  },
+  "incubator/create_item": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "create_item"
+  },
+  "infernal_blow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 21,
+   "raw": "infernal_blow"
+  },
+  "inner_fire": {
+   "zh": "inner 火焰",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "inner_fire"
+  },
+  "inspiring_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "inspiring_cry"
+  },
+  "intimidating_cry_v2": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "intimidating_cry_v2"
+  },
+  "lacerate/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 18,
+   "raw": "fx"
+  },
+  "lancing_steel_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "lancing_steel_02"
+  },
+  "lancingsteel": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "lancingsteel"
+  },
+  "lancingsteel/onact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "onact"
+  },
+  "lancingsteel/secondary_proj": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "secondary_proj"
+  },
+  "landmine_new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "landmine_new"
+  },
+  "landmine_new/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "fx"
+  },
+  "leapslam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "leapslam"
+  },
+  "leapslam/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 8,
+   "raw": "lightning"
+  },
+  "leaves": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "leaves"
+  },
+  "leaves/forest_background_leaves": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "forest_background_leaves"
+  },
+  "lesser_shrine": {
+   "zh": "lesser 神殿",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "lesser_shrine"
+  },
+  "level_up/gem_levelup": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 23,
+   "raw": "gem_levelup"
+  },
+  "level_up/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "new"
+  },
+  "level_up/quest_reward": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "quest_reward"
+  },
+  "level_up_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 22,
+   "raw": "level_up_02"
+  },
+  "lib/blood": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "blood"
+  },
+  "lib/cracks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "cracks"
+  },
+  "lib/embers": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "embers"
+  },
+  "lib/explosion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "explosion"
+  },
+  "lib/feathers": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "feathers"
+  },
+  "lib/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "fire"
+  },
+  "lib/fungal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "fungal"
+  },
+  "lib/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "ice"
+  },
+  "lib/jav": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 668,
+   "raw": "jav"
+  },
+  "lib/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 10,
+   "raw": "lightning"
+  },
+  "lib/masks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "masks"
+  },
+  "lib/ramps": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "ramps"
+  },
+  "lib/rocks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "rocks"
+  },
+  "lib/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "shockwave"
+  },
+  "lib/smoke": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "smoke"
+  },
+  "lib/space": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "space"
+  },
+  "lib/sparks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "sparks"
+  },
+  "lib/splash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "splash"
+  },
+  "light": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "light"
+  },
+  "lighting_slash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "lighting_slash"
+  },
+  "lighting_slash/lightning_slash_take2": {
+   "zh": "閃電 slash take2",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "lightning_slash_take2"
+  },
+  "lightning_arrow": {
+   "zh": "閃電 arrow",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "lightning_arrow"
+  },
+  "lightning_arrow/02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "02"
+  },
+  "lightning_arrow/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "new"
+  },
+  "lightning_arrows_02": {
+   "zh": "閃電 arrows02",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "lightning_arrows_02"
+  },
+  "lightning_arrows_02/arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "arrow"
+  },
+  "lightning_cone": {
+   "zh": "閃電 cone",
+   "src": "自译·含未译词元",
+   "files": 12,
+   "raw": "lightning_cone"
+  },
+  "lightning_explode_02/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "textures"
+  },
+  "lightning_manatempest/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "tex"
+  },
+  "lightning_nova": {
+   "zh": "閃電新星",
+   "src": "自译(词表)",
+   "files": 11,
+   "raw": "lightning_nova"
+  },
+  "lightning_orb": {
+   "zh": "閃電球體",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "lightning_orb"
+  },
+  "lightning_sigil_of_power/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "textures"
+  },
+  "lightning_strike": {
+   "zh": "閃電打擊",
+   "src": "自译(词表)",
+   "files": 14,
+   "raw": "lightning_strike"
+  },
+  "lightning_strike/vaal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 44,
+   "raw": "vaal"
+  },
+  "lightning_strike_02": {
+   "zh": "閃電打擊02",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "lightning_strike_02"
+  },
+  "lightning_tendrils_new": {
+   "zh": "閃電 tendrils new",
+   "src": "自译·含未译词元",
+   "files": 13,
+   "raw": "lightning_tendrils_new"
+  },
+  "lightning_tendrils_new/tentacls": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "tentacls"
+  },
+  "lightning_touch": {
+   "zh": "閃電 touch",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "lightning_touch"
+  },
+  "lightning_warp_02": {
+   "zh": "閃電 warp02",
+   "src": "自译·含未译词元",
+   "files": 18,
+   "raw": "lightning_warp_02"
+  },
+  "lightningbow_wirearrow/materials": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "materials"
+  },
+  "magma_orb_02/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "aoe"
+  },
+  "mamba_strike/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "fx"
+  },
+  "mana_void/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "textures"
+  },
+  "manawurmwing": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "manawurmwing"
+  },
+  "maneuver_mechanics/arcane_cloak": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "arcane_cloak"
+  },
+  "maneuver_mechanics/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 26,
+   "raw": "fx"
+  },
+  "mantra_freezingword": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "mantra_freezingword"
+  },
+  "mark_aoe/green": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "green"
+  },
+  "mark_aoe/red": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "red"
+  },
+  "mark_aoe/yellow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "yellow"
+  },
+  "masks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 29,
+   "raw": "masks"
+  },
+  "masters/dex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "dex"
+  },
+  "masters/dexint": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "dexint"
+  },
+  "masters/einhar": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "einhar"
+  },
+  "masters/elreon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 101,
+   "raw": "elreon"
+  },
+  "masters/evil_katarina": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "evil_katarina"
+  },
+  "masters/int": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "int"
+  },
+  "masters/kheema": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 35,
+   "raw": "kheema"
+  },
+  "masters/level_up": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "level_up"
+  },
+  "masters/ninjacop": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 159,
+   "raw": "ninjacop"
+  },
+  "masters/rin": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 52,
+   "raw": "rin"
+  },
+  "masters/str": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "str"
+  },
+  "masters/strdex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "strdex"
+  },
+  "masters/strdexint": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 50,
+   "raw": "strdexint"
+  },
+  "masters/strint": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "strint"
+  },
+  "masters/tora": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 29,
+   "raw": "tora"
+  },
+  "masters/zanaplayer": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 55,
+   "raw": "zanaplayer"
+  },
+  "melee_trails/double_strike": {
+   "zh": "double 打擊",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "double_strike"
+  },
+  "mercenary_crossbow/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "textures"
+  },
+  "mesh_particles_general": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "mesh_particles_general"
+  },
+  "meteor_shower": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 19,
+   "raw": "meteor_shower"
+  },
+  "mine_auras/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "fx"
+  },
+  "mines_detonation/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "fx"
+  },
+  "minion_burn": {
+   "zh": "召喚物 burn",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "minion_burn"
+  },
+  "minion_raging_spirit/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "tex"
+  },
+  "mirage_archer": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "mirage_archer"
+  },
+  "mirage_archer/appear": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "appear"
+  },
+  "mirage_archer/disappear": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "disappear"
+  },
+  "mirage_strike/the_saviour": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "the_saviour"
+  },
+  "misc/collect_loot": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "collect_loot"
+  },
+  "misc/gold_explosion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "gold_explosion"
+  },
+  "misc/nodegraph": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "nodegraph"
+  },
+  "misc/player_indicator": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "player_indicator"
+  },
+  "misc/rareitems_drop": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "rareitems_drop"
+  },
+  "misc/status_ailments": {
+   "zh": "status 異常狀態",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "status_ailments"
+  },
+  "misc/uniques": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "uniques"
+  },
+  "mobile_misc/action_target": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "action_target"
+  },
+  "molten_sheild": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "molten_sheild"
+  },
+  "molten_sheild/discharge": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "discharge"
+  },
+  "molten_sheild/surge": {
+   "zh": "元素波動",
+   "src": "自译(词表)",
+   "files": 11,
+   "raw": "surge"
+  },
+  "molten_shell_normal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "molten_shell_normal"
+  },
+  "molten_strike/chunk_trail": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "chunk_trail"
+  },
+  "molten_strike/chunks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "chunks"
+  },
+  "molten_strike/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "impact"
+  },
+  "molten_strike_02": {
+   "zh": "molten 打擊02",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "molten_strike_02"
+  },
+  "molten_strike_02/chunk_trail": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "chunk_trail"
+  },
+  "molten_strike_02/chunks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "chunks"
+  },
+  "molten_strike_02/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "impact"
+  },
+  "monk_vaultingimpact/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "textures"
+  },
+  "mortar_totem": {
+   "zh": "mortar 圖騰",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "mortar_totem"
+  },
+  "multistab": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "multistab"
+  },
+  "nenet_arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "nenet_arrow"
+  },
+  "ninjashotgun": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "ninjashotgun"
+  },
+  "noises": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 95,
+   "raw": "noises"
+  },
+  "noises/01": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "01"
+  },
+  "npc/league": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 28,
+   "raw": "league"
+  },
+  "obsidianshards": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "obsidianshards"
+  },
+  "offering/blood": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "blood"
+  },
+  "offering/defensive": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "defensive"
+  },
+  "offering/offering": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "offering"
+  },
+  "offering/soul": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "soul"
+  },
+  "offering/spirit": {
+   "zh": "精魂",
+   "src": "自译(词表)",
+   "files": 9,
+   "raw": "spirit"
+  },
+  "oil_arrow/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "textures"
+  },
+  "orb_discharge": {
+   "zh": "球體 discharge",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "orb_discharge"
+  },
+  "orb_discharge/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "fire"
+  },
+  "orb_discharge/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "ice"
+  },
+  "orb_discharge/light": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "light"
+  },
+  "orbs/alternate": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "alternate"
+  },
+  "orbs/blooddance": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "blooddance"
+  },
+  "orbs/dex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "dex"
+  },
+  "orbs/elder": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "elder"
+  },
+  "orbs/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 23,
+   "raw": "new"
+  },
+  "orbs/str": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "str"
+  },
+  "orbs/void": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "void"
+  },
+  "pain_suppression/blood_barrier": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "blood_barrier"
+  },
+  "phase_run": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "phase_run"
+  },
+  "player_auras/clarity": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "clarity"
+  },
+  "player_auras/delirium": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "delirium"
+  },
+  "player_auras/physical_damage": {
+   "zh": "物理 damage",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "physical_damage"
+  },
+  "player_auras/precision": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "precision"
+  },
+  "player_auras/spell_damage": {
+   "zh": "法術 damage",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "spell_damage"
+  },
+  "player_buff_effects/abyss_league": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "abyss_league"
+  },
+  "player_buff_effects/ascendancy_rework": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "ascendancy_rework"
+  },
+  "player_buff_effects/debilitating_presence": {
+   "zh": "debilitating 存在範圍",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "debilitating_presence"
+  },
+  "player_buff_effects/elder_guardian_weapons": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 39,
+   "raw": "elder_guardian_weapons"
+  },
+  "player_buff_effects/flasks": {
+   "zh": "藥劑",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "flasks"
+  },
+  "player_portal/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "fx"
+  },
+  "poisen_arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "poisen_arrow"
+  },
+  "pom_cracks/crk_01": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "crk_01"
+  },
+  "pom_cracks/crk_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "crk_02"
+  },
+  "pom_cracks/crk_03": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "crk_03"
+  },
+  "pom_cracks/crk_04": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "crk_04"
+  },
+  "pom_cracks/crk_05": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "crk_05"
+  },
+  "pom_cracks/crk_06": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "crk_06"
+  },
+  "pom_cracks/crk_cone": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "crk_cone"
+  },
+  "pom_cracks/crk_rect": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "crk_rect"
+  },
+  "pom_cracks/crk_trl": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "crk_trl"
+  },
+  "pom_cracks/rubble_01": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "rubble_01"
+  },
+  "pom_cracks/tile_01": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "tile_01"
+  },
+  "pom_cracks/tile_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "tile_02"
+  },
+  "power_siphon/absorb": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "absorb"
+  },
+  "power_siphon/onkill": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 23,
+   "raw": "onkill"
+  },
+  "power_siphon/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 13,
+   "raw": "projectile"
+  },
+  "prismatic_rain/arrows": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "arrows"
+  },
+  "prismatic_rain/muzzle_flash": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "muzzle_flash"
+  },
+  "prismatic_rain/placed_object": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "placed_object"
+  },
+  "puncture_arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "puncture_arrow"
+  },
+  "puncture_arrow/arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "arrow"
+  },
+  "punisher": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "punisher"
+  },
+  "purge": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "purge"
+  },
+  "quake_blood": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "quake_blood"
+  },
+  "quake_blood/big_aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "big_aoe"
+  },
+  "quake_strike": {
+   "zh": "quake 打擊",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "quake_strike"
+  },
+  "quake_strike/big_aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "big_aoe"
+  },
+  "quake_strike/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "new"
+  },
+  "quest/act3": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "act3"
+  },
+  "quest/ring_of_the_count": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "ring_of_the_count"
+  },
+  "quest_handin": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "quest_handin"
+  },
+  "quest_handin/hellscape": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "hellscape"
+  },
+  "quest_items/signofpurity": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "signofpurity"
+  },
+  "quest_items/table_gem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "table_gem"
+  },
+  "quest_items/vaultkey": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "vaultkey"
+  },
+  "rage_burst/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "fx"
+  },
+  "rage_slash/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "textures"
+  },
+  "rain": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "rain"
+  },
+  "rain/1_3_9": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "1_3_9"
+  },
+  "rain_of_arrows": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "rain_of_arrows"
+  },
+  "rain_of_arrows/aoe_new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "aoe_new"
+  },
+  "rain_of_arrows/earth": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "earth"
+  },
+  "rain_of_blade_02/mtx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "mtx"
+  },
+  "rain_of_blades": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "rain_of_blades"
+  },
+  "rain_of_spores/pod_aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "pod_aoe"
+  },
+  "rain_of_spores/pods": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "pods"
+  },
+  "rain_of_spores/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 7,
+   "raw": "projectile"
+  },
+  "rain_of_spores/shooting_up": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "shooting_up"
+  },
+  "rain_of_spores/vines": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "vines"
+  },
+  "raise_skeleton_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "raise_skeleton_02"
+  },
+  "raise_skeleton_02/projectiles": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "projectiles"
+  },
+  "raise_skeletons": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "raise_skeletons"
+  },
+  "raise_specter": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "raise_specter"
+  },
+  "raise_specter/raise_specter_gold": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "raise_specter_gold"
+  },
+  "raise_specter_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "raise_specter_02"
+  },
+  "raise_specter_02/fireball": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "fireball"
+  },
+  "raise_specter_02/summon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "summon"
+  },
+  "raise_zombie": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "raise_zombie"
+  },
+  "raise_zombie/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "aoe"
+  },
+  "raisezombie_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "raisezombie_02"
+  },
+  "rampage/poison_projectile": {
+   "zh": "中毒投射物",
+   "src": "自译(词表)",
+   "files": 8,
+   "raw": "poison_projectile"
+  },
+  "rampage/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "projectile"
+  },
+  "rampage/shockwave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "shockwave"
+  },
+  "rampage/weapon_summon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "weapon_summon"
+  },
+  "reave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "reave"
+  },
+  "reave/player": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "player"
+  },
+  "reave/swoosh": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "swoosh"
+  },
+  "reduced_ele_resistance_epk": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "reduced_ele_resistance_epk"
+  },
+  "rendingsteel/metalburst": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "metalburst"
+  },
+  "rendingsteel/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "projectile"
+  },
+  "rendingsteel/slasheffect": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "slasheffect"
+  },
+  "reservation_attrition/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "textures"
+  },
+  "reservation_scavengedplate/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "textures"
+  },
+  "ri_fire_white": {
+   "zh": "ri 火焰 white",
+   "src": "自译·含未译词元",
+   "files": 23,
+   "raw": "ri_fire_white"
+  },
+  "riftwormlightningnova": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "riftwormlightningnova"
+  },
+  "riftwormlightningnova/circle_aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "circle_aoe"
+  },
+  "righteous fire": {
+   "zh": "righteous 火焰",
+   "src": "自译·含未译词元",
+   "files": 22,
+   "raw": "righteous fire"
+  },
+  "runic_mortar": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "runic_mortar"
+  },
+  "rupturing_strike": {
+   "zh": "rupturing 打擊",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "rupturing_strike"
+  },
+  "rupturing_strike/purple": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "purple"
+  },
+  "sanctify/aoe_impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "aoe_impact"
+  },
+  "sanctify/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "fx"
+  },
+  "sanctify/rectangle_impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "rectangle_impact"
+  },
+  "sand_explode": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "sand_explode"
+  },
+  "scorched_earch/ground": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "ground"
+  },
+  "scrolling_hotmetal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "scrolling_hotmetal"
+  },
+  "seawitch_illusion": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "seawitch_illusion"
+  },
+  "secret_blade/texture": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "texture"
+  },
+  "serles_masterwork/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "tex"
+  },
+  "shadow_blades": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "shadow_blades"
+  },
+  "shapers_presence": {
+   "zh": "shapers 存在範圍",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "shapers_presence"
+  },
+  "shapeshift/wolf": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "wolf"
+  },
+  "shatter": {
+   "zh": "粉碎",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "shatter"
+  },
+  "shattering_mine/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "fx"
+  },
+  "shattering_steel_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "shattering_steel_02"
+  },
+  "sheild_charge": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "sheild_charge"
+  },
+  "shield_charge_002/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "impact"
+  },
+  "shield_charge_002/shield_charge": {
+   "zh": "盾牌 charge",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "shield_charge"
+  },
+  "shield_charge_002/shockwave_charge": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "shockwave_charge"
+  },
+  "shield_charge_003/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "fx"
+  },
+  "shield_waves/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "textures"
+  },
+  "shock_lightningbolt/materials": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "materials"
+  },
+  "shock_nova": {
+   "zh": "感電新星",
+   "src": "自译(词表)",
+   "files": 16,
+   "raw": "shock_nova"
+  },
+  "shock_nova_accurate": {
+   "zh": "感電新星 accurate",
+   "src": "自译·含未译词元",
+   "files": 12,
+   "raw": "shock_nova_accurate"
+  },
+  "shockwave_slam/main": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "main"
+  },
+  "shockwave_slam/pulse": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "pulse"
+  },
+  "shockwave_slam/start": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "start"
+  },
+  "shockwave_slam_02": {
+   "zh": "shockwave 重擊02",
+   "src": "自译·含未译词元",
+   "files": 15,
+   "raw": "shockwave_slam_02"
+  },
+  "shockwave_slam_03": {
+   "zh": "shockwave 重擊03",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "shockwave_slam_03"
+  },
+  "shockwave_slam_blood": {
+   "zh": "shockwave 重擊 blood",
+   "src": "自译·含未译词元",
+   "files": 4,
+   "raw": "shockwave_slam_blood"
+  },
+  "shotgun_totem": {
+   "zh": "shotgun 圖騰",
+   "src": "自译·含未译词元",
+   "files": 14,
+   "raw": "shotgun_totem"
+  },
+  "shotgun_totem/totemfx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "totemfx"
+  },
+  "shrapnel_shot": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "shrapnel_shot"
+  },
+  "shrapnel_shot/shrapnel_new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "shrapnel_new"
+  },
+  "siphon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "siphon"
+  },
+  "siphon/projectile_aoe_impact": {
+   "zh": "投射物 aoe impact",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "projectile_aoe_impact"
+  },
+  "siphon_soul": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "siphon_soul"
+  },
+  "skeletal_chains": {
+   "zh": "skeletal 連鎖",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "skeletal_chains"
+  },
+  "skitterbots_fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "skitterbots_fx"
+  },
+  "skylight_master/overlays": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "overlays"
+  },
+  "slam_channelslam/materials": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "materials"
+  },
+  "slam_leap/material": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "material"
+  },
+  "slam_support": {
+   "zh": "重擊 support",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "slam_support"
+  },
+  "slam_support/doryani_touch": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "doryani_touch"
+  },
+  "slam_support/earthquake": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "earthquake"
+  },
+  "slam_support/endurance_slam": {
+   "zh": "endurance 重擊",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "endurance_slam"
+  },
+  "slam_support/holy_path": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 16,
+   "raw": "holy_path"
+  },
+  "slam_support/perforate": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "perforate"
+  },
+  "slam_support/spike_slam": {
+   "zh": "spike 重擊",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "spike_slam"
+  },
+  "slam_support/tattoo_armor": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "tattoo_armor"
+  },
+  "slam_volcanicfissure/materials": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "materials"
+  },
+  "slither/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "fx"
+  },
+  "smite/aura": {
+   "zh": "光環",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "aura"
+  },
+  "smite/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "impact"
+  },
+  "smite/weaponfx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "weaponfx"
+  },
+  "smoke": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "smoke"
+  },
+  "snapping_adder": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "snapping_adder"
+  },
+  "snapping_adder/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "fx"
+  },
+  "snipe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "snipe"
+  },
+  "soulrend/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "fx"
+  },
+  "sparks": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "sparks"
+  },
+  "spear_backstep/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "textures"
+  },
+  "spear_dash/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "textures"
+  },
+  "spear_disengage/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "textures"
+  },
+  "spear_firewake/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "tex"
+  },
+  "spear_guarded/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "textures"
+  },
+  "spear_lightburst/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "tex"
+  },
+  "spear_perfectcombo/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "textures"
+  },
+  "spear_shrapnel/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "textures"
+  },
+  "spear_solarisspear/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "textures"
+  },
+  "spear_wall/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "textures"
+  },
+  "spear_whirlwind/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "textures"
+  },
+  "spectral_armour": {
+   "zh": "spectral 護甲",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "spectral_armour"
+  },
+  "spectral_hammer/hammer_cast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "hammer_cast"
+  },
+  "spectral_shield_throw": {
+   "zh": "spectral 盾牌 throw",
+   "src": "自译·含未译词元",
+   "files": 8,
+   "raw": "spectral_shield_throw"
+  },
+  "spectral_shield_throw/impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "impact"
+  },
+  "spectral_shield_throw/release": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "release"
+  },
+  "spectral_shield_throw/secondary": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "secondary"
+  },
+  "spectral_spinning_weapon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "spectral_spinning_weapon"
+  },
+  "spectral_weapon_throw": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "spectral_weapon_throw"
+  },
+  "spellslinger": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "spellslinger"
+  },
+  "spike_slam": {
+   "zh": "spike 重擊",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "spike_slam"
+  },
+  "split_arrow": {
+   "zh": "裂化 arrow",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "split_arrow"
+  },
+  "split_arrow/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "new"
+  },
+  "split_arrow_02": {
+   "zh": "裂化 arrow02",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "split_arrow_02"
+  },
+  "split_arrow_02/arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "arrow"
+  },
+  "static_strike": {
+   "zh": "static 打擊",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "static_strike"
+  },
+  "static_strike/cast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "cast"
+  },
+  "static_strike/charge_up": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "charge_up"
+  },
+  "static_strike/epk": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "epk"
+  },
+  "static_strike_02/beam_01": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "beam_01"
+  },
+  "static_strike_02/beam_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "beam_02"
+  },
+  "static_strike_02/beam_impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "beam_impact"
+  },
+  "static_tether/debuff": {
+   "zh": "減益效果",
+   "src": "自译(词表)",
+   "files": 8,
+   "raw": "debuff"
+  },
+  "static_tether/explode": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "explode"
+  },
+  "static_tether/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "projectile"
+  },
+  "static_whip": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "static_whip"
+  },
+  "static_whip/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "fire"
+  },
+  "static_whip/ice": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "ice"
+  },
+  "status_ailments/bleeding": {
+   "zh": "流血",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "bleeding"
+  },
+  "status_ailments/freeze": {
+   "zh": "冰凍",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "freeze"
+  },
+  "steel_impact": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "steel_impact"
+  },
+  "steel_shard/shards": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "shards"
+  },
+  "steel_shard/shattered_weapons": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "shattered_weapons"
+  },
+  "stone_textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "stone_textures"
+  },
+  "storm_barrier": {
+   "zh": "風暴 barrier",
+   "src": "自译·含未译词元",
+   "files": 10,
+   "raw": "storm_barrier"
+  },
+  "storm_barrier/epk": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "epk"
+  },
+  "storm_burst_new": {
+   "zh": "風暴 burst new",
+   "src": "自译·含未译词元",
+   "files": 19,
+   "raw": "storm_burst_new"
+  },
+  "storm_call": {
+   "zh": "風暴 call",
+   "src": "自译·含未译词元",
+   "files": 25,
+   "raw": "storm_call"
+  },
+  "storm_call_02/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "textures"
+  },
+  "storm_call_atziri/texture": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "texture"
+  },
+  "storm_cloud": {
+   "zh": "風暴 cloud",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "storm_cloud"
+  },
+  "storm_cloud/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "aoe"
+  },
+  "storm_cloud/beam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "beam"
+  },
+  "storm_cloud/charge": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "charge"
+  },
+  "storm_cloud/swirlys": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "swirlys"
+  },
+  "stormcaller_shield": {
+   "zh": "stormcaller 盾牌",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "stormcaller_shield"
+  },
+  "stygianbonegolem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 15,
+   "raw": "stygianbonegolem"
+  },
+  "summon_phantasm_onkill/death": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "death"
+  },
+  "summon_phantasm_onkill/projectiles": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "projectiles"
+  },
+  "summon_raging_spirit": {
+   "zh": "summon raging 精魂",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "summon_raging_spirit"
+  },
+  "summon_relic/holy_relic": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "holy_relic"
+  },
+  "summon_spider_arakaalisfang": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "summon_spider_arakaalisfang"
+  },
+  "summoned_reaper/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "tex"
+  },
+  "supports/ancestor_slam": {
+   "zh": "ancestor 重擊",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "ancestor_slam"
+  },
+  "supports/arrow_rain": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "arrow_rain"
+  },
+  "supports/aurafy": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "aurafy"
+  },
+  "supports/blasphemy": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 14,
+   "raw": "blasphemy"
+  },
+  "supports/called_shots": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "called_shots"
+  },
+  "supports/challengersascent": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "challengersascent"
+  },
+  "supports/chieftain_ancestor_slam": {
+   "zh": "chieftain ancestor 重擊",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "chieftain_ancestor_slam"
+  },
+  "supports/explosivegrowth": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "explosivegrowth"
+  },
+  "supports/innervate": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "innervate"
+  },
+  "supports/lifetap": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "lifetap"
+  },
+  "supports/quill_burst": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "quill_burst"
+  },
+  "surge/celestial": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "celestial"
+  },
+  "surge/chaos": {
+   "zh": "混沌",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "chaos"
+  },
+  "surge/dark_general": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "dark_general"
+  },
+  "surge/darkwood": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "darkwood"
+  },
+  "surge/dragonhunter": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "dragonhunter"
+  },
+  "surge/ethercraftsurge": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "ethercraftsurge"
+  },
+  "surge/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 12,
+   "raw": "fire"
+  },
+  "surge/frost": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "frost"
+  },
+  "surge/ghostflame": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "ghostflame"
+  },
+  "surge/green_poison": {
+   "zh": "green 中毒",
+   "src": "自译·含未译词元",
+   "files": 8,
+   "raw": "green_poison"
+  },
+  "surge/holy": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "holy"
+  },
+  "surge/light": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "light"
+  },
+  "surge/stygian": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "stygian"
+  },
+  "surge/yw_lightning": {
+   "zh": "yw 閃電",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "yw_lightning"
+  },
+  "surge_v02": {
+   "zh": "元素波動 v02",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "surge_v02"
+  },
+  "surge_v02/frost": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "frost"
+  },
+  "surge_v02/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 7,
+   "raw": "lightning"
+  },
+  "surge_v03": {
+   "zh": "元素波動 v03",
+   "src": "自译·含未译词元",
+   "files": 6,
+   "raw": "surge_v03"
+  },
+  "surge_v03/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "lightning"
+  },
+  "sweep": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "sweep"
+  },
+  "sweep_02/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "fx"
+  },
+  "target_ground": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "target_ground"
+  },
+  "teleshot": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "teleshot"
+  },
+  "teleshot/normal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "normal"
+  },
+  "tempest_shield/beam": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "beam"
+  },
+  "tornado_shot": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "tornado_shot"
+  },
+  "tornado_shot/arrow": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "arrow"
+  },
+  "tornado_shot_02": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "tornado_shot_02"
+  },
+  "tornado_shot_02/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "fx"
+  },
+  "tornado_shot_crystal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "tornado_shot_crystal"
+  },
+  "tornado_spell": {
+   "zh": "tornado 法術",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "tornado_spell"
+  },
+  "totem/bleednova": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "bleednova"
+  },
+  "totem/chargeflask": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "chargeflask"
+  },
+  "totem/critical_strike": {
+   "zh": "暴擊打擊",
+   "src": "自译(词表)",
+   "files": 4,
+   "raw": "critical_strike"
+  },
+  "totem/damagetakenonmovement": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "damagetakenonmovement"
+  },
+  "totem/devouring_totem": {
+   "zh": "devouring 圖騰",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "devouring_totem"
+  },
+  "totem/earth": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "earth"
+  },
+  "totem/firespray": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "firespray"
+  },
+  "totem/holyflametotem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "holyflametotem"
+  },
+  "totem/increaseddamage": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "increaseddamage"
+  },
+  "totem/karui_totem": {
+   "zh": "karui 圖騰",
+   "src": "自译·含未译词元",
+   "files": 43,
+   "raw": "karui_totem"
+  },
+  "totem/lifeleech": {
+   "zh": "生命偷取",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "lifeleech"
+  },
+  "totem/meleetotem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "meleetotem"
+  },
+  "totem/searing_bond": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "searing_bond"
+  },
+  "totem/searing_bond_blue": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "searing_bond_blue"
+  },
+  "town_portal": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "town_portal"
+  },
+  "trap_02/celestial_trigger_fx": {
+   "zh": "celestial 觸發 fx",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "celestial_trigger_fx"
+  },
+  "trap_02/fire": {
+   "zh": "火焰",
+   "src": "自译(词表)",
+   "files": 9,
+   "raw": "fire"
+  },
+  "trap_02/ice_siphon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "ice_siphon"
+  },
+  "trap_02/lightning": {
+   "zh": "閃電",
+   "src": "自译(词表)",
+   "files": 6,
+   "raw": "lightning"
+  },
+  "trap_02/mechanism": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 31,
+   "raw": "mechanism"
+  },
+  "trap_02/shrapnel": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 23,
+   "raw": "shrapnel"
+  },
+  "trap_02/subterranean": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "subterranean"
+  },
+  "trap_02/trap_trigger_fx": {
+   "zh": "陷阱觸發 fx",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "trap_trigger_fx"
+  },
+  "traps/cold_trap": {
+   "zh": "冰冷陷阱",
+   "src": "自译(词表)",
+   "files": 14,
+   "raw": "cold_trap"
+  },
+  "traps/gas_trap": {
+   "zh": "gas 陷阱",
+   "src": "自译·含未译词元",
+   "files": 9,
+   "raw": "gas_trap"
+  },
+  "traps/ice_rune_trap": {
+   "zh": "ice 符文陷阱",
+   "src": "自译·含未译词元",
+   "files": 17,
+   "raw": "ice_rune_trap"
+  },
+  "traps/icetrap": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "icetrap"
+  },
+  "traps/immolation_trap": {
+   "zh": "immolation 陷阱",
+   "src": "自译·含未译词元",
+   "files": 11,
+   "raw": "immolation_trap"
+  },
+  "traps/lightning_bomb_trap": {
+   "zh": "閃電 bomb 陷阱",
+   "src": "自译·含未译词元",
+   "files": 1,
+   "raw": "lightning_bomb_trap"
+  },
+  "traps/lightning_trap": {
+   "zh": "閃電陷阱",
+   "src": "自译(词表)",
+   "files": 24,
+   "raw": "lightning_trap"
+  },
+  "traps/new_fire_trap": {
+   "zh": "new 火焰陷阱",
+   "src": "自译·含未译词元",
+   "files": 20,
+   "raw": "new_fire_trap"
+  },
+  "traps/smoke_trap": {
+   "zh": "smoke 陷阱",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "smoke_trap"
+  },
+  "traps/trap_trigger": {
+   "zh": "陷阱觸發",
+   "src": "自译(词表)",
+   "files": 3,
+   "raw": "trap_trigger"
+  },
+  "undead_summon_skeletons/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "textures"
+  },
+  "upheaval": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "upheaval"
+  },
+  "uv_displacement": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "uv_displacement"
+  },
+  "vaal_skills/arc": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "arc"
+  },
+  "vaal_skills/arctic_armour": {
+   "zh": "arctic 護甲",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "arctic_armour"
+  },
+  "vaal_skills/blade_flurry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "blade_flurry"
+  },
+  "vaal_skills/blight": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "blight"
+  },
+  "vaal_skills/cleave": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "cleave"
+  },
+  "vaal_skills/cold_snap": {
+   "zh": "冰冷 snap",
+   "src": "自译·含未译词元",
+   "files": 12,
+   "raw": "cold_snap"
+  },
+  "vaal_skills/domination": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "domination"
+  },
+  "vaal_skills/earthquake": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "earthquake"
+  },
+  "vaal_skills/flameblast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 17,
+   "raw": "flameblast"
+  },
+  "vaal_skills/flicker_strike": {
+   "zh": "flicker 打擊",
+   "src": "自译·含未译词元",
+   "files": 3,
+   "raw": "flicker_strike"
+  },
+  "vaal_skills/ground_slam": {
+   "zh": "ground 重擊",
+   "src": "自译·含未译词元",
+   "files": 46,
+   "raw": "ground_slam"
+  },
+  "vaal_skills/rejuvenationtotem": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "rejuvenationtotem"
+  },
+  "vaal_skills/ri_fire": {
+   "zh": "ri 火焰",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "ri_fire"
+  },
+  "vaalorbiceshot": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "vaalorbiceshot"
+  },
+  "viper_strike": {
+   "zh": "viper 打擊",
+   "src": "自译·含未译词元",
+   "files": 5,
+   "raw": "viper_strike"
+  },
+  "virulent_arrow/buildup": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "buildup"
+  },
+  "virulent_arrow/pods": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 12,
+   "raw": "pods"
+  },
+  "virulent_arrow/pods_proj": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "pods_proj"
+  },
+  "virulent_arrow/projectile": {
+   "zh": "投射物",
+   "src": "自译(词表)",
+   "files": 22,
+   "raw": "projectile"
+  },
+  "void_burst/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "textures"
+  },
+  "volatile_dead": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 10,
+   "raw": "volatile_dead"
+  },
+  "volatile_dead_chaos": {
+   "zh": "volatile dead 混沌",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "volatile_dead_chaos"
+  },
+  "volatile_dead_darkwood": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 13,
+   "raw": "volatile_dead_darkwood"
+  },
+  "wand": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "wand"
+  },
+  "wand/wand_new_002": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "wand_new_002"
+  },
+  "wand_boneblast/textures": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "textures"
+  },
+  "warbanner/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 11,
+   "raw": "aoe"
+  },
+  "warbanner/stain": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "stain"
+  },
+  "warcries/ancestors": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "ancestors"
+  },
+  "warcries/ancestral_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "ancestral_cry"
+  },
+  "warcries/debuff": {
+   "zh": "減益效果",
+   "src": "自译(词表)",
+   "files": 5,
+   "raw": "debuff"
+  },
+  "warcries/divine_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "divine_cry"
+  },
+  "warcries/empowered_attacks": {
+   "zh": "強化攻擊",
+   "src": "自译(词表)",
+   "files": 16,
+   "raw": "empowered_attacks"
+  },
+  "warcries/enduring_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "enduring_cry"
+  },
+  "warcries/infernal_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 7,
+   "raw": "infernal_cry"
+  },
+  "warcries/intimidating_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "intimidating_cry"
+  },
+  "warcries/rallying_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 9,
+   "raw": "rallying_cry"
+  },
+  "warcries/seismic_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 5,
+   "raw": "seismic_cry"
+  },
+  "warcries/spiritual_cry": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 28,
+   "raw": "spiritual_cry"
+  },
+  "warcries/taunt": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "taunt"
+  },
+  "warcry_infernal/material": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "material"
+  },
+  "warcry_new": {
+   "zh": "戰吼 new",
+   "src": "自译·含未译词元",
+   "files": 7,
+   "raw": "warcry_new"
+  },
+  "warrior_earthshatter/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "tex"
+  },
+  "warrior_hammerfall/hammer_model": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "hammer_model"
+  },
+  "water_elemental": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "water_elemental"
+  },
+  "waterfalls/sewers": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "sewers"
+  },
+  "waternova": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "waternova"
+  },
+  "weapon_effects/celestial_weapon": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "celestial_weapon"
+  },
+  "weapon_effects/dusk": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 6,
+   "raw": "dusk"
+  },
+  "weapon_effects/ggg": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "ggg"
+  },
+  "weapon_effects/illusionist": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "illusionist"
+  },
+  "weapon_hit_fx/elemental_powerups": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "elemental_powerups"
+  },
+  "weapon_hit_fx/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 4,
+   "raw": "fx"
+  },
+  "weapon_supports/fx": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "fx"
+  },
+  "weapon_supports/fx_gore": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "fx_gore"
+  },
+  "werewolf_lunarblessing/tex": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "tex"
+  },
+  "whirlwind": {
+   "zh": "旋風",
+   "src": "自译(词表)",
+   "files": 13,
+   "raw": "whirlwind"
+  },
+  "will_o_wisp": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "will_o_wisp"
+  },
+  "will_o_wisp/new": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 2,
+   "raw": "new"
+  },
+  "will_o_wisp/pack_o_wisps": {
+   "zh": "怪物群 o wisps",
+   "src": "自译·含未译词元",
+   "files": 2,
+   "raw": "pack_o_wisps"
+  },
+  "wind_walk": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 1,
+   "raw": "wind_walk"
+  },
+  "wind_whip_cast": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 8,
+   "raw": "wind_whip_cast"
+  },
+  "wither/aoe": {
+   "zh": "",
+   "src": "untranslated",
+   "files": 3,
+   "raw": "aoe"
+  },
+  "wither/buff": {
+   "zh": "增益效果",
+   "src": "自译(词表)",
+   "files": 1,
+   "raw": "buff"
+  },
+  "wither/surge": {
+   "zh": "元素波動",
+   "src": "自译(词表)",
+   "files": 2,
+   "raw": "surge"
+  }
+ }
+}
