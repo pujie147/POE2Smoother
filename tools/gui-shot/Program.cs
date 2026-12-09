@@ -243,15 +243,11 @@ typeof(MainWindow).GetMethod("UpdateShaderWhitelistUi", BindingFlags.Instance | 
     .Invoke(window, null);
 void ExpandWhitelistGroups()
 {
-    // 两级(桶→目录组)一起摊开,否则截图里只有桶头。
+    // 桶→行一级(2026-12-09 拍平):摊开每个桶即可看到全部行。
     var buckets = (System.Collections.IEnumerable)typeof(MainWindow)
         .GetField("_shaderBuckets", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
     foreach (dynamic b in buckets)
-    {
         b.IsExpanded = true;
-        foreach (dynamic g in b.Groups)
-            g.IsExpanded = true;
-    }
 }
 
 void EnterWhitelist()

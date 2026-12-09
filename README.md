@@ -138,7 +138,7 @@ Windows 上解压 ZIP 后直接运行 `poe2smoother.exe`（首次被 SmartScreen
 | 降分辨率（激进） | 在贴图压缩之上再降一半分辨率 | material | 软粒子转 BC3 保留柔和边缘（-75%）、opaque 用 BC1（-87%）；**会改变图集 UV 切取，先实机 A/B** |
 | 网格 LOD | `.fmt` 官方 LOD00→LOD1/2 | fx | 用同目录官方降模替换，最安全 |
 | 网格减面 | `.fmt` 顶点聚类 decimation | fx | 强度滑条 0–100；billboard/quad 跳过 |
-| shader 精简 | `.fxgraph` 按图结构现算谓词，纯接线精简（约 -85% 字节） | fx | 仍渲染可辨认效果，淡入/脉动变常量属预期，风险最高；勾选后下方出现**可折叠的「shader 白名单」**（默认折叠）：本机谓词命中的每个 `.fxgraph` 全部列入、按用途分两级（大类→目录，如 外观特效MTX/技能特效/通用着色图/环境材质/联赛地形），每行带繁体中文名（对照实测表，来源见悬停提示），默认全勾，取消勾选的图完全不处理（不精简也不回退置空）；逐文件名实测一览（每次应用约 367 个）见 [docs/shader-simplify.md](docs/shader-simplify.md) |
+| shader 精简 | `.fxgraph` 按图结构现算谓词，纯接线精简（约 -85% 字节） | fx | 仍渲染可辨认效果，淡入/脉动变常量属预期，风险最高；勾选后下方出现**可折叠的「shader 白名单」**（默认折叠）：本机谓词命中的每个 `.fxgraph` 全部列入、按用途分大类（外观特效MTX/技能特效/通用着色图/环境特效/联赛地形/环境材质），桶内按目录排序并在行上灰字标注目录，每行带繁体中文名（对照实测表，来源见悬停提示），默认全勾，取消勾选的图完全不处理（不精简也不回退置空）；逐文件名实测一览（每次应用约 367 个）见 [docs/shader-simplify.md](docs/shader-simplify.md) |
 
 CLI 等价：`--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mesh-lod` / `--mesh-decimate <0-100>`，
 白名单剔除对应 `--shader-exclude <路径,路径>` 与 `--texture-exclude <路径,路径>`（与 GUI 取消勾选等价：既不压缩、

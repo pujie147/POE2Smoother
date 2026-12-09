@@ -855,19 +855,22 @@ if (kindText.Text?.Contains("Steam") != true)
     if (Rows().Any(r => !r.IsSelected))
         throw new Exception("every row is ticked by default (默认全勾)");
 
-    // 两级:用途桶(按文件数排序)→ 目录组。graphs 桶最大排第一;目录组显示末段,副标给完整键。
+    // 一级:用途桶(按文件数排序)→ 行。graphs 桶两张排第一;行上灰字=目录组键,散图桶留空。
     var wlBuckets = (System.Collections.Generic.IList<ShaderWhiteBucketNode>)typeof(MainWindow)
         .GetField("_shaderBuckets", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(wlWindow)!;
     if (wlBuckets.Count != 4)
         throw new Exception($"expected four purpose buckets, got {wlBuckets.Count}: {string.Join(" | ", wlBuckets.Select(b => b.Label))}");
-    if (wlBuckets[0].Label != "通用著色图" || wlBuckets[0].FileCount != 2 ||
-        wlBuckets[0].Groups[0].Display != "masks" || wlBuckets[0].Groups[0].Sublabel != "general/masks" ||
+    if (wlBuckets[0].Label != "通用著色图" || wlBuckets[0].FileCount != 2 || wlBuckets[0].Rows.Count != 2 ||
+        wlBuckets[0].Rows[0].DirKey != "general/masks" || !wlBuckets[0].Rows[0].HasDirKey ||
         !wlBuckets.Any(b => b.Label == "技能特效") || !wlBuckets.Any(b => b.Label == "联赛地形") ||
-        wlBuckets.First(b => b.Key == "materials").Groups[0].Display != "(本目录散图)")
-        throw new Exception($"bucket/group structure wrong: {string.Join(" | ", wlBuckets.Select(b => $"{b.Label}({b.FileCount})"))}");
-    // 折叠是默认;外层白名单展开时桶和组也都是折着的,搜索才会自动摊开。
-    if (wlBuckets.Any(b => b.IsExpanded) || wlBuckets.Any(b => b.Groups.Any(g => g.IsExpanded)))
-        throw new Exception("whitelist buckets/groups must start folded");
+        wlBuckets.First(b => b.Key == "materials").Rows[0].HasDirKey)
+        throw new Exception($"bucket/row structure wrong: {string.Join(" | ", wlBuckets.Select(b => $"{b.Label}({b.FileCount})"))}");
+    // 桶内按路径排序:同目录相邻(两张 masks 挨着)。
+    if (wlBuckets[0].Rows[0].Path.Contains("masks") != wlBuckets[0].Rows[1].Path.Contains("masks"))
+        throw new Exception("rows inside a bucket must sort by path so same-directory entries stay adjacent");
+    // 折叠是默认;外层白名单展开时桶也是折着的,搜索才会自动摊开。
+    if (wlBuckets.Any(b => b.IsExpanded))
+        throw new Exception("whitelist buckets must start folded");
 
     // 每行都有繁体名(查无此名退回磁盘原名):zh 优先时主标签=中文名、副标签=文件名。
     var fresnel = Rows().First(r => r.Path.Contains("mask_fresnelstatic"));
@@ -887,15 +890,15 @@ if (kindText.Text?.Contains("Steam") != true)
         throw new Exception($"unticking a row must persist: {Settings()}");
     if (!wlSummary.Text!.Contains("4/5"))
         throw new Exception($"count after untick: {wlSummary.Text}");
-    // 整桶退空 = false;两行组里退一行 = 桶与组都半选 null(计数不缩水,状态逐级上汇)。
+    // 整桶退空 = false;两行桶里退一行 = 半选 null(桶计数不缩水,三态从行上汇)。
     var materialBucket = wlBuckets.First(b => b.Key == "materials");
-    if (materialBucket.IsSelected != false || materialBucket.Groups[0].IsSelected != false)
-        throw new Exception("a fully unticked bucket must read false at both levels, not indeterminate");
+    if (materialBucket.IsSelected != false)
+        throw new Exception("a fully unticked single-row bucket must read false, not indeterminate");
     var graphsBucket = wlBuckets[0];
     Rows().First(r => r.Path.Contains("mask_fresnelstatic")).IsSelected = false;
     Dispatcher.UIThread.RunJobs();
-    if (graphsBucket.IsSelected != null || graphsBucket.Groups[0].IsSelected != null)
-        throw new Exception("a half-unticked bucket/group must be three-state (indeterminate)");
+    if (graphsBucket.IsSelected != null)
+        throw new Exception("a half-unticked bucket must be three-state (indeterminate)");
     if (!wlSummary.Text!.Contains("3/5"))
         throw new Exception($"count after second untick: {wlSummary.Text}");
 
@@ -914,19 +917,21 @@ if (kindText.Text?.Contains("Steam") != true)
     if (Settings().Contains("rainshader") || Settings().Contains("mask_fresnelstatic"))
         throw new Exception("all-ticked must store no exclusions");
 
-    // Search filters within the buckets and auto-expands the matches (a hit hidden in a folded
-    // group would make the box useless); clearing the query folds back to the default.
+    // Search filters the rows inside the buckets and auto-expands the matches (a hit hidden in a
+    // folded bucket would make the box useless); clearing the query folds back to the default.
     // 用繁体名搜:命中行藏在折叠桶里也必须被摊开,否则中文名没法当检索入口。
     wlSearch.Text = "降雨";
     Dispatcher.UIThread.RunJobs();
-    if (wlBuckets.Count != 1 || !wlBuckets[0].IsExpanded ||
-        wlBuckets[0].Groups.Count != 1 || !wlBuckets[0].Groups[0].IsExpanded ||
-        wlBuckets[0].Groups[0].Rows.Count != 1)
-        throw new Exception($"search must filter and auto-expand both levels: {wlBuckets.Count} buckets");
+    if (wlBuckets.Count != 1 || !wlBuckets[0].IsExpanded || wlBuckets[0].Rows.Count != 1)
+        throw new Exception($"search must filter and auto-expand: {wlBuckets.Count} buckets");
+    // 目录键也是检索入口(搜 masks 命中两张遮罩图)。
+    wlSearch.Text = "general/masks";
+    Dispatcher.UIThread.RunJobs();
+    if (wlBuckets.Count != 1 || wlBuckets[0].Rows.Count != 2)
+        throw new Exception($"searching a dir key must hit its rows: {wlBuckets.Count} buckets");
     wlSearch.Text = "";
     Dispatcher.UIThread.RunJobs();
-    if (wlBuckets.Count != 4 || wlBuckets.Any(b => b.IsExpanded) ||
-        wlBuckets.Any(b => b.Groups.Any(g => g.IsExpanded)))
+    if (wlBuckets.Count != 4 || wlBuckets.Any(b => b.IsExpanded))
         throw new Exception("clearing search must restore the folded four-bucket list");
 
     // 语言开关只互换主/副标签(中文名 ↔ 磁盘原名),名与勾选状态都不丢。
@@ -943,31 +948,29 @@ if (kindText.Text?.Contains("Steam") != true)
     if (Rows().First(r => r.Path.Contains("mask_fresnelstatic")).Label != "靜態菲涅爾遮罩著色器")
         throw new Exception("switching back must restore the 繁體 label");
 
-    // 组/桶头行勾选走真实处理器:一次点击整组(目录)退,再一次点击整桶退,再逐层勾回。
-    var wlGroupClick = typeof(MainWindow).GetMethod("OnShaderWhiteGroupClick",
-        BindingFlags.Instance | BindingFlags.NonPublic)!;
+    // 桶头行勾选走真实处理器:一次点击整桶退,再一次点击整桶勾回。
+    // (语言切换/搜索会重建节点树,桶对象必须现取——旧引用已不在列表里。)
     var wlBucketClick = typeof(MainWindow).GetMethod("OnShaderWhiteBucketClick",
         BindingFlags.Instance | BindingFlags.NonPublic)!;
-    // 语言切换/搜索会重建节点树,桶对象必须现取(旧引用已不在列表里)。
-    var masksBox = new CheckBox { DataContext = wlBuckets[0].Groups[0], IsChecked = false };
-    wlGroupClick.Invoke(wlWindow, new object?[] { masksBox, new RoutedEventArgs() });
+    var graphsBox = new CheckBox { DataContext = wlBuckets[0], IsChecked = false };
+    wlBucketClick.Invoke(wlWindow, new object?[] { graphsBox, new RoutedEventArgs() });
     Dispatcher.UIThread.RunJobs();
     if (!Settings().Contains("mask_fresnelstatic") || !Settings().Contains("mask_texturestatic") ||
         !wlSummary.Text!.Contains("3/5"))
-        throw new Exception($"group untick must exclude the whole directory: {wlSummary.Text}");
+        throw new Exception($"bucket untick must exclude the whole bucket: {wlSummary.Text}");
     var spellsBucket = wlBuckets.First(b => b.Key == "spells");
     var spellsBox = new CheckBox { DataContext = spellsBucket, IsChecked = false };
     wlBucketClick.Invoke(wlWindow, new object?[] { spellsBox, new RoutedEventArgs() });
     Dispatcher.UIThread.RunJobs();
     if (!Settings().Contains("glow_a") || !wlSummary.Text!.Contains("2/5"))
-        throw new Exception($"bucket untick must exclude the whole bucket: {wlSummary.Text}");
-    masksBox.IsChecked = true;
-    wlGroupClick.Invoke(wlWindow, new object?[] { masksBox, new RoutedEventArgs() });
+        throw new Exception($"second bucket untick must stack on the first: {wlSummary.Text}");
+    graphsBox.IsChecked = true;
+    wlBucketClick.Invoke(wlWindow, new object?[] { graphsBox, new RoutedEventArgs() });
     spellsBox.IsChecked = true;
     wlBucketClick.Invoke(wlWindow, new object?[] { spellsBox, new RoutedEventArgs() });
     Dispatcher.UIThread.RunJobs();
     if (Settings().Contains("mask_fresnelstatic") || Settings().Contains("glow_a"))
-        throw new Exception("re-ticking group/bucket must restore everything");
+        throw new Exception("re-ticking buckets must restore everything");
 
     // 全部取消: every row excluded at once (still untouched, never fallback-blanked);
     // 全部勾回: unrestricted again in one click.

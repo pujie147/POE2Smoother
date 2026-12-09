@@ -4,8 +4,8 @@
 > 2026-11-23 起,判定不再看文件名:`FxGraphSimplify.TrySimplify`(`src/PsRules/Compression/FxGraphSimplify.cs`)
 > 对三根内每个 `.fxgraph` 现算结构谓词。GUI「shader 精简」勾选框与 CLI `--compress-shader` 是总开关;
 > GUI 勾选后还会列出**shader 白名单**(可折叠,默认折叠,展开/勾选时对本机客户端后台扫描现算):
-> 谓词命中的 `.fxgraph`**全部列入**,按用途分两级(`ShaderTaxonomy`:外观特效MTX/技能特效/通用著色图/
-> 环境特效/联赛地形/环境材质/其他 → 目录;桶与组三态总勾选,碎目录并入「其他小目录」),默认全勾,
+> 谓词命中的 `.fxgraph`**全部列入**,按用途分桶(`ShaderTaxonomy`:外观特效MTX/技能特效/通用著色图/
+> 环境特效/联赛地形/环境材质/其他;桶三态总勾选,桶内按路径排序、目录组键灰字注在行上),默认全勾,
 > 取消勾选的图**完全不处理**——既不精简,也不像「谓词拒绝」那样回退置空(它是玩家显式保留的图)。
 > 每行的繁體中文名逐字取自本页 §3(嵌入资源 `src/PsRules/Labels/shader-names.json`,由
 > `scripts/shader-names.py` 从本表再生成):对照来源标注进悬停提示,表外名退回磁盘原名,不自造。
