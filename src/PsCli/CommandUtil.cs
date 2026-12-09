@@ -216,6 +216,21 @@ internal static class CommandUtil
             options.DecimateStrength = value;
         }
 
+        // The shader whitelist as a flag: additive on top of the profile's list, deduplicated
+        // case-insensitively (paths compare that way everywhere else). Like the GUI, an excluded
+        // graph stays completely untouched — not compressed, not fallback-blanked.
+        var excluded = args.Get("shader-exclude");
+        if (!string.IsNullOrWhiteSpace(excluded))
+        {
+            var list = options.ShaderExcluded ?? [];
+            var seen = new HashSet<string>(list, StringComparer.OrdinalIgnoreCase);
+            foreach (var raw in excluded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                if (seen.Add(raw))
+                    list.Add(raw);
+            if (list.Count > 0)
+                options.ShaderExcluded = list;
+        }
+
         return options;
     }
 

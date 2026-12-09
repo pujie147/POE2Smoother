@@ -186,6 +186,7 @@ public sealed class AppService
                                 foreach (var path in baselinePlan.SkippedExperimental) nothing.SkippedExperimental.Add(path);
                                 nothing.SkippedFxCount = baselinePlan.SkippedFxCount;
                                 nothing.SkippedMaterialCount = baselinePlan.SkippedMaterialCount;
+                                nothing.WhitelistIgnoredCount = baselinePlan.WhitelistIgnoredCount;
 
                                 // Index, backup chain, applied hashes and FileCount stay untouched:
                                 // the live patch IS this plan. Only the choice metadata moves to
@@ -991,6 +992,40 @@ public sealed class AppService
         using var session = IndexSession.OpenReadOnly(game);
         var paths = session.RuleCandidateFiles().Select(f => f.Path!);
         return RulePackBuilder.Build(paths, name, clientBuild);
+    }
+
+    /// <summary>
+    /// Shader whitelist scan for the GUI (see <see cref="CompressionPlanner.ListSimplifiableShaders"/>).
+    /// Prefers the pre-apply baseline index when one exists: after an apply the live records of
+    /// simplified graphs carry our own reduced bytes, which the predicate (correctly) refuses — the
+    /// list would come back empty and the untick buttons would have nothing to show. A standalone
+    /// (ggpk) backup is an index export that cannot open as a bundle index; the fallback there is
+    /// the live session, with the honest emptiness above. Any failure opening the baseline also
+    /// falls back rather than hiding the scan.
+    /// </summary>
+    public List<CompressionPlanner.ShaderWhitelistEntry> ListSimplifiableShaders(GameLocation game, IgnoreList ignore)
+    {
+        var state = LoadMatchingState(game);
+        if (state != null && game.IsSteamBundles)
+        {
+            var backup = state.BackupPath;
+            if (!string.IsNullOrEmpty(backup) && File.Exists(backup))
+            {
+                try
+                {
+                    using var baseline = IndexSession.OpenReadOnly(backup, game.BundlesDir);
+                    return CompressionPlanner.ListSimplifiableShaders(baseline, ignore);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Warn(_paths,
+                        $"Whitelist scan fell back to the live index ({ex.GetType().Name}: {ex.Message}).");
+                }
+            }
+        }
+
+        using var live = IndexSession.OpenReadOnly(game);
+        return CompressionPlanner.ListSimplifiableShaders(live, ignore);
     }
 
     private static PatchPlan BuildPlan(IndexSession session, ApplyRequest request)

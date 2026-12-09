@@ -21,7 +21,8 @@ internal static class ApplyCommand
             Console.WriteLine($"Would apply {preview.Changes.Count} files ({ArchiveUtil.FormatBytes(preview.TotalBytes)})");
             Console.WriteLine($"preset: {request.Preset}, pack: {pack.Name}, " +
                               $"tier: {RiskTiers.ToKey(request.MaxTier)}");
-            Console.WriteLine($"ignored: {preview.Ignored.Count}, missing: {preview.Missing.Count}");
+            Console.WriteLine($"ignored: {preview.Ignored.Count} (shader 白名单剔除 {preview.WhitelistIgnoredCount}), " +
+                              $"missing: {preview.Missing.Count}");
             Console.WriteLine($"unchanged: {preview.Unchanged.Count}, skippedExperimental: {preview.SkippedExperimental.Count}" +
                               $" (fx {preview.SkippedFxCount}, material {preview.SkippedMaterialCount})");
             Console.WriteLine();

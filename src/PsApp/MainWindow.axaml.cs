@@ -28,6 +28,15 @@ public partial class MainWindow : Window
     private bool _restoreArmed;
     private bool _applyArmed;
     private bool _materialConfirmed;
+    // shader 白名单:扫描结果(缓存)、行集合、以及落盘的剔除路径。_shaderExcluded 独立于行集合,
+    // 因为列表只有在扫过之后才存在——没扫描时旧存档里的剔除项必须原样保留、照常生效。
+    private readonly ObservableCollection<ShaderWhiteRow> _shaderRows = [];
+    private readonly ObservableCollection<ShaderWhiteRow> _shaderVisible = [];
+    private List<CompressionPlanner.ShaderWhitelistEntry>? _shaderEntries;
+    private bool _shaderScanning;
+    private string? _shaderScanError;
+    private List<string>? _shaderExcluded;
+    private bool _shaderRowBulk;
 
     public MainWindow()
     {
@@ -75,6 +84,8 @@ public partial class MainWindow : Window
         MeshLodCheck.IsChecked = compression.MeshLod;
         MeshDecimateCheck.IsChecked = compression.MeshDecimate;
         DecimateSlider.Value = compression.ClampedStrength;
+        _shaderExcluded = compression.ShaderExcluded is { Count: > 0 } ? [.. compression.ShaderExcluded] : null;
+        ShaderWhitelistList.ItemsSource = _shaderVisible;
         UpdateCompressionUi();
         GroupFilterBox.ItemsSource = new[]
         {
@@ -259,6 +270,9 @@ public partial class MainWindow : Window
 
         _game = location;
         _pack = null;
+        // Different target, different graphs: a cached whitelist from the old client would tick
+        // boxes for paths that may not exist here.
+        InvalidateShaderWhitelistScan();
         ShowDetectedGame();
         SetStatus($"已选择 / selected: {location.KindLabel} · {location.TargetPath}");
         RefreshStatus();
@@ -329,6 +343,9 @@ public partial class MainWindow : Window
 
             _pack = pack;
             RefreshCategories();
+            // A fresh pack means a fresh client scan: whitelist rows and their category labels
+            // both derive from it.
+            InvalidateShaderWhitelistScan();
             AppendLog($"规则包已生成:{stats.Rules} 条规则、{stats.Categories} 个类别、跳过 {stats.Skipped} 个不支持的路径 / " +
                           $"rule pack built: {stats.Rules} rules, {stats.Categories} categories, {stats.Skipped} skipped.");
             StatusText.Text = pack.RuleCount == 0
@@ -361,6 +378,7 @@ public partial class MainWindow : Window
         {
             _pack = RulePackStore.Load(path);
             RefreshCategories();
+            InvalidateShaderWhitelistScan();
             AppendLog($"已载入规则包:{path} / rule pack loaded: {path}");
         }
         catch (Exception ex)
@@ -664,15 +682,23 @@ public partial class MainWindow : Window
                 var fallbackEn = preview.CompressionFallbackFiles > 0
                     ? $" {preview.CompressionFallbackFiles} of them cannot be compressed and fall back to blanking."
                     : "";
+                // Say it here rather than let the whitelist removals hide inside "ignored": these
+                // files are untouched because the player unticked them.
+                var whitelistZh = preview.WhitelistIgnoredCount > 0
+                    ? $"另有 {preview.WhitelistIgnoredCount} 个 shader 图已从白名单剔除,完全不处理。"
+                    : "";
+                var whitelistEn = preview.WhitelistIgnoredCount > 0
+                    ? $" {preview.WhitelistIgnoredCount} graphs unticked from the shader whitelist stay completely untouched."
+                    : "";
                 // Full per-kind accounting, not just the compression count: this apply also writes
                 // blanking/script changes, and "367 active" with no breakdown is what read as a bug.
                 var impact = ImpactDetail(preview, request.Compression, request.BlankStyle, shortForm: false);
                 MaterialConfirmText.Text =
                     $"本次应用将变更 {preview.Changes.Count} 个文件" +
                     $"(其中 {preview.CompressionFiles} 个做渲染压缩:保留视觉、降低负载):\n{impact}\n" +
-                    $"{fallbackZh}实验性,需实机验证。 / " +
+                    $"{fallbackZh}{whitelistZh}实验性,需实机验证。 / " +
                     $"This apply changes {preview.Changes.Count} files ({preview.CompressionFiles} " +
-                    $"render-compressed: visuals kept, cheaper to render): breakdown above.{fallbackEn} " +
+                    $"render-compressed: visuals kept, cheaper to render): breakdown above.{fallbackEn}{whitelistEn} " +
                     "Experimental — verify in game.";
                 MaterialConfirmWarning.Text =
                     "渲染压缩是实验性的:压缩后的特效需实机验证;工具会先备份,之后可以还原。 / " +
@@ -726,7 +752,10 @@ public partial class MainWindow : Window
             }
             var attempted = plan.Changes.Count + plan.Unchanged.Count + plan.Ignored.Count
                 + plan.Missing.Count + plan.Unsupported.Count + plan.SkippedExperimental.Count;
-            var buckets = $"未变 {plan.Unchanged.Count} / unchanged · 忽略 {plan.Ignored.Count} / ignored · " +
+            var whitelistNote = plan.WhitelistIgnoredCount > 0
+                ? $"(含白名单剔除 {plan.WhitelistIgnoredCount})"
+                : "";
+            var buckets = $"未变 {plan.Unchanged.Count} / unchanged · 忽略 {plan.Ignored.Count}{whitelistNote} / ignored · " +
                           $"缺失 {plan.Missing.Count} / missing · 不支持 {plan.Unsupported.Count} / unsupported · " +
                           $"实验 {plan.SkippedExperimental.Count} / experimental " +
                           $"(特效 {plan.SkippedFxCount} · 材质 {plan.SkippedMaterialCount})";
@@ -745,7 +774,9 @@ public partial class MainWindow : Window
                     : plan.SkippedExperimental.Count == attempted
                         ? "所选类别全是置空类资源:把「风险档」调到 fx(特效)或 material(材质)后重试 / every matched rule blanks a resource — raise the risk tier to fx (effects) or material and retry"
                         : plan.Ignored.Count == attempted
-                            ? "全部被忽略列表拦截 / everything was blocked by the ignore list"
+                            ? plan.WhitelistIgnoredCount > 0
+                                ? "全部被忽略列表或 shader 白名单剔除拦截 / everything was blocked by the ignore list or the shader whitelist"
+                                : "全部被忽略列表拦截 / everything was blocked by the ignore list"
                             : plan.Unchanged.Count == attempted
                                 ? "命中的文件与替换内容完全相同,无字节变化 / every matched file already contains the replacement — nothing to change"
                                 : "勾选的类别没有命中任何文件 / the selection matched no files";
@@ -887,6 +918,9 @@ public partial class MainWindow : Window
         _ignore = IgnoreList.FromLines((IgnoreBox.Text ?? "").Split('\n'));
         _ignore.Save(_paths.DefaultIgnorePath);
         StatusText.Text = "忽略列表已保存 / Ignore list saved.";
+        // The scan skips ignored paths (they compress or blank regardless of the whitelist), so
+        // editing the list changes which rows deserve to exist.
+        InvalidateShaderWhitelistScan();
     }
 
     private void OnReloadIgnore(object? sender, RoutedEventArgs e)
@@ -896,6 +930,7 @@ public partial class MainWindow : Window
             : IgnoreList.Default();
         IgnoreBox.Text = string.Join(Environment.NewLine, _ignore.Prefixes);
         StatusText.Text = "忽略列表已重新载入 / Ignore list reloaded.";
+        InvalidateShaderWhitelistScan();
     }
 
     private void OnResetIgnore(object? sender, RoutedEventArgs e)
@@ -903,6 +938,7 @@ public partial class MainWindow : Window
         _ignore = IgnoreList.Default();
         IgnoreBox.Text = string.Join(Environment.NewLine, _ignore.Prefixes);
         StatusText.Text = "已恢复默认忽略列表(自己加的行和注释会一并去掉,按「保存」才写进 ignore.txt)/ default ignore list restored — your own lines and comments go with it; press 保存 to write ignore.txt.";
+        InvalidateShaderWhitelistScan();
     }
 
     private void RefreshProfiles()
@@ -962,6 +998,11 @@ public partial class MainWindow : Window
         MeshLodCheck.IsChecked = compression.MeshLod;
         MeshDecimateCheck.IsChecked = compression.MeshDecimate;
         DecimateSlider.Value = compression.ClampedStrength;
+        // The profile carries the whitelist removals; rows (when already scanned) are re-seeded
+        // from them, and an unscanned profile's removals still gate the plan.
+        _shaderExcluded = compression.ShaderExcluded is { Count: > 0 } ? [.. compression.ShaderExcluded] : null;
+        if (_shaderEntries != null)
+            ShowShaderWhitelistEntries(_shaderEntries);
         UpdateCompressionUi();
         NormalizeCompressionTiers("载入档案 / profile load");
         IgnoreBox.Text = string.Join(Environment.NewLine, profile.Ignore);
@@ -1238,10 +1279,232 @@ public partial class MainWindow : Window
         Texture = CompressTexCheck.IsChecked == true,
         TextureDownscale = TexDownscaleCheck.IsChecked == true,
         Shader = CompressShaderCheck.IsChecked == true,
+        // A copy: settings/profiles must not alias the live field the row handlers mutate.
+        ShaderExcluded = _shaderExcluded is { Count: > 0 } ? [.. _shaderExcluded] : null,
         MeshLod = MeshLodCheck.IsChecked == true,
         MeshDecimate = MeshDecimateCheck.IsChecked == true,
         DecimateStrength = (int)DecimateSlider.Value
     };
+
+    // ------------------------------------------------------------------
+    // shader 白名单(默认全勾;折叠;取消勾选 = 该图完全不处理)
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Fold/unfold the whitelist with its master box and kick the first scan. Ticking the box
+    /// 列出 the list — but folded by default, because the accepted set is in the hundreds and the
+    /// point of the box itself was never to browse them.
+    /// </summary>
+    private void UpdateShaderWhitelistVisibility()
+    {
+        var show = CompressionPanel.IsVisible &&
+                   CompressShaderCheck.IsEnabled && CompressShaderCheck.IsChecked == true;
+        ShaderWhitelistBox.IsVisible = show;
+        if (!show)
+            ShaderWhitelistBox.IsExpanded = false; // re-appearing starts folded again (默认折叠)
+        UpdateShaderWhitelistUi();
+        if (show && !_loading)
+            EnsureShaderWhitelistScan();
+    }
+
+    private void EnsureShaderWhitelistScan()
+    {
+        if (!ShaderWhitelistBox.IsVisible || _shaderEntries != null || _shaderScanning)
+            return;
+        if (_game == null)
+            return; // the status line already says 未扫描; nothing to read yet
+        _ = ScanShaderWhitelistAsync();
+    }
+
+    private async Task ScanShaderWhitelistAsync()
+    {
+        if (_shaderScanning || _game == null)
+            return;
+        _shaderScanning = true;
+        _shaderScanError = null;
+        UpdateShaderWhitelistUi();
+        try
+        {
+            var game = _game;
+            // The ignore list as currently typed: it gates the same candidates in the plan, so the
+            // listed rows match what the next 应用 would touch.
+            var ignore = IgnoreList.FromLines((IgnoreBox.Text ?? "").Split('\n'));
+            var entries = await Task.Run(() => _service.ListSimplifiableShaders(game, ignore));
+            ShowShaderWhitelistEntries(entries);
+            AppendLog($"shader 白名单:本机谓词命中 {entries.Count} 个 .fxgraph / {entries.Count} graphs accepted on this client");
+        }
+        catch (Exception ex)
+        {
+            _shaderScanError = ex.Message;
+            LogFailure("shader 白名单扫描", ex);
+        }
+        finally
+        {
+            _shaderScanning = false;
+            UpdateShaderWhitelistUi();
+        }
+    }
+
+    /// <summary>
+    /// Feed the list. Also the seam the headless GUI test and gui-shot call instead of opening a
+    /// client index — the scan is the only part of the whitelist that needs the game.
+    /// </summary>
+    private void ShowShaderWhitelistEntries(IReadOnlyList<CompressionPlanner.ShaderWhitelistEntry> entries)
+    {
+        _shaderEntries = [.. entries];
+        _shaderScanError = null;
+        var labels = ShaderCategoryLabels();
+        var excluded = new HashSet<string>(_shaderExcluded ?? [], StringComparer.OrdinalIgnoreCase);
+        _shaderRows.Clear();
+        foreach (var entry in _shaderEntries)
+        {
+            labels.TryGetValue(entry.Path, out var category);
+            var row = new ShaderWhiteRow
+            {
+                Path = entry.Path,
+                OriginalBytes = entry.OriginalBytes,
+                SimplifiedBytes = entry.SimplifiedBytes,
+                CategoryLabel = category ?? "",
+                SearchText = $"{entry.Path} {category}".ToLowerInvariant(),
+                // 默认全勾:an unscanned/never-touched graph compresses exactly as before this
+                // feature; a row only appears unchecked if the user (or a profile) removed it.
+                IsSelected = !excluded.Contains(entry.Path)
+            };
+            row.PropertyChanged += (_, _) =>
+            {
+                if (!_shaderRowBulk)
+                    CommitShaderWhitelist();
+            };
+            _shaderRows.Add(row);
+        }
+        CommitShaderWhitelist();
+    }
+
+    /// <summary>Category ids double as the whitelist's name source: their labels are the shipped
+    /// official/translated names (labels-zh tables), never invented here.</summary>
+    private Dictionary<string, string> ShaderCategoryLabels()
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (_pack == null)
+            return map;
+        var language = LanguageId() ?? "zh";
+        foreach (var category in _pack.Categories)
+        {
+            foreach (var rule in category.Rules)
+            {
+                if (!rule.Path.EndsWith(".fxgraph", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var (primary, _) = category.LabelPair(language);
+                map[rule.Path] = primary;
+            }
+        }
+        return map;
+    }
+
+    /// <summary>Rebuild the persisted exclusions from the rows: unchecked paths plus everything
+    /// previously excluded that this scan did not list (a client update can drop or restore a
+    /// graph; the user's "never touch this one" must not silently evaporate).</summary>
+    private void CommitShaderWhitelist()
+    {
+        if (_shaderEntries != null)
+        {
+            var next = _shaderRows.Where(r => !r.IsSelected).Select(r => r.Path).ToList();
+            if (_shaderExcluded != null)
+            {
+                var listed = new HashSet<string>(_shaderRows.Select(r => r.Path), StringComparer.OrdinalIgnoreCase);
+                next.AddRange(_shaderExcluded.Where(p => !listed.Contains(p)));
+            }
+            _shaderExcluded = next.Count > 0 ? next : null;
+        }
+        ApplyShaderWhiteFilter();
+        UpdateShaderWhitelistUi();
+        if (_loading)
+            return;
+        // Changing the whitelist invalidates a pending confirmation just like the boxes do.
+        _materialConfirmed = false;
+        MaterialConfirmPanel.IsVisible = false;
+        SaveSettings();
+    }
+
+    private void ApplyShaderWhiteFilter()
+    {
+        var query = (ShaderWhiteSearchBox.Text ?? "").Trim().ToLowerInvariant();
+        _shaderVisible.Clear();
+        foreach (var row in _shaderRows)
+            if (query.Length == 0 || row.SearchText.Contains(query))
+                _shaderVisible.Add(row);
+    }
+
+    private void UpdateShaderWhitelistUi()
+    {
+        var ticked = _shaderRows.Count(r => r.IsSelected);
+        var total = _shaderRows.Count;
+        var excludedCount = _shaderExcluded?.Count ?? 0;
+        var untickedRows = _shaderRows.Count(r => !r.IsSelected);
+        var stale = Math.Max(0, excludedCount - untickedRows);
+        ShaderWhitelistSummary.Text = _shaderScanning
+            ? "扫描中… / scanning…"
+            : _shaderScanError != null
+                ? "扫描失败 / scan failed"
+                : total > 0
+                    ? $"已勾 {ticked}/{total} / {ticked}/{total} ticked" +
+                      (stale > 0 ? $",另保留旧剔除 {stale} / {stale} carried over" : "")
+                    : excludedCount > 0
+                        ? $"未扫描 · 已剔除 {excludedCount} / not scanned, {excludedCount} excluded"
+                        : "展开前自动扫描本机 / scans on tick";
+        ShaderWhitelistStatus.Text = _shaderScanning
+            ? "读取 shader 根目录的 .fxgraph… / reading the shader roots…"
+            : _shaderScanError != null
+                ? $"扫描失败:{_shaderScanError} / scan failed"
+                : total == 0 && _shaderEntries != null
+                    ? "本机谓词没有命中任何 .fxgraph / nothing accepted on this client"
+                    : "";
+    }
+
+    private void InvalidateShaderWhitelistScan()
+    {
+        _shaderEntries = null;
+        _shaderScanError = null;
+        _shaderRows.Clear();
+        _shaderVisible.Clear();
+        UpdateShaderWhitelistUi();
+        EnsureShaderWhitelistScan();
+    }
+
+    private void OnShaderWhiteSearchChanged(object? sender, Avalonia.Controls.TextChangedEventArgs e)
+        => ApplyShaderWhiteFilter();
+
+    private void OnShaderWhiteTickAll(object? sender, RoutedEventArgs e)
+    {
+        _shaderRowBulk = true;
+        foreach (var row in _shaderRows)
+            row.IsSelected = true;
+        _shaderRowBulk = false;
+        // "全部勾回" means unrestricted: stale carried-over entries go with it, or an old client's
+        // list would keep quietly excluding graphs the player can no longer even see unticked.
+        _shaderExcluded = null;
+        CommitShaderWhitelist();
+    }
+
+    private void OnShaderWhiteUntickAll(object? sender, RoutedEventArgs e)
+    {
+        if (_shaderEntries == null)
+            return;
+        _shaderRowBulk = true;
+        foreach (var row in _shaderRows)
+            row.IsSelected = false;
+        _shaderRowBulk = false;
+        CommitShaderWhitelist();
+    }
+
+    private async void OnShaderWhiteRescan(object? sender, RoutedEventArgs e)
+    {
+        _shaderEntries = null;
+        _shaderRows.Clear();
+        _shaderVisible.Clear();
+        UpdateShaderWhitelistUi();
+        await ScanShaderWhitelistAsync();
+    }
 
     private void UpdateCompressionUi()
     {
@@ -1261,6 +1524,8 @@ public partial class MainWindow : Window
         TexDownscaleCheck.IsEnabled = CompressTexCheck.IsChecked == true && tier >= RiskTier.Material;
         DecimateSlider.IsEnabled = MeshDecimateCheck.IsChecked == true;
         DecimateValueText.Text = ((int)DecimateSlider.Value).ToString();
+        // last, so the whitelist sees the panel/tier state just settled above
+        UpdateShaderWhitelistVisibility();
     }
 
     /// <summary>
@@ -1394,6 +1659,39 @@ public partial class MainWindow : Window
             _settings.LastTargetPath = _game.TargetPath;
         SettingsStore.Save(_paths, _settings);
     }
+}
+
+/// <summary>One row of the shader whitelist: a graph the structural predicate accepts on this
+/// client. <see cref="IsSelected"/> false = unticked = the graph stays completely untouched.
+/// The displayed name is the verbatim disk filename (the official identifier, same key the
+/// docs table uses); the category label beside it comes from the shipped name tables.</summary>
+public sealed class ShaderWhiteRow : INotifyPropertyChanged
+{
+    private bool _selected = true;
+
+    public string Path { get; init; } = "";
+    public long OriginalBytes { get; init; }
+    public long SimplifiedBytes { get; init; }
+    public string CategoryLabel { get; init; } = "";
+    public bool HasCategoryLabel => CategoryLabel.Length > 0;
+    public string SearchText { get; init; } = "";
+
+    public string Name => System.IO.Path.GetFileName(Path);
+    public string SizeText => $"{Sizes.FormatBytes(OriginalBytes)} → {Sizes.FormatBytes(SimplifiedBytes)}";
+
+    public bool IsSelected
+    {
+        get => _selected;
+        set
+        {
+            if (_selected == value)
+                return;
+            _selected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
 public sealed class CategoryRow : INotifyPropertyChanged

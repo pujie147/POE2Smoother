@@ -205,6 +205,64 @@ fi
 echo "$PROMO" | grep -qi "compress-then-template" || fail "promotion should note the chosen strategy" "$PROMO"
 dotnet "$CLI" restore --index "$TIERS_INDEX" --yes >/dev/null
 
+# Shader whitelist (--shader-exclude, the GUI list's unticked rows): an excluded graph is left
+# completely untouched — not simplified, and NOT fallback-blanked either, which is exactly what
+# distinguishes it from a graph that merely fails the predicate.
+echo "== CLI end-to-end: shader 白名单 (--shader-exclude) =="
+WL="$TMP/whitelist"
+WL_BUNDLES="$WL/Bundles2"
+WL_INDEX="$WL_BUNDLES/_.index.bin"
+WL_PACK="$WL/pack.json"
+WL_GRAPH="metadata/effects/synthetic/glow.fxgraph"
+
+# TrySimplify demands genuinely smaller bytes: a compact one-line v6 graph would grow back through
+# the re-indented re-serialization alone, so the fixture graph is written indented — two paired
+# register nodes plus twenty unpaired math dummies.
+wl_math=""
+for i in $(seq 0 19); do
+  wl_math+=",
+    {\"type\": \"Multiply\", \"index\": $i}"
+done
+WL_CONTENT=$(printf '{
+  "version": 6,
+  "shader_group": ["Material", "Temporary"],
+  "nodes": [
+    {"type": "InputAlbedoColor", "index": 0, "stage": "Texturing"},
+    {"type": "AlbedoColor", "index": 0, "stage": "Texturing"}%b
+  ],
+  "links": [
+    {"src": {"type": "InputAlbedoColor", "index": 0, "stage": "Texturing", "variable": "output"}, "dst": {"type": "Multiply", "index": 0, "variable": "input"}},
+    {"src": {"type": "Multiply", "index": 0, "variable": "output"}, "dst": {"type": "AlbedoColor", "index": 0, "stage": "Texturing", "variable": "input"}}
+  ]
+}' "$wl_math")
+WL_ORIG=${#WL_CONTENT}
+
+wl_size() { dotnet "$CLI" read-file --index "$WL_INDEX" --path "$WL_GRAPH" | grep "^size" | tr -dc '0-9'; }
+
+dotnet "$CLI" fixture --out "$WL_BUNDLES" --path "$WL_GRAPH" --content "$WL_CONTENT" >/dev/null
+dotnet "$CLI" build-rules --index "$WL_INDEX" --out "$WL_PACK" --name "Whitelist Test" --build synthetic >/dev/null
+
+# Ticked (the default): the predicate accepts it and the plan simplifies it.
+PLAN=$(dotnet "$CLI" plan --index "$WL_INDEX" --pack "$WL_PACK" --experimental fx --blank-style compress-only --compress-shader) || true
+echo "$PLAN" | grep -q "files      : 1" || fail "the structural predicate must accept the fixture graph" "$PLAN"
+echo "$PLAN" | grep -q "whitelist  : 0" || fail "no whitelist removals without the flag" "$PLAN"
+
+# Unticked: reported as a whitelist removal (not unsupported, not blanked), 0 files written, and
+# under compress-then-empty the bytes still stay original. No restore after this apply: nothing
+# was written, so there is no state to undo.
+EXCL=$(dotnet "$CLI" plan --index "$WL_INDEX" --pack "$WL_PACK" --experimental fx --blank-style compress-only --compress-shader --shader-exclude "$WL_GRAPH") || true
+echo "$EXCL" | grep -q "files      : 0" || fail "--shader-exclude must drop the graph from the plan" "$EXCL"
+echo "$EXCL" | grep -q "whitelist  : 1" || fail "plan must count the whitelist removal" "$EXCL"
+dotnet "$CLI" apply --index "$WL_INDEX" --pack "$WL_PACK" --experimental fx --blank-style compress-then-empty --compress-shader --shader-exclude "$WL_GRAPH" --yes >/dev/null
+[ "$(wl_size)" = "$WL_ORIG" ] || fail "--shader-excluded graph must stay byte-for-byte intact ($(wl_size) vs $WL_ORIG)"
+
+# Without the exclusion the same graph really shrinks, and restore gives every byte back.
+dotnet "$CLI" apply --index "$WL_INDEX" --pack "$WL_PACK" --experimental fx --blank-style compress-only --compress-shader --yes >/dev/null
+WL_AFTER=$(wl_size)
+[ "$WL_AFTER" -lt "$WL_ORIG" ] || fail "compressed graph must be smaller than the original ($WL_AFTER vs $WL_ORIG)"
+dotnet "$CLI" restore --index "$WL_INDEX" --yes >/dev/null
+[ "$(wl_size)" = "$WL_ORIG" ] || fail "restore must bring the whole graph back"
+
 # health: the client log is the only party that knows whether a blanked asset actually loaded.
 # Plant a complaint naming the file we blanked; health must find exactly it and say so loudly.
 dotnet "$CLI" apply --index "$TIERS_INDEX" --pack "$TIERS_PACK" --preset safe --experimental fx --yes >/dev/null

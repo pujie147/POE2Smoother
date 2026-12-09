@@ -2,7 +2,10 @@
 
 > 本页回答两个问题:**哪些 `.fxgraph` 每次应用会被精简、哪些为什么被拒**。
 > 2026-11-23 起,判定不再看文件名:`FxGraphSimplify.TrySimplify`(`src/PsRules/Compression/FxGraphSimplify.cs`)
-> 对三根内每个 `.fxgraph` 现算结构谓词,GUI「shader 精简」勾选框与 CLI `--compress-shader` 只是开关。
+> 对三根内每个 `.fxgraph` 现算结构谓词。GUI「shader 精简」勾选框与 CLI `--compress-shader` 是总开关;
+> GUI 勾选后还会列出**shader 白名单**(可折叠,默认折叠,展开/勾选时对本机客户端后台扫描现算):
+> 逐图列出谓词命中的 `.fxgraph`,默认全勾,取消勾选的图**完全不处理**——既不精简,也不像「谓词拒绝」
+> 那样回退置空(它是玩家显式保留的图)。CLI 对应 `--shader-exclude <路径,…>`;剔除列表随设置/档案持久化。
 > 游戏更新后无需改代码:规则从**你自己的客户端索引**现算,与规则包同一哲学。
 
 ## 1. 判定规则(门次序,任一不过 = 不精简,回退按写策略处理)

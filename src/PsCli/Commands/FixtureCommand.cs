@@ -20,10 +20,13 @@ internal static class FixtureCommand
         var gamePath = args.Get("path") ?? "metadata/effects/synthetic/test.ao";
         var content = Encoding.UTF8.GetBytes(args.Get("content") ?? "synthetic-effect");
 
-        if (!gamePath.EndsWith(".ao", StringComparison.OrdinalIgnoreCase) &&
-            !gamePath.EndsWith(".pet", StringComparison.OrdinalIgnoreCase))
+        // The M0-era guard listed only .ao/.pet. The compression gates need synthetic .fxgraph
+        // (and future codecs .fmt/.dds) fixtures, so the list follows the extensions the tool
+        // actually routes somewhere — an unknown suffix is still more likely a typo than intent.
+        string[] known = [".ao", ".pet", ".epk", ".fxgraph", ".mat", ".dds", ".fmt", ".aoc"];
+        if (!known.Any(ext => gamePath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
         {
-            Console.Error.WriteLine("error: --path should end with .ao or .pet for the M0 target.");
+            Console.Error.WriteLine($"error: --path should end with one of {string.Join("/", known)}.");
             return 2;
         }
 

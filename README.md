@@ -138,9 +138,10 @@ Windows 上解压 ZIP 后直接运行 `poe2smoother.exe`（首次被 SmartScreen
 | 降分辨率（激进） | 在贴图压缩之上再降一半分辨率 | material | 软粒子转 BC3 保留柔和边缘（-75%）、opaque 用 BC1（-87%）；**会改变图集 UV 切取，先实机 A/B** |
 | 网格 LOD | `.fmt` 官方 LOD00→LOD1/2 | fx | 用同目录官方降模替换，最安全 |
 | 网格减面 | `.fmt` 顶点聚类 decimation | fx | 强度滑条 0–100；billboard/quad 跳过 |
-| shader 精简 | `.fxgraph` 按图结构现算谓词，纯接线精简（约 -85% 字节） | fx | 仍渲染可辨认效果，淡入/脉动变常量属预期，风险最高；逐文件名实测一览（每次应用约 367 个）见 [docs/shader-simplify.md](docs/shader-simplify.md) |
+| shader 精简 | `.fxgraph` 按图结构现算谓词，纯接线精简（约 -85% 字节） | fx | 仍渲染可辨认效果，淡入/脉动变常量属预期，风险最高；勾选后下方出现**可折叠的「shader 白名单」**（默认折叠）：逐图列出本机谓词命中的每个 `.fxgraph`，默认全勾，取消勾选的图完全不处理（不精简也不回退置空）；逐文件名实测一览（每次应用约 367 个）见 [docs/shader-simplify.md](docs/shader-simplify.md) |
 
-CLI 等价：`--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mesh-lod` / `--mesh-decimate <0-100>`。
+CLI 等价：`--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mesh-lod` / `--mesh-decimate <0-100>`，
+白名单剔除对应 `--shader-exclude <路径,路径>`（与 GUI 取消勾选等价：既不精简、也不回退置空；剔除项随设置/档案保存）。
 
 只处理特效网格 / 粒子贴图 / 结构安全的 shader 图，**跳过怪物与 Gameplay 预告**（剪影与运动本身就是方向信息），
 **`.pet` 配置永不改动**（配置影响技能范围/判定）。所有写入复用既有备份/校验/还原链路，还原零改动。
@@ -172,7 +173,8 @@ CLI 等价：`--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mes
   the bundles no live index record references — unlike `--force`, it cannot leave dangling records.*
 - **独立客户端（`Content.ggpk`）仍是实验性**：写入是原地修改，没有原子提交（详见上一节）。建议先用一份复制的 `Content.ggpk` 试一遍。
 - **会封号吗？** 工具只修改本地客户端文件，不注入内存、不读进程数据。但客户端修改本身存在固有风险，重要账号请自行评估——建议只用 `safe`，并保留备份。
-- 屏蔽粒度是类别级（如"火焰技能""迷雾联赛"）+ 忽略列表按路径前缀微调，暂不支持逐个技能勾选。
+- 屏蔽粒度是类别级（如"火焰技能""迷雾联赛"）+ 忽略列表按路径前缀微调，暂不支持逐个技能勾选；
+  渲染压缩的 shader 白名单是唯一的逐文件勾选入口（只影响精简，不影响置空）。
 
 > 使用本工具修改客户端文件的风险由使用者自行承担。本项目不复用 PoeSmoother 的授权规则数据。
 

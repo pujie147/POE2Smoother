@@ -199,6 +199,68 @@ if ((Tier-Size) -ne $petTemplate) { throw "compression class flags without --bla
 if ($promo -notmatch "compress-then-template") { throw "promotion should note the chosen strategy`n$promo" }
 dotnet $Cli restore --index $tiersIndex --yes | Out-Null
 
+# Shader whitelist (--shader-exclude, the GUI list's unticked rows): an excluded graph is left
+# completely untouched — not simplified, and NOT fallback-blanked either, which is exactly what
+# distinguishes it from a graph that merely fails the predicate.
+Write-Host "== CLI end-to-end: shader whitelist (--shader-exclude) =="
+$wl = Join-Path $Tmp "whitelist"
+$wlBundles = Join-Path $wl "Bundles2"
+$wlIndex = Join-Path $wlBundles "_.index.bin"
+$wlPack = Join-Path $wl "pack.json"
+$wlGraph = "metadata/effects/synthetic/glow.fxgraph"
+
+# TrySimplify demands genuinely smaller bytes: a compact one-line v6 graph would grow back through
+# the re-indented re-serialization alone, so the fixture graph is written indented — two paired
+# register nodes plus twenty unpaired math dummies.
+$wlMath = ""
+$tpl = '{"type": "Multiply", "index": {0}}'
+foreach ($i in 0..19) { $wlMath += ",`n    " + ($tpl -f $i) }
+$wlContent = '{
+  "version": 6,
+  "shader_group": ["Material", "Temporary"],
+  "nodes": [
+    {"type": "InputAlbedoColor", "index": 0, "stage": "Texturing"},
+    {"type": "AlbedoColor", "index": 0, "stage": "Texturing"}' + $wlMath + '
+  ],
+  "links": [
+    {"src": {"type": "InputAlbedoColor", "index": 0, "stage": "Texturing", "variable": "output"}, "dst": {"type": "Multiply", "index": 0, "variable": "input"}},
+    {"src": {"type": "Multiply", "index": 0, "variable": "output"}, "dst": {"type": "AlbedoColor", "index": 0, "stage": "Texturing", "variable": "input"}}
+  ]
+}'
+$wlOrig = $wlContent.Length
+
+function Wl-Size {
+    $read = (dotnet $Cli read-file --index $wlIndex --path $wlGraph) -join "`n"
+    if ($read -match "size\s*:\s*(\d+)") { return [int]$Matches[1] }
+    throw "read-file did not report a size`n$read"
+}
+
+dotnet $Cli fixture --out $wlBundles --path $wlGraph --content $wlContent | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "whitelist fixture failed" }
+dotnet $Cli build-rules --index $wlIndex --out $wlPack --name "Whitelist Test" --build synthetic | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "whitelist build-rules failed" }
+
+# Ticked (the default): the predicate accepts it and the plan simplifies it.
+$plan = (dotnet $Cli plan --index $wlIndex --pack $wlPack --experimental fx --blank-style compress-only --compress-shader) -join "`n"
+if ($plan -notmatch "files      : 1") { throw "the structural predicate must accept the fixture graph`n$plan" }
+if ($plan -notmatch "whitelist  : 0") { throw "no whitelist removals without the flag`n$plan" }
+
+# Unticked: reported as a whitelist removal (not unsupported, not blanked), 0 files written, and
+# under compress-then-empty the bytes still stay original. No restore after this apply: nothing
+# was written, so there is no state to undo.
+$excl = (dotnet $Cli plan --index $wlIndex --pack $wlPack --experimental fx --blank-style compress-only --compress-shader --shader-exclude $wlGraph) -join "`n"
+if ($excl -notmatch "files      : 0") { throw "--shader-exclude must drop the graph from the plan`n$excl" }
+if ($excl -notmatch "whitelist  : 1") { throw "plan must count the whitelist removal`n$excl" }
+dotnet $Cli apply --index $wlIndex --pack $wlPack --experimental fx --blank-style compress-then-empty --compress-shader --shader-exclude $wlGraph --yes | Out-Null
+if ((Wl-Size) -ne $wlOrig) { throw "--shader-excluded graph must stay byte-for-byte intact ($(Wl-Size) vs $wlOrig)" }
+
+# Without the exclusion the same graph really shrinks, and restore gives every byte back.
+dotnet $Cli apply --index $wlIndex --pack $wlPack --experimental fx --blank-style compress-only --compress-shader --yes | Out-Null
+$wlAfter = Wl-Size
+if ($wlAfter -ge $wlOrig) { throw "compressed graph must be smaller than the original ($wlAfter vs $wlOrig)" }
+dotnet $Cli restore --index $wlIndex --yes | Out-Null
+if ((Wl-Size) -ne $wlOrig) { throw "restore must bring the whole graph back" }
+
 # health: the client log is the only party that knows whether a blanked asset actually loaded.
 dotnet $Cli apply --index $tiersIndex --pack $tiersPack --preset safe --experimental fx --yes | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $tiers "logs") | Out-Null

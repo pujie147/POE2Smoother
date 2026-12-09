@@ -70,13 +70,17 @@ for (var i = 0; i < 3000; i++)
 Dispatcher.UIThread.RunJobs();
 window.UpdateLayout();
 
-void Shoot(string name, Action setup)
+void Shoot(string name, Action setup, Action? after = null)
 {
     setup();
     Dispatcher.UIThread.RunJobs();
     window.UpdateLayout();
     foreach (var expander in list.GetLogicalDescendants().OfType<Expander>())
         expander.IsExpanded = true;
+    Dispatcher.UIThread.RunJobs();
+    window.UpdateLayout();
+    // 平移/取景要在版式落定之后做,否则量到的坐标还是折叠时的。
+    after?.Invoke();
     Dispatcher.UIThread.RunJobs();
     window.UpdateLayout();
 
@@ -212,6 +216,63 @@ Shoot("effects-material-unlocked-zh", () =>
     window.FindControl<CheckBox>("TexDownscaleCheck")!.IsChecked = true;
     window.FindControl<CheckBox>("CompressShaderCheck")!.IsChecked = true;
 });
+// shader 白名单:勾选出现、默认折叠;展开后是数百行的全长列表——折叠版式、行宽换行、
+// 头行计数与「已剔除」态都只能看图核对。扫描需要整份客户端,出图不等它:等上面的场景
+// 把检测/建包落定后,用反射把 _game 置空让自动扫描短路,列表改由内部注入口喂真格式。
+var wlSeed = typeof(MainWindow).GetMethod("ShowShaderWhitelistEntries",
+    BindingFlags.Instance | BindingFlags.NonPublic)!;
+typeof(MainWindow).GetField("_game", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(window, null);
+wlSeed.Invoke(window, new object[]
+{
+    new List<PsCore.CompressionPlanner.ShaderWhitelistEntry>
+    {
+        new("metadata/effects/graphs/general/masks/mask_fresnelstatic.fxgraph", 244_000, 32_000),
+        new("metadata/effects/graphs/general/masks/mask_texturestatic.fxgraph", 390_000, 47_000),
+        new("metadata/materials/environment/rainshader.fxgraph", 128_000, 21_000),
+        new("metadata/terrain/leagues/league_affliction/fog_swirl.fxgraph", 96_000, 12_000)
+    }
+});
+
+void EnterWhitelist()
+{
+    ScrollToTop();
+    tabs.SelectedIndex = 1; SelectLanguage("zh"); searchBox.Text = ""; SelectGroup("skills");
+    SelectStrategy("CompressThenTemplate");
+    SelectTier("Material");
+    window.FindControl<CheckBox>("CompressShaderCheck")!.IsChecked = true;
+}
+
+Shoot("effects-shader-wl-folded-zh", EnterWhitelist);
+// 展开后类别列表高达两万五千像素,白名单必须平移到位才在视口里;顺便证明它真的跟着整页滚。
+void PanToWhitelist()
+{
+    var box = window.FindControl<Expander>("ShaderWhitelistBox")!;
+    ILogical? chain = box;
+    while (chain is not null and not DragScrollViewer)
+        chain = chain.GetLogicalParent();
+    if (chain is not DragScrollViewer page)
+        Console.Error.WriteLine("FAIL: 白名单不在整页 DragScrollViewer 里(和类别列表没滚在同一个面上?)");
+    else
+    {
+        var y = box.TranslatePoint(new Point(0, 0), page)?.Y ?? 0;
+        page.Offset = new Vector(0, Math.Clamp(page.Offset.Y + y - 70, 0, page.Extent.Height - page.Viewport.Height));
+    }
+}
+Shoot("effects-shader-wl-open-zh", () =>
+{
+    EnterWhitelist();
+    window.FindControl<Expander>("ShaderWhitelistBox")!.IsExpanded = true;
+}, PanToWhitelist);
+// 头行必须说得清「这张图被玩家剔除了、它这次完全不处理」:拍一张取消勾选后的展开态。
+Shoot("effects-shader-wl-unticked-zh", () =>
+{
+    EnterWhitelist();
+    var rowsField = typeof(MainWindow).GetField("_shaderRows",
+        BindingFlags.Instance | BindingFlags.NonPublic)!;
+    var rows = (System.Collections.IEnumerable)rowsField.GetValue(window)!;
+    ((dynamic)rows.Cast<object>().Skip(1).First()!).IsSelected = false;
+    window.FindControl<Expander>("ShaderWhitelistBox")!.IsExpanded = true;
+}, PanToWhitelist);
 Shoot("confirm-compression-zh", () =>
 {
     // The confirmation panel lives on the Home tab, above the fold if scenes scrolled it: reset

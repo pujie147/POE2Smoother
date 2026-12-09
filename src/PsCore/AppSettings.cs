@@ -62,8 +62,9 @@ public sealed class AppSettings
     }
 
     /// <summary>
-    /// Rendering-side compression toggles. Only bool/int fields, so plain JSON is safe (no enum
-    /// converter needed). Null means a settings file from before compression existed: all off.
+    /// Rendering-side compression toggles: bool/int fields plus the shader whitelist's excluded
+    /// paths (strings) — plain JSON stays safe (no enum converter needed). Null means a settings
+    /// file from before compression existed: all off, whitelist unrestricted.
     /// </summary>
     public CompressionOptions? Compression { get; set; }
 

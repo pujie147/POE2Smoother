@@ -10,6 +10,25 @@ and publish the matching section below as the release body — keep the heading 
 
 ### 新增 / Added
 
+- **shader 白名单勾选(可折叠,默认折叠)** —— 特效页勾上「shader 精简」后下方列出逐图白名单:
+  后台对**本机客户端**现算结构谓词,把会被精简的每个 `.fxgraph` 列成一行(本机实测约 367 行;
+  行名逐字用磁盘文件名,类别中文名取自既有词条表;带搜索框与「全部勾回/全部取消/重新扫描」)。
+  **默认全部勾上 = 与上一提交的行为完全一致**;取消勾选的那张图这次**完全不处理**——既不精简,
+  也刻意**不**落回「谓词拒绝→回退置空」那条路(它是玩家显式保留的图)。列表默认折叠,展开后
+  全长铺开随整页滚动(数百行,不给小滚动条)。剔除路径随设置与档案持久化,计划门不等 GUI 扫描:
+  旧存档载入后第一次应用即生效;全部勾回即清空为「不限定」;客户端已应用时扫描改读**应用前的
+  备份 index**——否则已精简的图会在 live index 里被谓词判成「不再变小」而拒绝,白名单会静默变空。
+  CLI 等价 `--shader-exclude <路径,路径>`;`plan` 的 ignored 行下新增 `whitelist` 计数(JSON 只增不改)。
+  核心 514 项(+15:选项/序列化 5、计划/扫描/应用/重放 10),GUI 无头新增白名单门控用例
+  (出现/折叠/落盘/重开窗口/搜索/两按钮/档位联动),test-all 双门槛新增 CLI 白名单回路。
+  *Ticking「shader 精简」reveals a per-graph whitelist (collapsible, folded by default) computed from
+  your own client: every accepted `.fxgraph` gets a row, all ticked by default — behaviour byte-identical
+  to before this feature. Unticking a graph leaves it completely untouched: neither simplified nor
+  handed to fallback blanking (it is a graph the player explicitly keeps). Removals persist with
+  settings and profiles and gate the plan even before the list is ever scanned; when the client is
+  already patched the scan reads the pre-apply backup index so the list cannot silently empty out.
+  CLI: `--shader-exclude`; `pscli plan` reports a `whitelist` count inside ignored. Core suite 514
+  (+15), new GUI headless gating cases and a new CLI whitelist loop in both release gates.*
 - **压缩勾选框按档位解锁 + 应用影响按类型计数** —— 起因是一次「勾了 shader + 贴图同分辨率 + 降分辨率、应用后只有
   367 个生效」的困惑:数没算错,是贴图属**材质档**、整批被风险档静默跳过,而提示只藏在 tooltip 里。现在
   ①五个压缩勾选框按最低生效档解锁——fx 档开 shader/网格 LOD/减面三框,材质档开贴图两框(同分辨率与降分辨率

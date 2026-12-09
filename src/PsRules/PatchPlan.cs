@@ -31,6 +31,13 @@ public sealed class PatchPlan
     /// <summary>Split of <see cref="SkippedExperimental"/> by tier, for wording and confirmation dialogs.</summary>
     public int SkippedFxCount { get; set; }
 
+    /// <summary>
+    /// How many of <see cref="Ignored"/> are the graphs the user unticked from the shader whitelist
+    /// (the paths are already recorded there; this split exists so the GUI/CLI can tell a whitelist
+    /// removal apart from an ignore.txt hit without re-deriving the exclusion set).
+    /// </summary>
+    public int WhitelistIgnoredCount { get; set; }
+
     public int SkippedMaterialCount { get; set; }
 
     public int TotalFiles => Changes.Count;

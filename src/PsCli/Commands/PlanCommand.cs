@@ -30,6 +30,8 @@ internal static class PlanCommand
                 c.Experimental
             }),
             ignored = plan.Ignored,
+            // Subset of `ignored`: the shader whitelist removals (--shader-exclude / GUI unticks).
+            whitelistIgnored = plan.WhitelistIgnoredCount,
             missing = plan.Missing,
             unsupported = plan.Unsupported,
             unchanged = plan.Unchanged,
@@ -57,6 +59,7 @@ internal static class PlanCommand
         Console.WriteLine($"files      : {plan.Changes.Count}");
         Console.WriteLine($"bytes      : {ArchiveUtil.FormatBytes(plan.TotalBytes)}");
         Console.WriteLine($"ignored    : {plan.Ignored.Count}");
+        Console.WriteLine($"whitelist  : {plan.WhitelistIgnoredCount}");
         Console.WriteLine($"missing    : {plan.Missing.Count}");
         Console.WriteLine($"unsupported: {plan.Unsupported.Count}");
         Console.WriteLine($"unchanged  : {plan.Unchanged.Count}");

@@ -1910,6 +1910,14 @@ Check("tier: legacy settings migrate to material",
     var clone = cloneSrc.Clone();
     clone.Texture = false;
     Check("compression: clone is independent", cloneSrc.Texture && !clone.Texture && clone.DecimateStrength == 70);
+    var wlSrc = new CompressionOptions { Shader = true, ShaderExcluded = ["metadata/effects/a.fxgraph"] };
+    var wlClone = wlSrc.Clone();
+    wlClone.ShaderExcluded!.Add("metadata/effects/b.fxgraph");
+    Check("compression: whitelist clone is independent, exclusions match case-insensitively",
+        wlSrc.ShaderExcluded!.Count == 1 && wlClone.ShaderExcluded!.Count == 2 &&
+        wlClone.IsShaderExcluded("METADATA/EFFECTS/A.FXGRAPH") &&
+        !new CompressionOptions().IsShaderExcluded("metadata/effects/a.fxgraph") &&
+        !new CompressionOptions { ShaderExcluded = [] }.IsShaderExcluded("x"));
 
     var texOnly = new CompressionOptions { Texture = true };
     var downOnly = new CompressionOptions { TextureDownscale = true };
@@ -1964,6 +1972,20 @@ Check("tier: legacy settings migrate to material",
         settingsBack.EffectiveCompression().DecimateStrength == 70 &&
         !settingsBack.EffectiveCompression().Shader);
     Check("compression: null settings section means off", !new AppSettings().EffectiveCompression().AnyEnabled);
+    var wlSettingsBack = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(
+        System.Text.Json.JsonSerializer.Serialize(new AppSettings
+        {
+            Compression = new CompressionOptions { Shader = true, ShaderExcluded = ["a/b.fxgraph"] }
+        }))!;
+    var wlOldBack = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{}")!;
+    Check("compression: whitelist roundtrips through settings json",
+        wlSettingsBack.EffectiveCompression().ShaderExcluded is ["a/b.fxgraph"] &&
+        wlSettingsBack.EffectiveCompression().IsShaderExcluded("a/b.fxgraph"));
+    // An older settings file must not gain a whitelist by deserialization — unrestricted stays
+    // unrestricted (null), the same "missing section never enables" rule as every other toggle.
+    Check("compression: settings without a whitelist stay unrestricted",
+        wlOldBack.EffectiveCompression().ShaderExcluded == null &&
+        !wlOldBack.EffectiveCompression().IsShaderExcluded("a/b.fxgraph"));
     var profile = new Profile
     {
         Name = "comp",
@@ -1975,6 +1997,13 @@ Check("tier: legacy settings migrate to material",
         profileBack.EffectiveCompression().Shader && profileBack.EffectiveCompression().MeshDecimate &&
         profileBack.EffectiveCompression().DecimateStrength == 30);
     Check("compression: null profile section means off", !new Profile().EffectiveCompression().AnyEnabled);
+    var profileWlBack = System.Text.Json.JsonSerializer.Deserialize<Profile>(
+        System.Text.Json.JsonSerializer.Serialize(new Profile
+        {
+            Compression = new CompressionOptions { Shader = true, ShaderExcluded = ["x/y.fxgraph"] }
+        }))!;
+    Check("compression: whitelist survives the profile roundtrip",
+        profileWlBack.EffectiveCompression().IsShaderExcluded("x/y.fxgraph"));
 
     // Fixture: blanking-root files plus art/ compression candidates. Codecs are still M0 stubs,
     // so every candidate must land in Unsupported — never silently written, never blanked instead.
@@ -2749,6 +2778,90 @@ Check("tier: legacy settings migrate to material",
         Check("fxgraph: original graph back after restore",
             graphRecord!.Read().ToArray().SequenceEqual(complex));
     }
+
+    // ---- shader whitelist (GUI「shader 白名单」/ --shader-exclude) ----
+    // An unticked graph stays completely untouched: not simplified, and — unlike a graph that
+    // merely fails the predicate — NOT handed back to fallback blanking either, even though its
+    // category is selected in the pack. The rest of the accepted set behaves exactly as above.
+    var wlOnly = service.BuildPlan(new ApplyRequest
+    {
+        Game = game, Pack = fxPack, RulePackPath = Path.Combine(root2, "pack.json"),
+        Preset = "safe", Ignore = IgnoreList.Default(), MaxTier = RiskTier.Fx,
+        WriteStrategy = WriteStrategy.CompressionOnly,
+        Compression = new CompressionOptions { Shader = true, ShaderExcluded = [customGlow] },
+        Force = true
+    });
+    Check("whitelist: unticked graph is ignored, ticked one still simplifies",
+        wlOnly.Ignored.Contains(customGlow) && wlOnly.WhitelistIgnoredCount == 1 &&
+        wlOnly.Changes.Any(c => c.Path == graphPath && c.Strategy == StrategyKind.SimplifyGraph) &&
+        !wlOnly.Changes.Any(c => c.Path == customGlow) &&
+        !wlOnly.Unsupported.Contains(customGlow));
+    var wlThen = service.BuildPlan(new ApplyRequest
+    {
+        Game = game, Pack = fxPack, RulePackPath = Path.Combine(root2, "pack.json"),
+        Preset = "safe", Ignore = IgnoreList.Default(), MaxTier = RiskTier.Fx,
+        WriteStrategy = WriteStrategy.CompressThenTemplate,
+        Compression = new CompressionOptions { Shader = true, ShaderExcluded = [customGlow] },
+        Force = true
+    });
+    Check("whitelist: unticked graph is not fallback-blanked (untouched end to end)",
+        !wlThen.Changes.Any(c => c.Path == customGlow) &&
+        wlThen.Ignored.Contains(customGlow) &&
+        wlThen.Changes.Any(c => c.Path == graphPath && c.Strategy == StrategyKind.SimplifyGraph));
+    Check("whitelist: gameplay skips stay plain ignores, not whitelist counts",
+        wlThen.Ignored.Contains(monsterGraph) && wlThen.WhitelistIgnoredCount == 1);
+    var wlCase = service.BuildPlan(new ApplyRequest
+    {
+        Game = game, Pack = fxPack, RulePackPath = Path.Combine(root2, "pack.json"),
+        Preset = "safe", Ignore = IgnoreList.Default(), MaxTier = RiskTier.Fx,
+        WriteStrategy = WriteStrategy.CompressionOnly,
+        Compression = new CompressionOptions { Shader = true, ShaderExcluded = [customGlow.ToUpperInvariant()] },
+        Force = true
+    });
+    Check("whitelist: exclusion paths match case-insensitively in the plan",
+        wlCase.Ignored.Contains(customGlow) && !wlCase.Changes.Any(c => c.Path == customGlow));
+
+    // The list the GUI renders must be computed the same way the plan decides — and from the
+    // baseline: after an apply the live records of simplified graphs refuse the predicate, so a
+    // live-index scan would report an empty whitelist on a patched client.
+    var wlEntries = service.ListSimplifiableShaders(game, IgnoreList.Default());
+    Check("whitelist scan: lists both accepted graphs, not the monster copy",
+        wlEntries.Any(e => e.Path == graphPath) && wlEntries.Any(e => e.Path == customGlow) &&
+        wlEntries.All(e => !CompressionOptions.IsGameplayProtected(e.Path)) &&
+        wlEntries.All(e => e.SimplifiedBytes < e.OriginalBytes));
+    var wlRequest = new ApplyRequest
+    {
+        Game = game, Pack = fxPack, RulePackPath = Path.Combine(root2, "pack.json"),
+        Preset = "safe", Ignore = IgnoreList.Default(), MaxTier = RiskTier.Fx,
+        WriteStrategy = WriteStrategy.CompressionOnly,
+        Compression = new CompressionOptions { Shader = true, ShaderExcluded = [customGlow] },
+        Force = true
+    };
+    var wlApplied = service.Apply(wlRequest);
+    Check("whitelist apply: plan reports the exclusion",
+        wlApplied.Plan.WhitelistIgnoredCount == 1 &&
+        wlApplied.Plan.Ignored.Contains(customGlow) &&
+        !wlApplied.Plan.Changes.Any(c => c.Path == customGlow));
+    var wlScanPatched = service.ListSimplifiableShaders(game, IgnoreList.Default());
+    Check("whitelist scan: still lists both graphs while the client is patched",
+        wlScanPatched.Any(e => e.Path == graphPath) && wlScanPatched.Any(e => e.Path == customGlow));
+    using (var read = IndexSession.OpenReadOnly(indexPath, bundles))
+    {
+        read.TryGetFile(customGlow, out var offRecord);
+        Check("whitelist apply: unticked graph keeps its original bytes",
+            offRecord!.Read().ToArray().SequenceEqual(complex));
+        var on = wlApplied.Plan.Changes.First(c => c.Path == graphPath);
+        read.TryGetFile(graphPath, out var onRecord);
+        Check("whitelist apply: ticked graph carries the simplified bytes",
+            on.Replacement != null && onRecord!.Read().ToArray().SequenceEqual(on.Replacement));
+    }
+    var wlRe = service.Apply(wlRequest);
+    Check("whitelist: identical re-apply with exclusions stays a no-op",
+        wlRe.AlreadyApplied && wlRe.Plan.Changes.Count == 0 && wlRe.Plan.WhitelistIgnoredCount == 1);
+    var wlRestore = service.Restore(new RestoreRequest { Game = game });
+    Check("whitelist: restore still returns every graph to its original bytes",
+        wlRestore.RestoredIndex &&
+        HashUtil.Sha256File(indexPath).Equals(originalHash, StringComparison.OrdinalIgnoreCase));
 }
 
 // ---------------------------------------------------------------------------

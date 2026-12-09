@@ -19,7 +19,7 @@ internal static class Cli
         "index", "bundles", "filter", "limit", "out", "game-path", "backup-dir", "backup",
         "path", "content", "game", "ggpk", "pack", "preset", "ignore", "name", "build",
         "language", "profile", "categories", "action", "entry", "index-url", "experimental", "undo-tiers", "blank-style", "log",
-        "decimate-strength"
+        "decimate-strength", "shader-exclude"
     };
 
     public static int Run(string[] args)
@@ -176,6 +176,8 @@ Rendering-side compression (plan/apply; experimental, keeps visuals, needs in-ga
                           Soft particles keep soft edges via BC3 (-75%), opaque via BC1 (-87%);
                           changes atlas UV cropping — use only after in-game A/B
   --compress-shader       structurally-safe .fxgraph graphs -> pass-through simplified graphs (needs fx tier)
+  --shader-exclude <list> comma-separated .fxgraph paths to leave completely untouched even with
+                          --compress-shader on (the GUI whitelist's unticked rows; needs fx tier)
   --mesh-lod              effect meshes -> official LOD1/LOD2 sibling when one exists (needs fx tier)
   --mesh-decimate         vertex-clustering decimation for meshes without a LOD sibling (fx tier)
   --decimate-strength <n> 0-100, higher = fewer triangles kept (default 50)

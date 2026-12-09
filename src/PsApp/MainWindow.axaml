@@ -181,6 +181,53 @@
                             VerticalAlignment="Center" ValueChanged="OnDecimateStrengthChanged"/>
                     <TextBlock x:Name="DecimateValueText" Text="50" Width="32" VerticalAlignment="Center" Foreground="#AAB2C0"/>
                   </StackPanel>
+                  <!-- shader 白名单:勾上「shader 精简」才出现,默认折叠(列表可有数百行)。
+                       整页滚动是本版的既定版式,这里同样全长展开、不内嵌小滚动条。 -->
+                  <Expander x:Name="ShaderWhitelistBox" IsVisible="False" IsExpanded="False">
+                    <Expander.Header>
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="shader 白名单 / Shader whitelist" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="ShaderWhitelistSummary" Foreground="#8E97A6"/>
+                      </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Spacing="6" Margin="0,4,0,0">
+                      <TextBlock Foreground="#8E97A6" FontSize="13" TextWrapping="Wrap"
+                        Text="展开时在本机客户端现算:列出结构谓词会精简的每个 .fxgraph,默认全勾;取消勾选的图完全不处理(既不精简、也不回退置空)。剔除项随设置/档案保存。/ Computed from this client when scanned: every .fxgraph the structural predicate accepts, all ticked by default; unticked graphs stay completely untouched (no simplification, no fallback blanking). Removals persist with settings and profiles."/>
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="ShaderWhiteSearchBox" Width="280" Height="36"
+                                 Watermark="搜索文件名/路径 / Search name or path"
+                                 TextChanged="OnShaderWhiteSearchChanged"/>
+                        <Button x:Name="ShaderWhiteTickAllButton" Content="全部勾回 / Tick all"
+                                Click="OnShaderWhiteTickAll" Height="36" Padding="12,0"/>
+                        <Button x:Name="ShaderWhiteUntickAllButton" Content="全部取消 / Untick all"
+                                Click="OnShaderWhiteUntickAll" Height="36" Padding="12,0"
+                                ToolTip.Tip="一张都不精简(shader 类整体保持原样,也不会被回退置空)/ simplify nothing at all"/>
+                        <Button x:Name="ShaderWhiteRescanButton" Content="重新扫描 / Rescan"
+                                Click="OnShaderWhiteRescan" Height="36" Padding="12,0"
+                                ToolTip.Tip="按当前客户端重算命中集合;游戏更新后点这个 / recompute the accepted set from the current client"/>
+                        <TextBlock x:Name="ShaderWhitelistStatus" VerticalAlignment="Center" Foreground="#8E97A6"
+                                   TextWrapping="Wrap" MaxWidth="420"/>
+                      </StackPanel>
+                      <ItemsControl x:Name="ShaderWhitelistList">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                      Margin="8,2" ToolTip.Tip="{Binding Path}">
+                              <StackPanel Orientation="Horizontal" Spacing="12">
+                                <!-- 名字逐字用磁盘文件名(官方标识),类别中文名来自既有词条表——不自造。 -->
+                                <TextBlock Text="{Binding Name}" MaxWidth="430" MaxLines="1" TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding CategoryLabel}" IsVisible="{Binding HasCategoryLabel}"
+                                           Foreground="#8E97A6" MaxWidth="300" MaxLines="1" TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding SizeText}" Foreground="#8E97A6"/>
+                              </StackPanel>
+                            </CheckBox>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Expander>
                   <TextBlock x:Name="CompressionHint" Foreground="#8E97A6" FontSize="13" TextWrapping="Wrap"
                              Text="只处理特效网格/粒子贴图/结构安全的 shader 图;跳过怪物与 Gameplay 预告;.pet 配置永不改动。候选先压缩:『先压缩则置空』策略下无法压缩的回退置空,『只渲染压缩』下保持原样。/ Effect meshes, particle textures and structurally-safe shader graphs only; monsters/gameplay telegraphs skipped; .pet configs never touched. Candidates compress first: compress-then-* blanks the uncompressible, compress-only leaves them."/>
                 </StackPanel>

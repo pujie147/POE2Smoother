@@ -72,6 +72,19 @@ public static class CompressionPlanner
                 continue;
             }
 
+            // Shader whitelist: a graph the user unticked in the GUI list stays completely
+            // untouched — not simplified, and deliberately NOT handed back to fallback blanking
+            // either ("取消 = 这一张完全不碰", decided 2026-12-09). It is still an IsCandidate
+            // path, so the blanking loop above already skipped it; landing in Ignored keeps every
+            // bucket total honest. Checked before the file is read: the whitelist is a decision
+            // about the path, not about its content.
+            if (ext == ".fxgraph" && options.IsShaderExcluded(path))
+            {
+                plan.Ignored.Add(path);
+                plan.WhitelistIgnoredCount++;
+                continue;
+            }
+
             // Same "already ours" semantics as blanking: our writes live in custom bundles, and
             // Apply rolls back to the baseline before planning, so this only filters previews
             // against a live patched index — it can never hide a real write during Apply.
@@ -189,5 +202,41 @@ public static class CompressionPlanner
             if (path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                 return true;
         return false;
+    }
+
+    /// <summary>One row of the GUI shader whitelist: a graph the predicate accepts on this client,
+    /// with the byte pair the apply would write (original → simplified).</summary>
+    public sealed record ShaderWhitelistEntry(string Path, long OriginalBytes, long SimplifiedBytes);
+
+    /// <summary>
+    /// The graphs <see cref="FxGraphSimplify.TrySimplify"/> actually accepts in this session — the
+    /// rows the whitelist lists. Content-based, so this reads every .fxgraph under the shader roots
+    /// (seconds of I/O: callers must not run it on the UI thread). Monster-protected and ignored
+    /// paths are deliberately absent: the plan skips them regardless of what the box says, and a
+    /// tick that changes nothing would make the list lie. When the client is already patched this
+    /// must run against the baseline index (see <see cref="AppService.ListSimplifiableShaders"/>),
+    /// because live records of simplified graphs hold our reduced bytes, which the predicate
+    /// refuses and the list would silently empty.
+    /// </summary>
+    public static List<ShaderWhitelistEntry> ListSimplifiableShaders(IndexSession session, IgnoreList ignore)
+    {
+        var probe = new CompressionOptions { Shader = true };
+        var entries = new List<ShaderWhitelistEntry>();
+        foreach (var record in session.ParsedFiles())
+        {
+            var path = record.Path!;
+            if (!IsCandidate(path, probe))
+                continue;
+            if (CompressionOptions.IsGameplayProtected(path) || ignore.IsIgnored(path))
+                continue;
+
+            var original = record.Read().ToArray();
+            var simplified = FxGraphSimplify.TrySimplify(original, path);
+            if (simplified != null)
+                entries.Add(new ShaderWhitelistEntry(path, original.LongLength, simplified.LongLength));
+        }
+
+        entries.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
+        return entries;
     }
 }

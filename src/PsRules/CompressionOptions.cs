@@ -18,6 +18,26 @@ public sealed class CompressionOptions
     /// <summary>Rewrite structurally-safe complex .fxgraph shader graphs into pass-through form.</summary>
     public bool Shader { get; set; }
 
+    /// <summary>
+    /// The shader whitelist (GUI: the collapsible list under the「shader 精简」box), stored as the
+    /// *unticked* paths rather than the ticked ones: an unticked graph stays completely untouched
+    /// — neither simplified nor fallback-blanked — and what an inclusion list would mean for graphs
+    /// a future client update adds is a silent "not compressed". As exclusions, new graphs arrive
+    /// ticked, which is what「默认全勾」says. Empty/null = no exclusions = today's unrestricted
+    /// predicate behaviour.
+    /// </summary>
+    public List<string>? ShaderExcluded { get; set; }
+
+    private HashSet<string>? _shaderExcludedSet;
+
+    public bool IsShaderExcluded(string path)
+    {
+        if (ShaderExcluded is not { Count: > 0 })
+            return false;
+        _shaderExcludedSet ??= new HashSet<string>(ShaderExcluded, StringComparer.OrdinalIgnoreCase);
+        return _shaderExcludedSet.Contains(path);
+    }
+
     /// <summary>Swap a mesh for its official lower LOD sibling when one exists.</summary>
     public bool MeshLod { get; set; }
 
@@ -38,6 +58,9 @@ public sealed class CompressionOptions
         Texture = Texture,
         TextureDownscale = TextureDownscale,
         Shader = Shader,
+        // A copied list, not a shared reference: the GUI mutates its working options (ticking
+        // whitelist rows) while the settings/profile instance must keep what was loaded.
+        ShaderExcluded = ShaderExcluded is { Count: > 0 } ? [.. ShaderExcluded] : null,
         MeshLod = MeshLod,
         MeshDecimate = MeshDecimate,
         DecimateStrength = DecimateStrength

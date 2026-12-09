@@ -792,6 +792,132 @@ if (kindText.Text?.Contains("Steam") != true)
 }
 
 // ---------------------------------------------------------------------------
+// shader 白名单:勾选才出现、默认折叠、取消勾选落盘、全勾即不限定
+// ---------------------------------------------------------------------------
+{
+    var wlWindow = new MainWindow();
+    var wlTier = wlWindow.FindControl<ComboBox>("TierBox") ?? throw new Exception("TierBox missing");
+    var wlStyle = wlWindow.FindControl<ComboBox>("BlankStyleBox") ?? throw new Exception("BlankStyleBox missing");
+    var wlShader = wlWindow.FindControl<CheckBox>("CompressShaderCheck") ?? throw new Exception("CompressShaderCheck missing");
+    var wlBox = wlWindow.FindControl<Expander>("ShaderWhitelistBox") ?? throw new Exception("ShaderWhitelistBox missing");
+    var wlSummary = wlWindow.FindControl<TextBlock>("ShaderWhitelistSummary") ?? throw new Exception("ShaderWhitelistSummary missing");
+    var wlSearch = wlWindow.FindControl<TextBox>("ShaderWhiteSearchBox") ?? throw new Exception("ShaderWhiteSearchBox missing");
+    // The scan is the only part that needs a client index; everything downstream runs for real.
+    var wlSeed = typeof(MainWindow).GetMethod("ShowShaderWhitelistEntries",
+        BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new Exception("ShowShaderWhitelistEntries missing");
+    List<PsCore.CompressionPlanner.ShaderWhitelistEntry> Entries() =>
+    [
+        new("metadata/effects/spells/fire/glow_a.fxgraph", 244_000, 32_000),
+        new("metadata/materials/environment/rainshader.fxgraph", 390_000, 47_000),
+        new("metadata/terrain/leagues/breach/fog.fxgraph", 100_000, 20_000)
+    ];
+    var wlRowsField = typeof(MainWindow).GetField("_shaderRows",
+        BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new Exception("_shaderRows missing");
+    List<ShaderWhiteRow> Rows() => ((System.Collections.IEnumerable)wlRowsField.GetValue(wlWindow)!)
+        .Cast<ShaderWhiteRow>().ToList();
+    void WlStyle(WriteStrategy s)
+    {
+        wlStyle.SelectedItem = wlStyle.Items!.OfType<WriteStrategyItem>().First(i => i.Strategy == s);
+        Dispatcher.UIThread.RunJobs();
+    }
+    void WlTier(RiskTier t)
+    {
+        wlTier.SelectedItem = TierItem.For(t);
+        Dispatcher.UIThread.RunJobs();
+    }
+    string Settings() => File.ReadAllText(Path.Combine(home, "settings.json"));
+
+    // Hidden unless the strategy compresses and the shader box is ticked.
+    WlStyle(WriteStrategy.Template);
+    WlTier(RiskTier.Fx);
+    if (wlBox.IsVisible)
+        throw new Exception("the whitelist must stay hidden for a non-compression strategy");
+    WlStyle(WriteStrategy.CompressThenTemplate);
+    if (wlBox.IsVisible)
+        throw new Exception("the whitelist must stay hidden while the shader box is unticked");
+
+    // Ticking lists it — folded by default, because the accepted set runs to hundreds of rows.
+    wlShader.IsChecked = true;
+    Dispatcher.UIThread.RunJobs();
+    if (!wlBox.IsVisible)
+        throw new Exception("checking shader compression must list the whitelist");
+    if (wlBox.IsExpanded)
+        throw new Exception("the whitelist starts folded by default");
+
+    wlSeed.Invoke(wlWindow, new object[] { Entries() });
+    Dispatcher.UIThread.RunJobs();
+    if (!wlSummary.Text!.Contains("3/3"))
+        throw new Exception($"count after seeding: {wlSummary.Text}");
+    if (Rows().Any(r => !r.IsSelected))
+        throw new Exception("every row is ticked by default (默认全勾)");
+
+    // Unticking one row persists the exclusion and the header moves.
+    Rows()[1].IsSelected = false;
+    Dispatcher.UIThread.RunJobs();
+    if (!Settings().Contains("\"ShaderExcluded\"") || !Settings().Contains("rainshader"))
+        throw new Exception($"unticking a row must persist: {Settings()}");
+    if (!wlSummary.Text!.Contains("2/3"))
+        throw new Exception($"count after untick: {wlSummary.Text}");
+
+    // A reopened window carries the exclusion before any scan has run — the unscanned list is
+    // not an empty whitelist, and the plan gate does not wait for the GUI.
+    var wlReopen = new MainWindow();
+    var wlReopenSummary = wlReopen.FindControl<TextBlock>("ShaderWhitelistSummary")!;
+    if (!wlReopenSummary.Text!.Contains("已剔除 1"))
+        throw new Exception($"reopened whitelist must show its carried exclusions: {wlReopenSummary.Text}");
+
+    // All ticked again means unrestricted: no path survives in settings (the key itself stays as
+    // JSON null, the same shape as the other optional fields).
+    Rows()[1].IsSelected = true;
+    Dispatcher.UIThread.RunJobs();
+    if (Settings().Contains("rainshader") || Settings().Contains("glow_a"))
+        throw new Exception("all-ticked must store no exclusions");
+
+    // Search filters the visible rows only.
+    wlSearch.Text = "breach";
+    Dispatcher.UIThread.RunJobs();
+    var wlVisible = (System.Collections.IEnumerable)typeof(MainWindow)
+        .GetField("_shaderVisible", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(wlWindow)!;
+    if (wlVisible.Cast<object>().Count() != 1)
+        throw new Exception("search must filter the whitelist rows");
+    wlSearch.Text = "";
+    Dispatcher.UIThread.RunJobs();
+
+    // 全部取消: every row excluded at once (still untouched, never fallback-blanked);
+    // 全部勾回: unrestricted again in one click.
+    wlWindow.FindControl<Button>("ShaderWhiteUntickAllButton")!
+        .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Dispatcher.UIThread.RunJobs();
+    if (!wlSummary.Text!.Contains("0/3") || !Settings().Contains("glow_a") || !Settings().Contains("fog.fxgraph"))
+        throw new Exception($"untick-all must exclude the whole list: {wlSummary.Text}");
+    wlWindow.FindControl<Button>("ShaderWhiteTickAllButton")!
+        .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Dispatcher.UIThread.RunJobs();
+    if (Settings().Contains("rainshader") || Settings().Contains("glow_a") || Settings().Contains("fog.fxgraph"))
+        throw new Exception("tick-all returns to unrestricted");
+
+    // Unchecking and re-ticking the master box hides the list and folds it again (默认折叠).
+    wlBox.IsExpanded = true;
+    wlShader.IsChecked = false;
+    Dispatcher.UIThread.RunJobs();
+    if (wlBox.IsVisible)
+        throw new Exception("unchecking shader compression must hide the whitelist");
+    wlShader.IsChecked = true;
+    Dispatcher.UIThread.RunJobs();
+    if (!wlBox.IsVisible || wlBox.IsExpanded)
+        throw new Exception("re-ticking must show the list, folded again");
+
+    // The tier gate applies to the list too: an fx box the tier unticks takes its list with it.
+    WlTier(RiskTier.Safe);
+    if (wlBox.IsVisible)
+        throw new Exception("dropping below fx must hide the whitelist with the unticked box");
+
+    // Neutral exit state for the regions that follow.
+    wlShader.IsChecked = false;
+    WlStyle(WriteStrategy.Template);
+}
+
+// ---------------------------------------------------------------------------
 // 忽略列表文本:保存 → 磁盘 → 重启读回
 // ---------------------------------------------------------------------------
 {

@@ -153,9 +153,10 @@ Once a class is compressed it is no longer blanked (the two are mutually exclusi
 | Downscale (aggressive) | Halve resolution on top of texture compression | material | Soft particles go to BC3 keeping soft edges (-75%), opaque to BC1 (-87%); **changes atlas UV cropping — in-game A/B first** |
 | Mesh LOD | `.fmt` official LOD00→LOD1/2 | fx | Replaced with the official lower-detail sibling, safest |
 | Mesh decimate | `.fmt` vertex-clustering decimation | fx | Strength slider 0–100; billboards/quads skipped |
-| Shader simplify | `.fxgraph` pass-through rewiring decided by a per-graph structural predicate (~-85% bytes) | fx | Still renders a recognizable effect — fades/pulses becoming constant is expected; highest risk; measured per-file hit list (~367 files per apply): [docs/shader-simplify.md](docs/shader-simplify.md) |
+| Shader simplify | `.fxgraph` pass-through rewiring decided by a per-graph structural predicate (~-85% bytes) | fx | Still renders a recognizable effect — fades/pulses becoming constant is expected; highest risk; ticking it reveals a **collapsible "shader whitelist"** (folded by default): every `.fxgraph` the predicate accepts on your client, all ticked — untick a graph and it stays completely untouched (neither simplified nor fallback-blanked); measured per-file hit list (~367 files per apply): [docs/shader-simplify.md](docs/shader-simplify.md) |
 
-CLI equivalents: `--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mesh-lod` / `--mesh-decimate <0-100>`.
+CLI equivalents: `--compress-tex` / `--tex-downscale` / `--compress-shader` / `--mesh-lod` / `--mesh-decimate <0-100>`;
+whitelist removals map to `--shader-exclude <path,path>` (same untouched semantics; persists with settings/profiles).
 
 Only effect meshes / particle textures / structurally-safe shader graphs are processed; **monsters and gameplay telegraphs
 are skipped** (silhouette and motion are themselves direction information), and **`.pet` configs are never
@@ -182,7 +183,7 @@ recognizable + skill range is unchanged" still needs in-game A/B before promotio
 - Steam's "verify integrity of game files" wipes the patch without harming the game — apply once more and you're done.
 - **The standalone client (`Content.ggpk`) is still experimental**: writes are in-place with no atomic commit (see the previous section). Try it on a copy of `Content.ggpk` first.
 - **Will I get banned?** The tool only modifies local client files; it does not inject memory or read process data. Client modification still carries inherent risk, so judge for yourself on an account you care about — `safe` plus a kept backup is the sensible choice.
-- Suppression granularity is per category ("fire skills", "Delirium league"…) plus path-prefix tweaks in the ignore list; per-skill selection is not supported yet.
+- Suppression granularity is per category ("fire skills", "Delirium league"…) plus path-prefix tweaks in the ignore list; per-skill selection is not supported yet. The render-compression shader whitelist is the only per-file tick list (it gates simplification, never blanking).
 
 > You use this tool at your own risk. This project does not reuse PoeSmoother's licensed rule data.
 
