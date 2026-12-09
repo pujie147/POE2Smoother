@@ -222,16 +222,32 @@ Shoot("effects-material-unlocked-zh", () =>
 var wlSeed = typeof(MainWindow).GetMethod("ShowShaderWhitelistEntries",
     BindingFlags.Instance | BindingFlags.NonPublic)!;
 typeof(MainWindow).GetField("_game", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(window, null);
+// 文件名都取自实测表里真有条目的:新译/既有对照/自译(词表)/自译·含未译词元四种来源各来一个。
 wlSeed.Invoke(window, new object[]
 {
     new List<PsCore.CompressionPlanner.ShaderWhitelistEntry>
     {
         new("metadata/effects/graphs/general/masks/mask_fresnelstatic.fxgraph", 244_000, 32_000),
-        new("metadata/effects/graphs/general/masks/mask_texturestatic.fxgraph", 390_000, 47_000),
-        new("metadata/materials/environment/rainshader.fxgraph", 128_000, 21_000),
-        new("metadata/terrain/leagues/league_affliction/fog_swirl.fxgraph", 96_000, 12_000)
+        new("metadata/effects/spells/commotions/activate_glyph_glow.fxgraph", 150_000, 22_000),
+        new("metadata/effects/spells/commotions/add_mask_scrollx3_glimwood.fxgraph", 88_000, 14_000),
+        new("metadata/terrain/leagues/abyss/angular_drag.fxgraph", 96_000, 12_000),
+        new("metadata/materials/environment/crystaldepth.fxgraph", 128_000, 21_000),
+        new("metadata/materials/environment/banners_subsurface.fxgraph", 60_000, 9_000)
     }
 });
+// 检测落地时真实扫描可能已开跑(它读的是本机整份客户端,分钟级);出图不要它参与——
+// 把扫描标志按下去,头行按注入列表显示,否则截图里会出现「扫描中…」和 6 行并存的矛盾状态。
+typeof(MainWindow).GetField("_shaderScanning", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(window, false);
+typeof(MainWindow).GetMethod("UpdateShaderWhitelistUi", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .Invoke(window, null);
+void ExpandWhitelistGroups()
+{
+    var groups = (System.Collections.IEnumerable)typeof(MainWindow)
+        .GetField("_shaderGroups", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
+    foreach (dynamic g in groups)
+        g.IsExpanded = true;
+}
 
 void EnterWhitelist()
 {
@@ -262,6 +278,7 @@ Shoot("effects-shader-wl-open-zh", () =>
 {
     EnterWhitelist();
     window.FindControl<Expander>("ShaderWhitelistBox")!.IsExpanded = true;
+    ExpandWhitelistGroups();
 }, PanToWhitelist);
 // 头行必须说得清「这张图被玩家剔除了、它这次完全不处理」:拍一张取消勾选后的展开态。
 Shoot("effects-shader-wl-unticked-zh", () =>
@@ -272,6 +289,7 @@ Shoot("effects-shader-wl-unticked-zh", () =>
     var rows = (System.Collections.IEnumerable)rowsField.GetValue(window)!;
     ((dynamic)rows.Cast<object>().Skip(1).First()!).IsSelected = false;
     window.FindControl<Expander>("ShaderWhitelistBox")!.IsExpanded = true;
+    ExpandWhitelistGroups();
 }, PanToWhitelist);
 Shoot("confirm-compression-zh", () =>
 {

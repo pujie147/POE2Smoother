@@ -31,7 +31,7 @@ public partial class MainWindow : Window
     // shader 白名单:扫描结果(缓存)、行集合、以及落盘的剔除路径。_shaderExcluded 独立于行集合,
     // 因为列表只有在扫过之后才存在——没扫描时旧存档里的剔除项必须原样保留、照常生效。
     private readonly ObservableCollection<ShaderWhiteRow> _shaderRows = [];
-    private readonly ObservableCollection<ShaderWhiteRow> _shaderVisible = [];
+    private readonly ObservableCollection<ShaderWhiteGroupRow> _shaderGroups = [];
     private List<CompressionPlanner.ShaderWhitelistEntry>? _shaderEntries;
     private bool _shaderScanning;
     private string? _shaderScanError;
@@ -85,7 +85,7 @@ public partial class MainWindow : Window
         MeshDecimateCheck.IsChecked = compression.MeshDecimate;
         DecimateSlider.Value = compression.ClampedStrength;
         _shaderExcluded = compression.ShaderExcluded is { Count: > 0 } ? [.. compression.ShaderExcluded] : null;
-        ShaderWhitelistList.ItemsSource = _shaderVisible;
+        ShaderWhitelistList.ItemsSource = _shaderGroups;
         UpdateCompressionUi();
         GroupFilterBox.ItemsSource = new[]
         {
@@ -1041,6 +1041,9 @@ public partial class MainWindow : Window
         _settings.Language = LanguageId() ?? "zh";
         SaveSettings();
         RefreshCategories();
+        // 白名单行的主/副标签随语言互换(中文名 vs 磁盘原名),行模型在种入时定死,须重种一次。
+        if (_shaderEntries != null)
+            ShowShaderWhitelistEntries(_shaderEntries);
     }
 
     private void RefreshStatus()
@@ -1353,19 +1356,21 @@ public partial class MainWindow : Window
     {
         _shaderEntries = [.. entries];
         _shaderScanError = null;
-        var labels = ShaderCategoryLabels();
         var excluded = new HashSet<string>(_shaderExcluded ?? [], StringComparer.OrdinalIgnoreCase);
+        var english = IsEnglishFirst();
         _shaderRows.Clear();
         foreach (var entry in _shaderEntries)
         {
-            labels.TryGetValue(entry.Path, out var category);
+            // 繁體名逐字来自实测表(ShaderNames);查无此名就退回磁盘原名——宁可少译,不可造名。
+            var known = ShaderNames.TryGet(entry.Path, out var named);
             var row = new ShaderWhiteRow
             {
                 Path = entry.Path,
                 OriginalBytes = entry.OriginalBytes,
                 SimplifiedBytes = entry.SimplifiedBytes,
-                CategoryLabel = category ?? "",
-                SearchText = $"{entry.Path} {category}".ToLowerInvariant(),
+                ZhName = known ? named.Zh : "",
+                NameSource = known ? named.Source : "",
+                EnglishFirst = english,
                 // 默认全勾:an unscanned/never-touched graph compresses exactly as before this
                 // feature; a row only appears unchecked if the user (or a profile) removed it.
                 IsSelected = !excluded.Contains(entry.Path)
@@ -1377,29 +1382,14 @@ public partial class MainWindow : Window
             };
             _shaderRows.Add(row);
         }
+        // Commit no longer rebuilds the group list (that would fight the user's open groups), so
+        // the fresh rows need their groups built here first.
+        ApplyShaderWhiteFilter();
         CommitShaderWhitelist();
     }
 
-    /// <summary>Category ids double as the whitelist's name source: their labels are the shipped
-    /// official/translated names (labels-zh tables), never invented here.</summary>
-    private Dictionary<string, string> ShaderCategoryLabels()
-    {
-        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (_pack == null)
-            return map;
-        var language = LanguageId() ?? "zh";
-        foreach (var category in _pack.Categories)
-        {
-            foreach (var rule in category.Rules)
-            {
-                if (!rule.Path.EndsWith(".fxgraph", StringComparison.OrdinalIgnoreCase))
-                    continue;
-                var (primary, _) = category.LabelPair(language);
-                map[rule.Path] = primary;
-            }
-        }
-        return map;
-    }
+    private bool IsEnglishFirst() =>
+        string.Equals(LanguageId(), "en", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Rebuild the persisted exclusions from the rows: unchecked paths plus everything
     /// previously excluded that this scan did not list (a client update can drop or restore a
@@ -1416,7 +1406,9 @@ public partial class MainWindow : Window
             }
             _shaderExcluded = next.Count > 0 ? next : null;
         }
-        ApplyShaderWhiteFilter();
+        // 勾选不重建分组列表——重建会把用户刚展开的组弹回折叠;只刷新各组的三态。
+        foreach (var group in _shaderGroups)
+            group.UpdateSelectionState();
         UpdateShaderWhitelistUi();
         if (_loading)
             return;
@@ -1426,13 +1418,63 @@ public partial class MainWindow : Window
         SaveSettings();
     }
 
+    /// <summary>按三个 shader 根分组重建可见列表。搜索命中时自动展开各组(否则匹配行都藏在
+    /// 折叠组里,搜索就成了摆设);清空搜索恢复默认折叠。</summary>
     private void ApplyShaderWhiteFilter()
     {
         var query = (ShaderWhiteSearchBox.Text ?? "").Trim().ToLowerInvariant();
-        _shaderVisible.Clear();
-        foreach (var row in _shaderRows)
-            if (query.Length == 0 || row.SearchText.Contains(query))
-                _shaderVisible.Add(row);
+        _shaderGroups.Clear();
+        foreach (var (prefix, label) in ShaderRootLabels)
+        {
+            var rows = _shaderRows
+                .Where(r => r.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                            (query.Length == 0 || r.SearchText.Contains(query)))
+                .ToList();
+            if (rows.Count == 0)
+                continue;
+            var group = new ShaderWhiteGroupRow
+            {
+                Root = label,
+                Header = $"{label} ({rows.Count})",
+                // 搜索强制展开;平时记住用户手动展开过的组(重建列表不弹回)。
+                IsExpanded = query.Length > 0 || _shaderGroupsExpanded.Contains(label)
+            };
+            foreach (var row in rows)
+                group.Rows.Add(row);
+            group.UpdateSelectionState();
+            group.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ShaderWhiteGroupRow.IsExpanded))
+                {
+                    if (group.IsExpanded)
+                        _shaderGroupsExpanded.Add(label);
+                    else
+                        _shaderGroupsExpanded.Remove(label);
+                }
+            };
+            _shaderGroups.Add(group);
+        }
+    }
+
+    private readonly HashSet<string> _shaderGroupsExpanded = [];
+
+    // 与 CompressionPlanner.ShaderRoots 一一对应的显示名(文档 §1 的三根叫法)。
+    private static readonly (string Prefix, string Label)[] ShaderRootLabels =
+    [
+        ("metadata/effects/", "特效 / effects"),
+        ("metadata/terrain/leagues/", "联赛地形 / leagues"),
+        ("metadata/materials/environment/", "环境材质 / environment")
+    ];
+
+    private void OnShaderWhiteGroupClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { DataContext: ShaderWhiteGroupRow group } check)
+        {
+            _shaderRowBulk = true;
+            group.SetSelection(check.IsChecked == true);
+            _shaderRowBulk = false;
+            CommitShaderWhitelist();
+        }
     }
 
     private void UpdateShaderWhitelistUi()
@@ -1466,7 +1508,8 @@ public partial class MainWindow : Window
         _shaderEntries = null;
         _shaderScanError = null;
         _shaderRows.Clear();
-        _shaderVisible.Clear();
+        _shaderGroups.Clear();
+        _shaderGroupsExpanded.Clear();
         UpdateShaderWhitelistUi();
         EnsureShaderWhitelistScan();
     }
@@ -1501,7 +1544,8 @@ public partial class MainWindow : Window
     {
         _shaderEntries = null;
         _shaderRows.Clear();
-        _shaderVisible.Clear();
+        _shaderGroups.Clear();
+        _shaderGroupsExpanded.Clear();
         UpdateShaderWhitelistUi();
         await ScanShaderWhitelistAsync();
     }
@@ -1663,8 +1707,9 @@ public partial class MainWindow : Window
 
 /// <summary>One row of the shader whitelist: a graph the structural predicate accepts on this
 /// client. <see cref="IsSelected"/> false = unticked = the graph stays completely untouched.
-/// The displayed name is the verbatim disk filename (the official identifier, same key the
-/// docs table uses); the category label beside it comes from the shipped name tables.</summary>
+/// Primary label is the 繁體名 from <see cref="ShaderNames"/> (docs §3 table, provenance in the
+/// tooltip); a name the table has no row for falls back to the verbatim disk filename rather than
+/// an invented translation. Language preference only swaps which of the two leads.</summary>
 public sealed class ShaderWhiteRow : INotifyPropertyChanged
 {
     private bool _selected = true;
@@ -1672,12 +1717,22 @@ public sealed class ShaderWhiteRow : INotifyPropertyChanged
     public string Path { get; init; } = "";
     public long OriginalBytes { get; init; }
     public long SimplifiedBytes { get; init; }
-    public string CategoryLabel { get; init; } = "";
-    public bool HasCategoryLabel => CategoryLabel.Length > 0;
-    public string SearchText { get; init; } = "";
+    public string ZhName { get; init; } = "";
+    public string NameSource { get; init; } = "";
+    public bool EnglishFirst { get; init; }
 
     public string Name => System.IO.Path.GetFileName(Path);
     public string SizeText => $"{Sizes.FormatBytes(OriginalBytes)} → {Sizes.FormatBytes(SimplifiedBytes)}";
+
+    public string Label => !EnglishFirst && ZhName.Length > 0 ? ZhName : Name;
+    public string LabelSecondary => !EnglishFirst && ZhName.Length > 0 ? Name : ZhName;
+    public bool HasSecondary => LabelSecondary.Length > 0;
+    public string SearchText => $"{Path} {Name} {ZhName}".ToLowerInvariant();
+
+    /// <summary>路径 + 名称来源逐字照抄实测表的标注(既有对照/新译/自译),自译不冒充官方。</summary>
+    public string NameTip => ZhName.Length > 0
+        ? $"{Path}\n名称来源:{NameSource} · 逐字节:文件名以磁盘为准"
+        : $"{Path}\n繁体名表查无此文件名,按磁盘原名显示 / no shipped 繁體 name — showing the disk filename";
 
     public bool IsSelected
     {
@@ -1689,6 +1744,58 @@ public sealed class ShaderWhiteRow : INotifyPropertyChanged
             _selected = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
         }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+/// <summary>One shader-root group of the whitelist (三根:特效/联赛地形/环境材质). The header
+/// checkbox is three-state like the category groups; the expander folds the group's rows.
+/// 折叠默认开着搜索才自动展开——见 <c>ApplyShaderWhiteFilter</c>.</summary>
+public sealed class ShaderWhiteGroupRow : INotifyPropertyChanged
+{
+    private bool? _isSelected;
+    private bool _expanded;
+
+    public string Root { get; init; } = "";
+    public string Header { get; init; } = "";
+    public ObservableCollection<ShaderWhiteRow> Rows { get; } = [];
+
+    public bool IsExpanded
+    {
+        get => _expanded;
+        set
+        {
+            if (_expanded == value)
+                return;
+            _expanded = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
+        }
+    }
+
+    public bool? IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+                return;
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public void SetSelection(bool selected)
+    {
+        foreach (var row in Rows)
+            row.IsSelected = selected;
+        UpdateSelectionState();
+    }
+
+    public void UpdateSelectionState()
+    {
+        var selected = Rows.Count(r => r.IsSelected);
+        IsSelected = selected == 0 ? false : selected == Rows.Count ? true : null;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

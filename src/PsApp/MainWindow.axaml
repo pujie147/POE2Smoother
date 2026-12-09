@@ -192,7 +192,7 @@
                     </Expander.Header>
                     <StackPanel Spacing="6" Margin="0,4,0,0">
                       <TextBlock Foreground="#8E97A6" FontSize="13" TextWrapping="Wrap"
-                        Text="展开时在本机客户端现算:列出结构谓词会精简的每个 .fxgraph,默认全勾;取消勾选的图完全不处理(既不精简、也不回退置空)。剔除项随设置/档案保存。/ Computed from this client when scanned: every .fxgraph the structural predicate accepts, all ticked by default; unticked graphs stay completely untouched (no simplification, no fallback blanking). Removals persist with settings and profiles."/>
+                        Text="展开时在本机客户端现算:结构谓词会精简的每个 .fxgraph 都列入(全部能精简的都在),按三个 shader 根分组,默认全勾;每行给繁体中文名(对照实测表,来源见悬停提示)+ 磁盘原名。取消勾选的图完全不处理(既不精简、也不回退置空)。剔除项随设置/档案保存。/ Computed from this client when scanned: every .fxgraph the predicate accepts — the full simplifiable set — grouped by the three shader roots, all ticked by default. Each row shows its 繁體 name (from the measured table; provenance on hover) plus the disk filename. Unticked graphs stay completely untouched (no simplification, no fallback blanking); removals persist with settings and profiles."/>
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBox x:Name="ShaderWhiteSearchBox" Width="280" Height="36"
                                  Watermark="搜索文件名/路径 / Search name or path"
@@ -208,21 +208,40 @@
                         <TextBlock x:Name="ShaderWhitelistStatus" VerticalAlignment="Center" Foreground="#8E97A6"
                                    TextWrapping="Wrap" MaxWidth="420"/>
                       </StackPanel>
+                      <!-- 按 shader 根分组;组行带三态总勾选(整组勾/退),组内每行 = 繁體名 + 磁盘原名 + 字节数,
+                           名称与对照来源逐字取自 docs/shader-simplify.md §3 的实测表(自译标注来源,不冒充官方)。 -->
                       <ItemsControl x:Name="ShaderWhitelistList">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate>
-                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                      Margin="8,2" ToolTip.Tip="{Binding Path}">
-                              <StackPanel Orientation="Horizontal" Spacing="12">
-                                <!-- 名字逐字用磁盘文件名(官方标识),类别中文名来自既有词条表——不自造。 -->
-                                <TextBlock Text="{Binding Name}" MaxWidth="430" MaxLines="1" TextWrapping="NoWrap"
-                                           TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding CategoryLabel}" IsVisible="{Binding HasCategoryLabel}"
-                                           Foreground="#8E97A6" MaxWidth="300" MaxLines="1" TextWrapping="NoWrap"
-                                           TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding SizeText}" Foreground="#8E97A6"/>
-                              </StackPanel>
-                            </CheckBox>
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,3">
+                              <CheckBox Grid.Column="0"
+                                        IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                        IsThreeState="True"
+                                        VerticalAlignment="Center"
+                                        Margin="4,0,8,0"
+                                        Click="OnShaderWhiteGroupClick"
+                                        ToolTip.Tip="整组勾选/取消 / toggle the group"/>
+                              <Expander Grid.Column="1" Header="{Binding Header}"
+                                        IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                <ItemsControl ItemsSource="{Binding Rows}">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                      <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                Margin="8,2" ToolTip.Tip="{Binding NameTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                          <TextBlock Text="{Binding Label}" MaxWidth="360" MaxLines="1"
+                                                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                          <TextBlock Text="{Binding LabelSecondary}" IsVisible="{Binding HasSecondary}"
+                                                     Foreground="#8E97A6" MaxWidth="330" MaxLines="1"
+                                                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                          <TextBlock Text="{Binding SizeText}" Foreground="#8E97A6"/>
+                                        </StackPanel>
+                                      </CheckBox>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </Expander>
+                            </Grid>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>

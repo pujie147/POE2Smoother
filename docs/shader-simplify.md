@@ -4,8 +4,11 @@
 > 2026-11-23 起,判定不再看文件名:`FxGraphSimplify.TrySimplify`(`src/PsRules/Compression/FxGraphSimplify.cs`)
 > 对三根内每个 `.fxgraph` 现算结构谓词。GUI「shader 精简」勾选框与 CLI `--compress-shader` 是总开关;
 > GUI 勾选后还会列出**shader 白名单**(可折叠,默认折叠,展开/勾选时对本机客户端后台扫描现算):
-> 逐图列出谓词命中的 `.fxgraph`,默认全勾,取消勾选的图**完全不处理**——既不精简,也不像「谓词拒绝」
-> 那样回退置空(它是玩家显式保留的图)。CLI 对应 `--shader-exclude <路径,…>`;剔除列表随设置/档案持久化。
+> 谓词命中的 `.fxgraph`**全部列入**,按三根分组(特效/联赛地形/环境材质,组行三态总勾选),默认全勾,
+> 取消勾选的图**完全不处理**——既不精简,也不像「谓词拒绝」那样回退置空(它是玩家显式保留的图)。
+> 每行的繁體中文名逐字取自本页 §3(嵌入资源 `src/PsRules/Labels/shader-names.json`,由
+> `scripts/shader-names.py` 从本表再生成):对照来源标注进悬停提示,表外名退回磁盘原名,不自造。
+> CLI 对应 `--shader-exclude <路径,…>`;剔除列表随设置/档案持久化。
 > 游戏更新后无需改代码:规则从**你自己的客户端索引**现算,与规则包同一哲学。
 
 ## 1. 判定规则(门次序,任一不过 = 不精简,回退按写策略处理)
@@ -3866,6 +3869,8 @@ dotnet run -c Release --project /tmp/shadercensus/analyzer        # -> fxgraphs.
 dotnet run -c Release --project /tmp/shadercensus/realcheck-v2
 # 3) 用本表生成器合并状态列(保留繁体名列),人工核对 §2 基线 5/5 与总计数字后覆盖本页
 python3 -I /tmp/fxprobe/gen_doc.py
+# 4) 把 §3 表导出为 GUI 白名单用的嵌入词条表(名字/来源逐字取自本页,改名先改表再跑脚本)
+python3 scripts/shader-names.py     # -> src/PsRules/Labels/shader-names.json
 ```
 
 对译来源:`labels-zh-named.json`(既有词条,逐字照抄)+ `docs/zh-terms.md`(词表,重挖见 `docs/zh-labels.md`「重挖步骤」)。

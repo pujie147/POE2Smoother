@@ -805,11 +805,13 @@ if (kindText.Text?.Contains("Steam") != true)
     // The scan is the only part that needs a client index; everything downstream runs for real.
     var wlSeed = typeof(MainWindow).GetMethod("ShowShaderWhitelistEntries",
         BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new Exception("ShowShaderWhitelistEntries missing");
+    // 真词条名 + 一个表外名:行名要么逐字来自实测表,要么退回磁盘原名——绝不造词。
     List<PsCore.CompressionPlanner.ShaderWhitelistEntry> Entries() =>
     [
-        new("metadata/effects/spells/fire/glow_a.fxgraph", 244_000, 32_000),
+        new("metadata/effects/graphs/general/masks/mask_fresnelstatic.fxgraph", 244_000, 32_000),
+        new("metadata/effects/spells/fire/glow_a.fxgraph", 120_000, 18_000),
         new("metadata/materials/environment/rainshader.fxgraph", 390_000, 47_000),
-        new("metadata/terrain/leagues/breach/fog.fxgraph", 100_000, 20_000)
+        new("metadata/terrain/leagues/abyss/angular_drag.fxgraph", 100_000, 20_000)
     ];
     var wlRowsField = typeof(MainWindow).GetField("_shaderRows",
         BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new Exception("_shaderRows missing");
@@ -846,54 +848,120 @@ if (kindText.Text?.Contains("Steam") != true)
 
     wlSeed.Invoke(wlWindow, new object[] { Entries() });
     Dispatcher.UIThread.RunJobs();
-    if (!wlSummary.Text!.Contains("3/3"))
+    if (!wlSummary.Text!.Contains("4/4"))
         throw new Exception($"count after seeding: {wlSummary.Text}");
     if (Rows().Any(r => !r.IsSelected))
         throw new Exception("every row is ticked by default (默认全勾)");
 
+    // 按三个 shader 根分组,头行带组内计数;顺序固定 特效→联赛地形→环境材质。
+    var wlGroups = (System.Collections.Generic.IList<ShaderWhiteGroupRow>)typeof(MainWindow)
+        .GetField("_shaderGroups", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(wlWindow)!;
+    if (wlGroups.Count != 3)
+        throw new Exception($"expected three root groups, got {wlGroups.Count}");
+    if (!wlGroups[0].Header.Contains("特效 / effects (2)") ||
+        !wlGroups[1].Header.Contains("联赛地形 / leagues (1)") ||
+        !wlGroups[2].Header.Contains("环境材质 / environment (1)"))
+        throw new Exception($"group headers wrong: {string.Join(" | ", wlGroups.Select(g => g.Header))}");
+    // 折叠是默认;外层白名单展开时组也是折着的,搜索才会自动摊开。
+    if (wlGroups.Any(g => g.IsExpanded))
+        throw new Exception("whitelist groups must start folded");
+
+    // 每行都有繁体名(查无此名退回磁盘原名):zh 优先时主标签=中文名、副标签=文件名。
+    var fresnel = Rows().First(r => r.Path.Contains("mask_fresnelstatic"));
+    if (fresnel.Label != "靜態菲涅爾遮罩著色器" || fresnel.LabelSecondary != "mask_fresnelstatic.fxgraph" ||
+        !fresnel.NameTip.Contains("新译"))
+        throw new Exception($"shipped 繁體 name not on the row: {fresnel.Label}");
+    var noName = Rows().First(r => r.Path.Contains("glow_a"));
+    if (noName.Label != "glow_a.fxgraph" || noName.HasSecondary)
+        throw new Exception($"unknown name must fall back to the disk filename, not invent one: {noName.Label}");
+    if (!noName.NameTip.Contains("查无"))
+        throw new Exception($"fallback row must say the table has no entry: {noName.NameTip}");
+
     // Unticking one row persists the exclusion and the header moves.
-    Rows()[1].IsSelected = false;
+    Rows().First(r => r.Path.Contains("rainshader")).IsSelected = false;
     Dispatcher.UIThread.RunJobs();
     if (!Settings().Contains("\"ShaderExcluded\"") || !Settings().Contains("rainshader"))
         throw new Exception($"unticking a row must persist: {Settings()}");
-    if (!wlSummary.Text!.Contains("2/3"))
+    if (!wlSummary.Text!.Contains("3/4"))
         throw new Exception($"count after untick: {wlSummary.Text}");
+    // 单行组整退 = false;再退两行组里的一行 = 半选 null(组头三态跟随行,组计数不缩水)。
+    if (wlGroups[2].IsSelected != false)
+        throw new Exception("a fully unticked single-row group must read false, not indeterminate");
+    Rows().First(r => r.Path.Contains("glow_a")).IsSelected = false;
+    Dispatcher.UIThread.RunJobs();
+    if (wlGroups[0].IsSelected != null)
+        throw new Exception("a half-unticked group must be three-state (indeterminate)");
+    if (!wlSummary.Text!.Contains("2/4"))
+        throw new Exception($"count after second untick: {wlSummary.Text}");
 
     // A reopened window carries the exclusion before any scan has run — the unscanned list is
     // not an empty whitelist, and the plan gate does not wait for the GUI.
     var wlReopen = new MainWindow();
     var wlReopenSummary = wlReopen.FindControl<TextBlock>("ShaderWhitelistSummary")!;
-    if (!wlReopenSummary.Text!.Contains("已剔除 1"))
+    if (!wlReopenSummary.Text!.Contains("已剔除 2"))
         throw new Exception($"reopened whitelist must show its carried exclusions: {wlReopenSummary.Text}");
 
     // All ticked again means unrestricted: no path survives in settings (the key itself stays as
     // JSON null, the same shape as the other optional fields).
-    Rows()[1].IsSelected = true;
+    foreach (var name in new[] { "rainshader", "glow_a" })
+        Rows().First(r => r.Path.Contains(name)).IsSelected = true;
     Dispatcher.UIThread.RunJobs();
     if (Settings().Contains("rainshader") || Settings().Contains("glow_a"))
         throw new Exception("all-ticked must store no exclusions");
 
-    // Search filters the visible rows only.
-    wlSearch.Text = "breach";
+    // Search filters within the groups and auto-expands the matches (a hit hidden in a folded
+    // group would make the box useless); clearing the query folds back to the default.
+    // 用繁体名搜:命中行藏在折叠组里也必须被摊开,否则中文名没法当检索入口。
+    wlSearch.Text = "降雨";
     Dispatcher.UIThread.RunJobs();
-    var wlVisible = (System.Collections.IEnumerable)typeof(MainWindow)
-        .GetField("_shaderVisible", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(wlWindow)!;
-    if (wlVisible.Cast<object>().Count() != 1)
-        throw new Exception("search must filter the whitelist rows");
+    if (wlGroups.Count != 1 || !wlGroups[0].IsExpanded || wlGroups[0].Rows.Count != 1)
+        throw new Exception($"search must filter and auto-expand: {wlGroups.Count} groups");
     wlSearch.Text = "";
     Dispatcher.UIThread.RunJobs();
+    if (wlGroups.Count != 3 || wlGroups.Any(g => g.IsExpanded))
+        throw new Exception("clearing search must restore the folded three-group list");
+
+    // 语言开关只互换主/副标签(中文名 ↔ 磁盘原名),名与勾选状态都不丢。
+    var wlLang = wlWindow.FindControl<ComboBox>("LanguageBox")!;
+    object LangItem(string id) => ((System.Collections.IEnumerable)wlLang.ItemsSource!)
+        .Cast<object>().First(i => ((dynamic)i).Id == id);
+    wlLang.SelectedItem = LangItem("en");
+    Dispatcher.UIThread.RunJobs();
+    var fresnelEn = Rows().First(r => r.Path.Contains("mask_fresnelstatic"));
+    if (fresnelEn.Label != "mask_fresnelstatic.fxgraph" || fresnelEn.LabelSecondary != "靜態菲涅爾遮罩著色器")
+        throw new Exception($"en-first must lead with the disk filename: {fresnelEn.Label}");
+    wlLang.SelectedItem = LangItem("zh");
+    Dispatcher.UIThread.RunJobs();
+    if (Rows().First(r => r.Path.Contains("mask_fresnelstatic")).Label != "靜態菲涅爾遮罩著色器")
+        throw new Exception("switching back must restore the 繁體 label");
+
+    // The group header check runs through the same handler the UI hits: one click unticks the
+    // whole group's rows and persists them.
+    var wlGroupClick = typeof(MainWindow).GetMethod("OnShaderWhiteGroupClick",
+        BindingFlags.Instance | BindingFlags.NonPublic)!;
+    var effectsBox = new CheckBox { DataContext = wlGroups[0], IsChecked = false };
+    wlGroupClick.Invoke(wlWindow, new object?[] { effectsBox, new RoutedEventArgs() });
+    Dispatcher.UIThread.RunJobs();
+    if (!Settings().Contains("glow_a") || !Settings().Contains("mask_fresnelstatic") ||
+        !wlSummary.Text!.Contains("2/4"))
+        throw new Exception($"group untick must exclude the whole group: {wlSummary.Text}");
+    effectsBox.IsChecked = true;
+    wlGroupClick.Invoke(wlWindow, new object?[] { effectsBox, new RoutedEventArgs() });
+    Dispatcher.UIThread.RunJobs();
+    if (Settings().Contains("glow_a"))
+        throw new Exception("group re-tick must restore the group");
 
     // 全部取消: every row excluded at once (still untouched, never fallback-blanked);
     // 全部勾回: unrestricted again in one click.
     wlWindow.FindControl<Button>("ShaderWhiteUntickAllButton")!
         .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     Dispatcher.UIThread.RunJobs();
-    if (!wlSummary.Text!.Contains("0/3") || !Settings().Contains("glow_a") || !Settings().Contains("fog.fxgraph"))
+    if (!wlSummary.Text!.Contains("0/4") || !Settings().Contains("glow_a") || !Settings().Contains("angular_drag"))
         throw new Exception($"untick-all must exclude the whole list: {wlSummary.Text}");
     wlWindow.FindControl<Button>("ShaderWhiteTickAllButton")!
         .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     Dispatcher.UIThread.RunJobs();
-    if (Settings().Contains("rainshader") || Settings().Contains("glow_a") || Settings().Contains("fog.fxgraph"))
+    if (Settings().Contains("rainshader") || Settings().Contains("glow_a") || Settings().Contains("angular_drag"))
         throw new Exception("tick-all returns to unrestricted");
 
     // Unchecking and re-ticking the master box hides the list and folds it again (默认折叠).

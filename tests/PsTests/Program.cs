@@ -1939,6 +1939,18 @@ Check("tier: legacy settings migrate to material",
         !CompressionPlanner.IsCandidate("art/particles/fire/b_n.dds", texOnly) &&
         !CompressionPlanner.IsCandidate("a/b.mat", shaderOnly) &&
         !CompressionPlanner.IsCandidate("a/b.pet", shaderOnly));
+    // 每行白名单都要有繁體名:名字表来自 docs §3 实测表(人工核对+来源标注),不是运行时造词。
+    Check("shader names: embedded table covers the measured survey",
+        ShaderNames.All.Count >= 3700 &&
+        ShaderNames.TryGet("metadata/effects/graphs/general/masks/mask_fresnelstatic.fxgraph", out var fresnel) &&
+        fresnel.Zh == "靜態菲涅爾遮罩著色器" && fresnel.Source == "新译" &&
+        ShaderNames.TryGet("rainshader.FXGRAPH", out var rain) && rain.Zh == "降雨著色器" && rain.Source == "既有对照");
+    Check("shader names: unknown filenames say so instead of inventing",
+        !ShaderNames.TryGet("metadata/effects/spells/fire/no_such_graph_xyz.fxgraph", out _) &&
+        !ShaderNames.TryGet("", out _));
+    // 表的来源列只允许实测表那四种标注(自译必须可被识别为自译)。
+    Check("shader names: provenance labels stay within the doc's four",
+        ShaderNames.All.Values.All(v => v.Source is "既有对照" or "新译" or "自译(词表)" or "自译·含未译词元"));
     Check("compression: strategy kinds recognised",
         CompressionOptions.IsCompressionStrategy(StrategyKind.CompressDds) &&
         CompressionOptions.IsCompressionStrategy(StrategyKind.SimplifyGraph) &&
