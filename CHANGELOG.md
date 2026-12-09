@@ -42,7 +42,8 @@ and publish the matching section below as the release body — keep the heading 
   (+12), new GUI headless cases and a `--texture-exclude` smoke gate in both release scripts.*
 - **shader 白名单勾选(可折叠,默认折叠;分组 + 逐行繁体名)** —— 特效页勾上「shader 精简」后
   下方列出逐图白名单:后台对**本机客户端**现算结构谓词,**能被精简的文件全部列入、一个不漏**,
-  按三个 shader 根(特效/联赛地形/环境材质)分组——组行带三态总勾选,搜索命中自动摊开各组。
+  按用途分两级(大类→目录:外观特效MTX/技能特效/通用著色图/环境特效/联赛地形/环境材质/其他)——
+  桶与组都带三态总勾选,桶内碎目录并进「其他小目录」(阈值同贴图),搜索命中自动摊开各级。
   每行的繁体中文名逐字取自 `docs/shader-simplify.md` §3 实测表(3,787 名,新嵌入资源
   `PsRules/Labels/shader-names.json`,重生成脚本 `scripts/shader-names.py`):**既有对照/新译/**
   **自译(词表)/自译·含未译词元** 四种来源照抄表的标注并进悬停提示,查无此名退回磁盘原名——

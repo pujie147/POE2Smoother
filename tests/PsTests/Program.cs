@@ -1983,6 +1983,24 @@ Check("tier: legacy settings migrate to material",
         TextureTaxonomy.OfficialName("banner") == "鬥旗" &&
         TextureTaxonomy.OfficialName("arc_purple/surge") == "元素波動" &&
         TextureTaxonomy.OfficialName("(root)") == "根目录散图");
+    // shader 两级分类:用途桶在 effects 的一级目录里(根本身太粗——80% 命中都挤在 effects 下)。
+    Check("shader taxonomy: purpose buckets one level below the roots",
+        ShaderTaxonomy.TryClassify("metadata/effects/microtransactions/pets/x.fxgraph", out var s1, out var z1, out var sg1) &&
+        s1 == "mtx" && z1 == "外观特效 MTX" && sg1.Key == "pets" && sg1.RawLeaf == "pets" &&
+        ShaderTaxonomy.TryClassify("metadata/effects/graphs/general/masks/m.fxgraph", out var s2, out var z2, out var sg2) &&
+        s2 == "graphs" && z2 == "通用著色图" && sg2.Key == "general/masks" && sg2.RawLeaf == "masks" &&
+        ShaderTaxonomy.TryClassify("metadata/effects/spells/fire/a.fxgraph", out var s3, out _, out _) &&
+        s3 == "spells" &&
+        ShaderTaxonomy.TryClassify("metadata/terrain/leagues/abyss/a.fxgraph", out var s4, out var z4, out var sg4) &&
+        s4 == "leagues" && z4 == "联赛地形" && sg4.Key == "abyss" &&
+        ShaderTaxonomy.TryClassify("metadata/materials/environment/rainshader.fxgraph", out var s5, out var z5, out var sg5) &&
+        s5 == "materials" && z5 == "环境材质" && sg5.Key == "(root)" && sg5.RawLeaf == "(本目录散图)");
+    Check("shader taxonomy: unknown directories keep their raw name; off-root refuses",
+        ShaderTaxonomy.TryClassify("metadata/effects/aurel_ruins/deep/x.fxgraph", out var s6, out var z6, out var sg6) &&
+        s6 == "aurel_ruins" && z6 == "aurel_ruins" && sg6.Key == "deep" &&
+        !ShaderTaxonomy.TryClassify("art/particles/x.fxgraph", out _, out _, out _) &&
+        !ShaderTaxonomy.TryClassify("metadata/effects/loose.fxgraph", out _, out _, out _) &&
+        !ShaderTaxonomy.TryClassify(null!, out _, out _, out _));
     // 表的来源列只允许实测表那四种标注(自译必须可被识别为自译)。
     Check("shader names: provenance labels stay within the doc's four",
         ShaderNames.All.Values.All(v => v.Source is "既有对照" or "新译" or "自译(词表)" or "自译·含未译词元"));

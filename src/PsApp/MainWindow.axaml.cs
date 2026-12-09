@@ -31,7 +31,8 @@ public partial class MainWindow : Window
     // shader 白名单:扫描结果(缓存)、行集合、以及落盘的剔除路径。_shaderExcluded 独立于行集合,
     // 因为列表只有在扫过之后才存在——没扫描时旧存档里的剔除项必须原样保留、照常生效。
     private readonly ObservableCollection<ShaderWhiteRow> _shaderRows = [];
-    private readonly ObservableCollection<ShaderWhiteGroupRow> _shaderGroups = [];
+    private readonly ObservableCollection<ShaderWhiteBucketNode> _shaderBuckets = [];
+    private readonly HashSet<string> _shaderBucketsExpanded = [];
     private List<CompressionPlanner.ShaderWhitelistEntry>? _shaderEntries;
     private bool _shaderScanning;
     private string? _shaderScanError;
@@ -50,8 +51,8 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, bool> _texSelected = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _texBucketsExpanded = [];
     private readonly HashSet<string> _texGroupsExpanded = [];
-    // 合并进「…小目录」组的阈值:长尾目录太多会把二级列表冲垮。
-    private const int TexSmallGroupFloor = 8;
+    // 合并进「…小目录」组的阈值:长尾目录太多会把二级列表冲垮(贴图与 shader 白名单同规则)。
+    private const int WhiteSmallGroupFloor = 8;
 
     public MainWindow()
     {
@@ -100,7 +101,7 @@ public partial class MainWindow : Window
         MeshDecimateCheck.IsChecked = compression.MeshDecimate;
         DecimateSlider.Value = compression.ClampedStrength;
         _shaderExcluded = compression.ShaderExcluded is { Count: > 0 } ? [.. compression.ShaderExcluded] : null;
-        ShaderWhitelistList.ItemsSource = _shaderGroups;
+        ShaderWhitelistList.ItemsSource = _shaderBuckets;
         _texExcluded = compression.TextureExcluded is { Count: > 0 } ? [.. compression.TextureExcluded] : null;
         TextureBucketList.ItemsSource = _texBuckets;
         UpdateCompressionUi();
@@ -1411,9 +1412,9 @@ public partial class MainWindow : Window
             };
             _shaderRows.Add(row);
         }
-        // Commit no longer rebuilds the group list (that would fight the user's open groups), so
-        // the fresh rows need their groups built here first.
-        ApplyShaderWhiteFilter();
+        // Commit no longer rebuilds the node tree (that would fight the user's open groups), so the
+        // fresh rows need their buckets/groups built here first.
+        RebuildShaderNodes();
         CommitShaderWhitelist();
     }
 
@@ -1435,9 +1436,13 @@ public partial class MainWindow : Window
             }
             _shaderExcluded = next.Count > 0 ? next : null;
         }
-        // 勾选不重建分组列表——重建会把用户刚展开的组弹回折叠;只刷新各组的三态。
-        foreach (var group in _shaderGroups)
-            group.UpdateSelectionState();
+        // 勾选不重建节点树(会弹回用户展开的组),但要把各级三态刷新到位。
+        foreach (var bucket in _shaderBuckets)
+        {
+            foreach (var group in bucket.Groups)
+                group.UpdateSelectionState();
+            bucket.UpdateSelectionState();
+        }
         UpdateShaderWhitelistUi();
         if (_loading)
             return;
@@ -1447,57 +1452,124 @@ public partial class MainWindow : Window
         SaveSettings();
     }
 
-    /// <summary>按三个 shader 根分组重建可见列表。搜索命中时自动展开各组(否则匹配行都藏在
-    /// 折叠组里,搜索就成了摆设);清空搜索恢复默认折叠。</summary>
-    private void ApplyShaderWhiteFilter()
+    private sealed class ShaderGroupAcc
     {
-        var query = (ShaderWhiteSearchBox.Text ?? "").Trim().ToLowerInvariant();
-        _shaderGroups.Clear();
-        foreach (var (prefix, label) in ShaderRootLabels)
+        public string Display = "";
+        public string Sub = "";
+        public readonly List<ShaderWhiteRow> Rows = [];
+    }
+
+    /// <summary>两级重建:用途桶 → 目录组(与贴图白名单同构,见 <see cref="ShaderTaxonomy"/>)。
+    /// 搜索命中自动全展开(否则命中行藏在折叠组里,搜索成了摆设);平时记住用户手动展开过的
+    /// 桶/组;桶内 &lt;<see cref="WhiteSmallGroupFloor"/> 文件的小目录满 2 个才并进「其他小目录」。</summary>
+    private void RebuildShaderNodes()
+    {
+        var query = (ShaderWhiteSearchBox?.Text ?? "").Trim().ToLowerInvariant();
+        var searching = query.Length > 0;
+        var bucketLabel = new Dictionary<string, string>(StringComparer.Ordinal);
+        var byBucket = new Dictionary<string, Dictionary<string, ShaderGroupAcc>>(StringComparer.Ordinal);
+        foreach (var row in _shaderRows)
         {
-            var rows = _shaderRows
-                .Where(r => r.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
-                            (query.Length == 0 || r.SearchText.Contains(query)))
-                .ToList();
-            if (rows.Count == 0)
+            if (!ShaderTaxonomy.TryClassify(row.Path, out var bk, out var bz, out var grp))
                 continue;
-            var group = new ShaderWhiteGroupRow
+            bucketLabel[bk] = bz;
+            if (!byBucket.TryGetValue(bk, out var gs)) gs = byBucket[bk] = [];
+            if (!gs.TryGetValue(grp.Key, out var g))
             {
-                Root = label,
-                Header = $"{label} ({rows.Count})",
-                // 搜索强制展开;平时记住用户手动展开过的组(重建列表不弹回)。
-                IsExpanded = query.Length > 0 || _shaderGroupsExpanded.Contains(label)
-            };
-            foreach (var row in rows)
-                group.Rows.Add(row);
-            group.UpdateSelectionState();
-            group.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(ShaderWhiteGroupRow.IsExpanded))
+                gs[grp.Key] = g = new ShaderGroupAcc
                 {
-                    if (group.IsExpanded)
-                        _shaderGroupsExpanded.Add(label);
-                    else
-                        _shaderGroupsExpanded.Remove(label);
-                }
-            };
-            _shaderGroups.Add(group);
+                    Display = grp.RawLeaf,
+                    // 组键带层级时(masks 在 general 下)把完整键放进副标,免得同名末段互相混淆。
+                    Sub = grp.Key.Contains('/') && grp.Key != "(root)" ? grp.Key : ""
+                };
+            }
+            g.Rows.Add(row);
         }
+
+        _shaderBuckets.Clear();
+        foreach (var (bk, gs) in byBucket)
+        {
+            var shown = new List<(string Key, ShaderGroupAcc G, List<ShaderWhiteRow> Rows)>();
+            var tail = new List<(string Key, ShaderGroupAcc G, List<ShaderWhiteRow> Rows)>();
+            foreach (var kv in gs)
+            {
+                var rows = new List<ShaderWhiteRow>();
+                foreach (var r in kv.Value.Rows)
+                    if (!searching || r.SearchText.Contains(query))
+                        rows.Add(r);
+                if (rows.Count == 0) continue;
+                // 搜索时长尾不合并:命中行不该藏进「小目录」。
+                if (searching || rows.Count >= WhiteSmallGroupFloor) shown.Add((kv.Key, kv.Value, rows));
+                else tail.Add((kv.Key, kv.Value, rows));
+            }
+            var merged = new List<ShaderWhiteRow>();
+            if (tail.Count >= 2)
+            {
+                var acc = new ShaderGroupAcc { Display = "其他小目录", Sub = $"{tail.Count} 个目录" };
+                foreach (var t in tail.OrderBy(x => x.Key, StringComparer.Ordinal)) merged.AddRange(t.Rows);
+                acc.Rows.AddRange(merged);
+                shown.Add(("__tail__", acc, acc.Rows));
+            }
+            else shown.AddRange(tail);
+            if (shown.Count == 0) continue;
+
+            var bucketNode = new ShaderWhiteBucketNode
+            {
+                Key = bk,
+                Label = bucketLabel[bk],
+                FileCount = shown.Sum(x => x.Rows.Count),
+                IsExpanded = searching || _shaderBucketsExpanded.Contains(bk)
+            };
+            bucketNode.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ShaderWhiteBucketNode.IsExpanded))
+                    TrackExpand(_shaderBucketsExpanded, bk, bucketNode.IsExpanded);
+            };
+            foreach (var g in shown.OrderByDescending(x => x.Rows.Count))
+            {
+                var gkey = $"{bk}/{g.Key}";
+                var groupNode = new ShaderWhiteGroupNode
+                {
+                    Key = g.Key,
+                    Display = g.G.Display,
+                    Sublabel = g.G.Sub,
+                    IsExpanded = searching || _shaderGroupsExpanded.Contains(gkey)
+                };
+                groupNode.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(ShaderWhiteGroupNode.IsExpanded))
+                        TrackExpand(_shaderGroupsExpanded, gkey, groupNode.IsExpanded);
+                };
+                foreach (var row in g.Rows)
+                    groupNode.Rows.Add(row);
+                groupNode.UpdateSelectionState();
+                bucketNode.Groups.Add(groupNode);
+            }
+            bucketNode.UpdateSelectionState();
+            _shaderBuckets.Add(bucketNode);
+        }
+        // 桶按文件数从多到少;「其他特效」垫底。
+        var ordered = _shaderBuckets.OrderByDescending(b => b.Key == "misc" ? -1 : b.FileCount).ToList();
+        _shaderBuckets.Clear();
+        foreach (var b in ordered) _shaderBuckets.Add(b);
     }
 
     private readonly HashSet<string> _shaderGroupsExpanded = [];
 
-    // 与 CompressionPlanner.ShaderRoots 一一对应的显示名(文档 §1 的三根叫法)。
-    private static readonly (string Prefix, string Label)[] ShaderRootLabels =
-    [
-        ("metadata/effects/", "特效 / effects"),
-        ("metadata/terrain/leagues/", "联赛地形 / leagues"),
-        ("metadata/materials/environment/", "环境材质 / environment")
-    ];
+    private void OnShaderWhiteBucketClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { DataContext: ShaderWhiteBucketNode bucket } check)
+        {
+            _shaderRowBulk = true;
+            bucket.SetSelection(check.IsChecked == true);
+            _shaderRowBulk = false;
+            CommitShaderWhitelist();
+        }
+    }
 
     private void OnShaderWhiteGroupClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is CheckBox { DataContext: ShaderWhiteGroupRow group } check)
+        if (sender is CheckBox { DataContext: ShaderWhiteGroupNode group } check)
         {
             _shaderRowBulk = true;
             group.SetSelection(check.IsChecked == true);
@@ -1537,14 +1609,15 @@ public partial class MainWindow : Window
         _shaderEntries = null;
         _shaderScanError = null;
         _shaderRows.Clear();
-        _shaderGroups.Clear();
+        _shaderBuckets.Clear();
+        _shaderBucketsExpanded.Clear();
         _shaderGroupsExpanded.Clear();
         UpdateShaderWhitelistUi();
         EnsureShaderWhitelistScan();
     }
 
     private void OnShaderWhiteSearchChanged(object? sender, Avalonia.Controls.TextChangedEventArgs e)
-        => ApplyShaderWhiteFilter();
+        => RebuildShaderNodes();
 
     private void OnShaderWhiteTickAll(object? sender, RoutedEventArgs e)
     {
@@ -1573,7 +1646,8 @@ public partial class MainWindow : Window
     {
         _shaderEntries = null;
         _shaderRows.Clear();
-        _shaderGroups.Clear();
+        _shaderBuckets.Clear();
+        _shaderBucketsExpanded.Clear();
         _shaderGroupsExpanded.Clear();
         UpdateShaderWhitelistUi();
         await ScanShaderWhitelistAsync();
@@ -1704,7 +1778,7 @@ public partial class MainWindow : Window
             {
                 if (!kv.Value.Match) continue;
                 // 搜索时长尾不合并(命中行不该藏进「小目录」);平时按阈值合并,防数百小组淹没列表。
-                if (searching || kv.Value.Rows.Count >= TexSmallGroupFloor) shown.Add((kv.Key, kv.Value));
+                if (searching || kv.Value.Rows.Count >= WhiteSmallGroupFloor) shown.Add((kv.Key, kv.Value));
                 else tail.Add((kv.Key, kv.Value));
             }
             // 只有凑够 2 个小组才值得合并成「其他小目录」;单个小组保留真名(否则根目录那种只有一组的
@@ -2111,13 +2185,20 @@ public sealed class ShaderWhiteRow : INotifyPropertyChanged
 /// <summary>One shader-root group of the whitelist (三根:特效/联赛地形/环境材质). The header
 /// checkbox is three-state like the category groups; the expander folds the group's rows.
 /// 折叠默认开着搜索才自动展开——见 <c>ApplyShaderWhiteFilter</c>.</summary>
-public sealed class ShaderWhiteGroupRow : INotifyPropertyChanged
+// ---- shader 白名单:两级(用途桶 → 目录组 → 文件)。见 PsRules.ShaderTaxonomy。----
+
+/// <summary>Level-2 group = directory under the bucket (first two segments, the same width the
+/// texture list uses). Display is the raw leaf directory — shader directories carry no curated
+/// 繁體 names; the meaning lives on the rows, which do.</summary>
+public sealed class ShaderWhiteGroupNode : INotifyPropertyChanged
 {
     private bool? _isSelected;
     private bool _expanded;
 
-    public string Root { get; init; } = "";
-    public string Header { get; init; } = "";
+    public string Key { get; init; } = "";
+    public string Display { get; init; } = "";
+    public string Sublabel { get; init; } = "";
+    public bool HasSublabel => Sublabel.Length > 0;
     public ObservableCollection<ShaderWhiteRow> Rows { get; } = [];
 
     public bool IsExpanded
@@ -2155,6 +2236,59 @@ public sealed class ShaderWhiteGroupRow : INotifyPropertyChanged
     {
         var selected = Rows.Count(r => r.IsSelected);
         IsSelected = selected == 0 ? false : selected == Rows.Count ? true : null;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+/// <summary>Level-1 bucket = purpose (外观特效 MTX/技能特效/通用著色图/环境特效/联赛地形/环境材质/其他);
+/// its checkbox is a three-state master over every group under it.</summary>
+public sealed class ShaderWhiteBucketNode : INotifyPropertyChanged
+{
+    private bool? _isSelected;
+    private bool _expanded;
+
+    public string Key { get; init; } = "";
+    public string Label { get; init; } = "";
+    public int FileCount { get; init; }
+    public ObservableCollection<ShaderWhiteGroupNode> Groups { get; } = [];
+
+    public bool IsExpanded
+    {
+        get => _expanded;
+        set
+        {
+            if (_expanded == value)
+                return;
+            _expanded = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
+        }
+    }
+
+    public bool? IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+                return;
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public void SetSelection(bool selected)
+    {
+        foreach (var group in Groups)
+            group.SetSelection(selected);
+        UpdateSelectionState();
+    }
+
+    public void UpdateSelectionState()
+    {
+        var rows = Groups.Sum(g => g.Rows.Count);
+        var on = Groups.Sum(g => g.Rows.Count(r => r.IsSelected));
+        IsSelected = rows == 0 ? false : on == 0 ? false : on == rows ? true : null;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
